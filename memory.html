@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Memory Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but focused coach
+   IDEA: a flash-card drill on a real board
+   PICTURE: the board, large; a countdown ring while studying
+   COLOUR and TYPE: tournament green, walnut, gold; Archivo
+   LAYOUT: header, board + side panel, piece tray under the board */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;--light:#f0d9b5;--dark:#b58863}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9}
+header h1{margin:4px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.05}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.frame{background:#5b3a21;padding:clamp(10px,2.5vw,20px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:600px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:4px solid transparent}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.ok::before{content:"";position:absolute;inset:0;background:rgba(40,170,90,.55)}
+.sq.bad::before{content:"";position:absolute;inset:0;background:rgba(200,55,45,.55)}
+.sq.miss::before{content:"";position:absolute;inset:6%;border:3px dashed #c8372d;border-radius:8px}
+.sq.miss .pc{opacity:.4}
+.pc,.tray button{font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans","Arial Unicode MS",serif;line-height:1}
+.pc{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:min(9vw,58px);pointer-events:none}
+.pc span{position:absolute}.pc .fill{color:#fff}.pc .edge{color:#111}.pc.b .fill{color:#1a1a1a}
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
+.board.win{animation:blink .45s 6 alternate;outline-color:#2fd57a}
+@keyframes blink{from{box-shadow:0 0 40px 10px rgba(47,213,122,.9)}to{box-shadow:none;outline-color:transparent}}
+.tray{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:600px;margin:12px auto 0}
+.tray button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:32px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.tray button.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.tray .pc{font-size:32px}
+.tray .er{font:700 13px Archivo,sans-serif}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:22px}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lv button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
+.lv button.on{background:var(--green);border-color:var(--green);color:#fff}
+.lv button small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.big{min-height:52px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.timer{font-size:52px;font-weight:800;text-align:center;line-height:1;color:var(--green)}
+:root:not([data-theme=light]) .timer{color:light-dark(var(--green),#6fd39b)}
+.status{border-radius:10px;padding:12px;font-weight:600;background:light-dark(#f2f5f2,#122019);border:1px solid var(--line)}
+.status.win{background:var(--green);color:#fff;border-color:var(--green)}
+.status.no{background:#fbe5e2;color:#7f1d14;border-color:#eba59d}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.score div{background:light-dark(#f2f6f2,#122019);border-radius:10px;padding:8px}
+.score b{display:block;font-size:24px}.score small{color:var(--mute);font-size:13px}
+.wa{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none}
+.wa.off{background:var(--line);color:var(--mute);pointer-events:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.board.win{animation:none}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Home</a><h1>Memory Game</h1><p>Study the position, then rebuild it from memory.</p></header>
+<div class="wrap"><div class="main">
+ <div>
+  <div class="frame"><div class="board" id="board"></div></div>
+  <div class="tray" id="tray" hidden></div>
+ </div>
+ <div class="panel">
+  <h2 id="who">Choose a level</h2>
+  <div class="lv" id="levels"></div>
+  <div class="timer" id="timer" hidden></div>
+  <div class="status" id="status">Press Start. You will see a position for a few seconds. Then the board clears and you put the pieces back.</div>
+  <button class="big" id="go">Start</button>
+  <div class="score"><div><b id="sRounds">0</b><small>Rounds</small></div><div><b id="sPerfect">0</b><small>Perfect</small></div><div><b id="sBest">–</b><small>Best level</small></div></div>
+  <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Play a round to send</a>
+ </div>
+</div></div>
+<script>
+{
+const COACH_PHONE=""; // your WhatsApp number, digits only with country code
+const LEVELS=[{n:'Easy',k:3,s:8},{n:'Medium',k:5,s:10},{n:'Hard',k:7,s:12},{n:'Master',k:10,s:15}];
+const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},O={k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},VS='︎';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const student=store.get('cc_student')||'';
+const memKey='cc_'+(student||'guest')+'_mem';
+let lv=Math.min(+(store.get(memKey)||0),3),phase='ready',target={},placed={},tool='Q',timer=null,rounds=0,perfect=0,result={};
+
+const pcHTML=p=>{const w=p===p.toUpperCase(),t=p.toLowerCase();return '<div class="pc '+(w?'w':'b')+'">'+(w?'<span class="fill">'+G[t]+VS+'</span><span class="edge">'+O[t]+VS+'</span>':'<span class="fill">'+G[t]+VS+'</span>')+'</div>'};
+const FILES='abcdefgh',name=i=>FILES[i&7]+(8-(i>>3));
+
+function gen(k){const pos={},used=new Set();const put=(p)=>{let s;do{s=Math.floor(Math.random()*64)}while(used.has(s)||(p.toLowerCase()==='p'&&((s>>3)===0||(s>>3)===7)));used.add(s);pos[s]=p};
+ put('K');put('k');const pool='QRRBBNNPPPqrrbbnnppp';for(let i=2;i<k;i++)put(pool[Math.floor(Math.random()*pool.length)]);return pos}
+
+function render(){let h='';const show=phase==='show'?target:phase==='result'?null:placed;
+ for(let s=0;s<64;s++){const r=s>>3,f=s&7;let c='sq '+((r+f)%2?'d':'l'),inner='';
+  if(phase==='result'){const R=result[s];if(R){c+=' '+R.cls;inner=pcHTML(R.p)}}
+  else if(show&&show[s])inner=pcHTML(show[s]);
+  if(f===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+(8-r)+'</span>';
+  if(r===7)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+FILES[f]+'</span>';
+  h+='<div class="'+c+'" data-s="'+s+'">'+inner+'</div>'}
+ $('board').innerHTML=h}
+
+function renderLevels(){$('levels').innerHTML=LEVELS.map((L,i)=>'<button class="'+(i===lv?'on':'')+'" data-i="'+i+'">'+L.n+'<small>'+L.k+' pieces · '+L.s+'s</small></button>').join('');
+ $('levels').querySelectorAll('button').forEach(b=>b.disabled=phase==='show'||phase==='recall')}
+function renderTray(){const ps='KQRBNPkqrbnp'.split('');
+ $('tray').innerHTML=ps.map(p=>'<button data-p="'+p+'" class="'+(tool===p?'on':'')+'" aria-label="'+p+'">'+pcHTML(p)+'</button>').join('')+'<button data-p="x" class="'+(tool==='x'?'on':'')+'"><span class="er">Erase</span></button>'}
+function setStatus(t,c){$('status').textContent=t;$('status').className='status'+(c?' '+c:'')}
+
+function start(){const L=LEVELS[lv];target=gen(L.k);placed={};phase='show';$('board').classList.remove('win');
+ let left=L.s;$('timer').hidden=false;$('timer').textContent=left;setStatus('Memorise the position! Look at every piece and its square.','');
+ $('go').textContent='I\'m ready';$('tray').hidden=true;render();renderLevels();clearInterval(timer);
+ timer=setInterval(()=>{left--;$('timer').textContent=left;if(left<=0)recall()},1000)}
+function recall(){clearInterval(timer);phase='recall';$('timer').hidden=true;$('tray').hidden=false;renderTray();
+ setStatus('Now put the pieces back. Pick a piece below, then tap a square. Press Check when you are done.','');$('go').textContent='Check';render();renderLevels()}
+function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys(target).length;
+ for(const s in placed){if(target[s]===placed[s]){result[s]={p:placed[s],cls:'ok'};ok++}else{result[s]={p:placed[s],cls:'bad'};bad++}}
+ for(const s in target)if(!result[s]||result[s].cls==='bad'){if(!result[s])result[s]={p:target[s],cls:'miss'}}
+ rounds++;const win=ok===total&&bad===0;
+ if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best)store.set(memKey,lv+1);
+  setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Try the next level!':' You are a memory master!'),'win');
+  const b=$('board');void b.offsetWidth;b.classList.add('win');if(lv<3)lv++}
+ else setStatus(ok+' of '+total+' correct'+(bad?', '+bad+' wrong':'')+'. Green = right, red = wrong, dashed = missed. Try again!','no');
+ $('go').textContent='Next round';$('tray').hidden=true;render();renderLevels();score();wa()}
+function score(){$('sRounds').textContent=rounds;$('sPerfect').textContent=perfect;const b=+(store.get(memKey)||0);$('sBest').textContent=b?LEVELS[b-1].n:'–'}
+function wa(){const a=$('wa');if(!rounds){a.className='wa off';return}
+ const best=+(store.get(memKey)||0);
+ const msg='🧠 Chess memory game\nStudent: '+(student||'(no name)')+'\nRounds played: '+rounds+'\nPerfect rounds: '+perfect+'\nBest level passed: '+(best?LEVELS[best-1].n:'none yet');
+ a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp'}
+
+$('go').onclick=()=>{if(phase==='show')recall();else if(phase==='recall')check();else start()};
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;lv=+b.dataset.i;renderLevels()});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.p;renderTray()});
+$('board').addEventListener('click',e=>{if(phase!=='recall')return;const q=e.target.closest('.sq');if(!q)return;const s=+q.dataset.s;
+ if(tool==='x'||placed[s]===tool)delete placed[s];else placed[s]=tool;render()});
+if(student)$('who').textContent=student+', choose a level';
+render();renderLevels();score();
+}
+</script>
+</body>
+</html>

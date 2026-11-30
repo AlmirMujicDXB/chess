@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Puzzle Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, clear and encouraging
+   IDEA: a club puzzle card next to a tournament board
+   PICTURE: the playable board itself, large, at the top
+   COLOUR and TYPE: tournament green felt, walnut board, gold accent; Archivo
+   LAYOUT: picker row, then board + coaching panel; stacks on phones */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#ffffff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;--red:#c8372d;
+ --light:#f0d9b5;--dark:#b58863}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.group h2{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:700}
+.tiles{display:flex;gap:8px}
+.tile{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:800 18px Archivo,sans-serif;cursor:pointer;position:relative}
+.tile:hover{border-color:var(--green)}
+.tile.on{background:var(--green);border-color:var(--green);color:#fff}
+.tile.done::after{content:"✓";position:absolute;top:-8px;right:-6px;background:var(--gold);color:#1b1300;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:20px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.boardbox{position:relative;width:100%;max-width:600px;margin:0 auto}
+.frame{background:#5b3a21;padding:clamp(14px,3vw,24px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;outline:4px solid transparent;transition:outline-color .3s}
+.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(30,140,90,.55)}
+.sq.bad::before{content:"";position:absolute;inset:0;background:rgba(200,55,45,.55)}
+.sq.hint::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--gold)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,60,35,.45);pointer-events:none}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:4px solid rgba(20,60,35,.45);pointer-events:none}
+.pc{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:min(9.2vw,60px);line-height:1;cursor:grab;
+ font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans","Arial Unicode MS",serif}
+.pc span{position:absolute}
+.pc .fill{color:#fff}.pc .edge{color:#111}.pc.b .fill{color:#1a1a1a}
+.pc.drag{opacity:.25}
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%)}
+.coord{position:absolute;font-size:11px;color:#e9d3b5;font-weight:700}
+.board.wrong{animation:wrong .5s}
+@keyframes wrong{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.board.solved{outline-color:#2fd57a;animation:blink .45s 6 alternate}
+@keyframes blink{from{outline-color:#2fd57a;box-shadow:0 0 0 0 #2fd57a,0 0 40px 10px rgba(47,213,122,.9)}to{outline-color:transparent;box-shadow:none}}
+.board.solved .sq.l{background:#c9efcf}.board.solved .sq.d{background:#5fb87a}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h3{margin:0;font-size:24px;line-height:1.1}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--gold);color:#1b1300}
+.turn{display:flex;align-items:center;gap:8px;font-weight:700}
+.turn i{width:18px;height:18px;border-radius:50%;border:2px solid #333;display:inline-block}
+.status{border-radius:10px;padding:12px;font-weight:600;background:light-dark(#f2f5f2,#122019);border:1px solid var(--line);min-height:50px}
+.status.ok{background:#e1f5e7;color:#14532d;border-color:#9ad6ae}
+.status.no{background:#fbe5e2;color:#7f1d14;border-color:#eba59d}
+.status.win{background:#1f6b45;color:#fff;border-color:#1f6b45}
+.moves{font-size:15px;color:var(--mute);min-height:22px}
+.moves b{color:var(--ink)}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button.b{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
+button.b:hover:not(:disabled){border-color:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{font-size:14px;color:var(--mute);font-weight:600}
+input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px Archivo,sans-serif;padding:0 12px;margin-top:4px}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none;font-size:16px}
+.wa.off{background:var(--line);color:var(--mute);pointer-events:none}
+.wa.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(37,211,102,.25)}}
+.why{font-size:15px;margin:0}
+.nav{display:flex;gap:8px}.nav button{flex:1}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.board.solved,.board.wrong,.wa.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzle Trainer</h1><p>Pick a puzzle, find the winning moves, then send your solution to your coach.</p></header>
+<div class="wrap">
+ <div class="picker" id="picker"></div>
+ <div class="main">
+  <div class="boardbox"><div class="frame"><div class="board" id="board"></div></div></div>
+  <div class="panel">
+   <div><span class="tag" id="tag"></span></div>
+   <h3 id="title"></h3>
+   <div class="turn" id="turn"></div>
+   <div class="status" id="status"></div>
+   <div class="moves" id="moves"></div>
+   <div class="btns">
+    <button class="b" id="hintBtn">Hint</button>
+    <button class="b" id="backBtn" disabled>Take back</button>
+    <button class="b" id="resetBtn">Restart</button>
+   </div>
+   <div><label for="name">Your name</label><input id="name" placeholder="Type your name" autocomplete="name"></div>
+   <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Solve the puzzle to send</a>
+   <div class="nav"><button class="b" id="prevBtn">← Previous</button><button class="b" id="nextBtn">Next →</button></div>
+  </div>
+ </div>
+</div>
+<script>
+{
+// ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
+const COACH_PHONE = "";
+
+// ENGINE START
+const FILES='abcdefgh';
+const sqIdx=s=>(8-+s[1])*8+FILES.indexOf(s[0]);
+const sqName=i=>FILES[i&7]+(8-(i>>3));
+const colorOf=p=>p?(p===p.toUpperCase()?'w':'b'):null;
+const on=(r,f)=>r>=0&&r<8&&f>=0&&f<8;
+const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DI=[[-1,-1],[-1,1],[1,-1],[1,1]],OR=[[-1,0],[1,0],[0,-1],[0,1]];
+function parseFEN(fen){const[b,t,c,e]=fen.split(' ');const bd=[];for(const ch of b){if(ch==='/')continue;if(ch>='1'&&ch<='8'){for(let i=0;i<+ch;i++)bd.push(null)}else bd.push(ch)}
+ return{b:bd,turn:t,castle:c==='-'?'':c,ep:e==='-'?-1:sqIdx(e)}}
+function isAttacked(b,sq,by){const r=sq>>3,f=sq&7,w=by==='w';
+ const pr=r+(w?1:-1);for(const df of[-1,1]){const ff=f+df;if(on(pr,ff)&&b[pr*8+ff]===(w?'P':'p'))return true}
+ for(const[dr,df]of KN){const rr=r+dr,ff=f+df;if(on(rr,ff)&&b[rr*8+ff]===(w?'N':'n'))return true}
+ for(const[dr,df]of KG){const rr=r+dr,ff=f+df;if(on(rr,ff)&&b[rr*8+ff]===(w?'K':'k'))return true}
+ const slide=(dirs,set)=>{for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;while(on(rr,ff)){const p=b[rr*8+ff];if(p){if(colorOf(p)===by&&set.includes(p.toLowerCase()))return true;break}rr+=dr;ff+=df}}return false};
+ return slide(DI,'bq')||slide(OR,'rq')}
+const kingSq=(b,c)=>b.indexOf(c==='w'?'K':'k');
+const inCheck=(pos,c=pos.turn)=>isAttacked(pos.b,kingSq(pos.b,c),c==='w'?'b':'w');
+function pseudo(pos){const ms=[],b=pos.b,c=pos.turn,opp=c==='w'?'b':'w';
+ for(let s=0;s<64;s++){const p=b[s];if(!p||colorOf(p)!==c)continue;const r=s>>3,f=s&7,t=p.toLowerCase();
+  if(t==='p'){const d=c==='w'?-1:1,start=c==='w'?6:1,last=c==='w'?0:7;
+   const add=(to,flag)=>{if((to>>3)===last)for(const pr of'qrbn')ms.push({from:s,to,promo:pr,flag});else ms.push({from:s,to,flag})};
+   const r1=r+d;if(on(r1,f)&&!b[r1*8+f]){add(r1*8+f);const r2=r+2*d;if(r===start&&!b[r2*8+f])ms.push({from:s,to:r2*8+f,flag:'dbl'})}
+   for(const df of[-1,1]){const ff=f+df;if(!on(r1,ff))continue;const to=r1*8+ff;if(b[to]&&colorOf(b[to])===opp)add(to);else if(to===pos.ep)ms.push({from:s,to,flag:'ep'})}
+  }else if(t==='n'||t==='k'){for(const[dr,df]of(t==='n'?KN:KG)){const rr=r+dr,ff=f+df;if(!on(rr,ff))continue;const to=rr*8+ff;if(!b[to]||colorOf(b[to])===opp)ms.push({from:s,to})}
+   if(t==='k'){const att=q=>isAttacked(b,q,opp);
+    if(c==='w'&&s===60){if(pos.castle.includes('K')&&!b[61]&&!b[62]&&b[63]==='R'&&!att(60)&&!att(61)&&!att(62))ms.push({from:60,to:62,flag:'O-O'});
+     if(pos.castle.includes('Q')&&!b[59]&&!b[58]&&!b[57]&&b[56]==='R'&&!att(60)&&!att(59)&&!att(58))ms.push({from:60,to:58,flag:'O-O-O'})}
+    if(c==='b'&&s===4){if(pos.castle.includes('k')&&!b[5]&&!b[6]&&b[7]==='r'&&!att(4)&&!att(5)&&!att(6))ms.push({from:4,to:6,flag:'O-O'});
+     if(pos.castle.includes('q')&&!b[3]&&!b[2]&&!b[1]&&b[0]==='r'&&!att(4)&&!att(3)&&!att(2))ms.push({from:4,to:2,flag:'O-O-O'})}}
+  }else{const dirs=t==='b'?DI:t==='r'?OR:DI.concat(OR);
+   for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;while(on(rr,ff)){const to=rr*8+ff;if(b[to]){if(colorOf(b[to])===opp)ms.push({from:s,to});break}ms.push({from:s,to});rr+=dr;ff+=df}}}}
+ return ms}
+function makeMove(pos,m){const b=pos.b.slice(),p=b[m.from],c=pos.turn;
+ b[m.to]=m.promo?(c==='w'?m.promo.toUpperCase():m.promo):p;b[m.from]=null;
+ if(m.flag==='ep')b[(m.from>>3)*8+(m.to&7)]=null;
+ if(m.flag==='O-O'){const r=m.from>>3;b[r*8+5]=b[r*8+7];b[r*8+7]=null}
+ if(m.flag==='O-O-O'){const r=m.from>>3;b[r*8+3]=b[r*8];b[r*8]=null}
+ let cs=pos.castle;if(p==='K')cs=cs.replace(/[KQ]/g,'');if(p==='k')cs=cs.replace(/[kq]/g,'');
+ for(const[q,ch]of[[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.from===q||m.to===q)cs=cs.replace(ch,'');
+ return{b,turn:c==='w'?'b':'w',castle:cs,ep:m.flag==='dbl'?(m.from+m.to)/2:-1}}
+const legal=pos=>pseudo(pos).filter(m=>!inCheck(makeMove(pos,m),pos.turn));
+const isMate=pos=>inCheck(pos)&&legal(pos).length===0;
+const uci=m=>sqName(m.from)+sqName(m.to)+(m.promo||'');
+function san(pos,m){let s;const p=pos.b[m.from],t=p.toLowerCase(),cap=pos.b[m.to]||m.flag==='ep';
+ if(m.flag==='O-O')s='O-O';else if(m.flag==='O-O-O')s='O-O-O';
+ else if(t==='p')s=(cap?FILES[m.from&7]+'x':'')+sqName(m.to)+(m.promo?'='+m.promo.toUpperCase():'');
+ else{const others=legal(pos).filter(o=>o.to===m.to&&o.from!==m.from&&pos.b[o.from]===p);let dis='';
+  if(others.length){if(!others.some(o=>(o.from&7)===(m.from&7)))dis=FILES[m.from&7];else if(!others.some(o=>(o.from>>3)===(m.from>>3)))dis=sqName(m.from)[1];else dis=sqName(m.from)}
+  s=t.toUpperCase()+dis+(cap?'x':'')+sqName(m.to)}
+ const a=makeMove(pos,m);if(inCheck(a))s+=legal(a).length?'+':'#';return s}
+// ENGINE END
+
+const PUZZLES=[
+ {cat:'Mate',fen:'2Rr2k1/pp2Qppp/1q6/8/8/7P/PP1r1PP1/2R3K1 w - - 0 1',sol:['e7e8','d8e8','c8e8'],goal:'Checkmate in 2 moves',mate:true,
+  hint:'Black\'s back rank is weak. Can a sacrifice pull the d8 rook away?',hintSq:'e7',
+  why:'The queen sacrifice drags the d8 rook to e8, which clears the way for the c8 rook to give back-rank mate.'},
+ {cat:'Mate',fen:'k4br1/pp3p2/2n2n1p/7q/5B2/P3P2P/1P1Q1P1K/2R2R2 w - - 0 1',sol:['d2d8','c6d8','c1c8'],goal:'Checkmate in 2 moves',mate:true,
+  hint:'The c6 knight is blocking your rook. Make it move with check.',hintSq:'d2',
+  why:'Qd8+ forces Nxd8, which opens the c-file. Rc8 is mate because the f4 bishop guards b8.'},
+ {cat:'Mate',fen:'r5k1/pp4pp/2n5/8/8/2N2Q2/Pq4PP/5R1K w - - 0 1',sol:['f3f7','g8h8','f7f8','a8f8','f1f8'],goal:'Checkmate in 3 moves',mate:true,
+  hint:'Use the queen and rook together on the f-file. Start with a check.',hintSq:'f3',
+  why:'Qf7+ pushes the king into the corner. The queen sacrifice on f8 deflects the a8 rook, and Rxf8 is mate.'},
+ {cat:'Win material',fen:'r1b1k2r/ppp2ppp/n4b2/3Np3/2B1P3/5N2/PPP2PPP/3RK2R w Kk - 0 1',sol:['c4a6','b7a6','d5c7','e8e7','c7a8'],goal:'Win material',
+  hint:'Nxc7+ would fork king and rook, but the a6 knight guards c7. Remove the guard first.',hintSq:'c4',
+  why:'Bxa6 removes the knight that defends c7. Then Nxc7+ forks the king and the a8 rook, and White wins the rook.'},
+ {cat:'Win material',fen:'8/p2r2k1/R2n3p/1P4p1/3Np1P1/4P1K1/5P2/8 w - - 0 1',sol:['a6d6','d7d6','d4f5','g7g6','f5d6'],goal:'Win material',
+  hint:'Give up your rook for the knight, then look for a knight fork.',hintSq:'a6',
+  why:'Rxd6 Rxd6, then Nf5+ forks the king and the d6 rook. White ends up a whole knight ahead.'},
+ {cat:'Win material',fen:'1k1r4/p4p2/3rpn2/1p2N2p/7P/1PP5/PK3P2/3R3R w - - 0 1',sol:['e5c6','d6c6','d1d8'],goal:'Win material',
+  hint:'Find a knight check that also attacks a rook.',hintSq:'e5',
+  why:'Nc6+ forks the king and the d8 rook. If Rxc6, the d-file opens and Rxd8+ wins the rook anyway: White wins the exchange.'},
+ {cat:'Best move',fen:'5rk1/1p2ppbp/6p1/5q2/2P5/4PNP1/3Q1P1P/1R4K1 b - - 0 1',sol:['f5b1'],goal:'Black to move: find the best move',
+  hint:'Your queen attacks two loose white pieces. Which one is worth more?',hintSq:'f5',
+  why:'The queen forks the b1 rook and the f3 knight. Taking the rook, with check, wins the bigger piece.'},
+ {cat:'Best move',fen:'2k5/pb4p1/1p1q1p1r/2p1p3/P6n/2N5/1P1Q1PPP/3R1RK1 w - - 0 1',sol:['d2d6'],goal:'Find the best move',
+  hint:'Both queens attack each other. Which one is defended?',hintSq:'d2',
+  why:'Black\'s queen on d6 has no defender, while White\'s queen is protected by the d1 rook. Take the free queen!'},
+ {cat:'Best move',fen:'8/3k4/8/8/3PK3/8/8/8 w - - 0 1',sol:['e4d5'],goal:'Find the winning move',
+  hint:'Put your king in front of the pawn and take the opposition.',hintSq:'e4',
+  why:'Kd5! puts the king in front of the pawn with the opposition. White\'s king will reach c6, d6 or e6 and the pawn will promote. Ke5 or Kc5 lets Black take the opposition and draw.'}
+];
+const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},OUT={k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'};
+const VS='︎';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const student=store.get('cc_student')||'';const SKEY=student?'cc_'+student+'_solved':'cp_solved';
+let solvedSet=new Set(JSON.parse(store.get(SKEY)||'[]'));
+let cur=0,S;
+
+function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);
+ S={pos,start:pos,side:pos.turn,ply:0,hist:[],sans:[],sel:-1,last:null,bad:null,locked:false,wrong:false,solved:false,mistakes:0,hint:-1};
+ $('board').classList.remove('solved','wrong');
+ $('tag').textContent=P.cat;$('title').textContent='Puzzle '+(i+1)+' · '+P.goal;
+ const side=S.side==='w'?'White':'Black';
+ $('turn').innerHTML='<i style="background:'+(S.side==='w'?'#fff':'#111')+'"></i>'+side+' to move';
+ setStatus('Your move. '+(P.mate?'Find the checkmate!':P.cat==='Win material'?'Find a way to win material.':'Find the best move.'),'');
+ renderPicker();render();updateWA();}
+
+function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'')}
+
+function renderPicker(){const groups=[['Mate',0],['Win material',3],['Best move',6]];
+ $('picker').innerHTML=groups.map(([n,s])=>'<div class="group"><h2>'+n+'</h2><div class="tiles">'+[0,1,2].map(k=>{const i=s+k;
+  return '<button class="tile'+(i===cur?' on':'')+(solvedSet.has(i)?' done':'')+'" data-i="'+i+'" aria-label="Puzzle '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'</div></div>').join('');}
+
+function render(){const bd=$('board');const pos=S.pos;
+ const targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[];
+ let h='';
+ for(let s=0;s<64;s++){const r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
+  if(S.last&&(S.last.from===s||S.last.to===s))cls+=' last';
+  if(S.bad&&(S.bad.from===s||S.bad.to===s))cls+=' bad';
+  if(s===S.sel)cls+=' sel';if(s===S.hint)cls+=' hint';
+  const tg=targets.find(m=>m.to===s);if(tg)cls+=pos.b[s]?' cap':' dot';
+  let inner='';const p=pos.b[s];
+  if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+(c==='w'?'<span class="fill">'+GLYPH[t]+VS+'</span><span class="edge">'+OUT[t]+VS+'</span>':'<span class="fill">'+GLYPH[t]+VS+'</span>')+'</div>'}
+  if(f===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+(8-r)+'</span>';
+  if(r===7)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+FILES[f]+'</span>';
+  h+='<div class="'+cls+'" data-sq="'+s+'">'+inner+'</div>'}
+ bd.innerHTML=h;
+ $('backBtn').disabled=!S.wrong;
+ $('hintBtn').disabled=S.solved||S.wrong||S.locked;
+ $('moves').innerHTML=S.sans.length?'<b>Moves:</b> '+line():'';}
+
+function line(){let out=[],n=1,w=S.side==='w';
+ S.sans.forEach((m,i)=>{const white=(S.side==='w')===(i%2===0);
+  if(white)out.push(n+'.'+m);else{if(i===0)out.push(n+'...'+m);else out.push(m);n++}});
+ return out.join(' ')}
+
+function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
+ let ms=legal(S.pos).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;
+ const m=ms.find(x=>!x.promo||x.promo==='q');
+ const P=PUZZLES[cur],expected=P.sol[S.ply];
+ const before=S.pos,after=makeMove(before,m),s=san(before,m);
+ S.hist.push({pos:before,last:S.last,sans:S.sans.slice(),ply:S.ply});
+ S.pos=after;S.sel=-1;S.hint=-1;
+ const correct=uci(m)===expected||(P.mate&&isMate(after));
+ if(!correct){S.wrong=true;S.bad=m;S.last=null;S.mistakes++;S.sans.push(s);
+  setStatus('✗ '+s+' is not the right move. Take it back and try again.','no');
+  render();const b=$('board');b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return true}
+ S.last=m;S.bad=null;S.sans.push(s);S.ply++;
+ if(isMate(after)||S.ply>=P.sol.length){finish();return true}
+ setStatus('✓ '+s+'! Correct. Wait for the reply…','ok');S.locked=true;render();
+ setTimeout(()=>{const r=P.sol[S.ply];const rm=legal(S.pos).find(x=>uci(x)===r||uci(x)===r+'q');
+  const rs=san(S.pos,rm);S.pos=makeMove(S.pos,rm);S.last=rm;S.sans.push(rs);S.ply++;S.locked=false;
+  setStatus((S.side==='w'?'Black':'White')+' played '+rs+'. Your move: keep going!','ok');render()},650);
+ return true}
+
+function finish(){S.solved=true;S.locked=true;solvedSet.add(cur);store.set(SKEY,JSON.stringify([...solvedSet]));
+ setStatus('🎉 Solved! '+PUZZLES[cur].why,'win');render();renderPicker();
+ const b=$('board');b.classList.remove('solved');void b.offsetWidth;b.classList.add('solved');updateWA()}
+
+function updateWA(){const a=$('wa');
+ if(!S.solved){a.className='wa off';a.textContent='Solve the puzzle to send';a.href='#';return}
+ const name=$('name').value.trim()||'(no name)';const P=PUZZLES[cur];
+ const msg='♟ Chess puzzle solved!\nStudent: '+name+'\nPuzzle '+(cur+1)+' ('+P.cat+'): '+P.goal+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes;
+ a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);
+ a.className='wa pulse';a.textContent='Send solution on WhatsApp'}
+
+// ---- input: click and drag ----
+const board=$('board');let drag=null;
+const sqAt=(x,y)=>{const el=document.elementFromPoint(x,y);const q=el&&el.closest('.sq');return q&&board.contains(q)?+q.dataset.sq:-1};
+board.addEventListener('pointerdown',e=>{const q=e.target.closest('.sq');if(!q)return;const s=+q.dataset.sq;
+ if(S.locked||S.solved||S.wrong)return;
+ if(S.sel>=0&&s!==S.sel&&legal(S.pos).some(m=>m.from===S.sel&&m.to===s)){tryMove(S.sel,s);return}
+ const p=S.pos.b[s];
+ if(p&&colorOf(p)===S.pos.turn){S.sel=s;render();
+  const pc=board.querySelector('[data-sq="'+s+'"] .pc');const g=pc.cloneNode(true);g.classList.add('ghost');
+  const size=board.clientWidth/8;g.style.width=g.style.height=size+'px';g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';
+  document.body.appendChild(g);pc.classList.add('drag');drag={s,g};e.preventDefault()}
+ else{S.sel=-1;render()}});
+window.addEventListener('pointermove',e=>{if(!drag)return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d.g.remove();
+ const t=sqAt(e.clientX,e.clientY);if(t>=0&&t!==d.s&&tryMove(d.s,t))return;render()});
+window.addEventListener('pointercancel',()=>{if(drag){drag.g.remove();drag=null;render()}});
+
+$('picker').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)load(+t.dataset.i)});
+$('backBtn').onclick=()=>{const h=S.hist.pop();if(!h)return;S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.ply=h.ply;S.wrong=false;S.bad=null;
+ setStatus('Try another move.','');render()};
+$('resetBtn').onclick=()=>load(cur);
+$('hintBtn').onclick=()=>{const P=PUZZLES[cur];const exp=P.sol[S.ply];S.hint=sqIdx(exp.slice(0,2));setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render()};
+$('prevBtn').onclick=()=>load((cur+8)%9);$('nextBtn').onclick=()=>load((cur+1)%9);
+$('name').value=student||store.get('cp_name')||'';
+$('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')load((cur+1)%9);if(e.key==='ArrowLeft')load((cur+8)%9)});
+load(0);
+}
+</script>
+</body>
+</html>

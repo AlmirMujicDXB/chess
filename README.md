@@ -1,10 +1,16 @@
-# Chess Puzzle Trainer
+# Chess Coaching
 
-An interactive page with 9 chess puzzles for students: 3 mates, 3 win-material and 3 best-move puzzles.
+A small training site for my chess students.
 
-- Pick a puzzle, then click or drag pieces to play.
-- Correct moves are accepted and the opponent replies automatically.
-- Wrong moves are allowed, but are marked in red and can be taken back.
-- When the puzzle is solved the board blinks green and the student can send the solution over WhatsApp.
+- **index.html**: homepage. Students pick their name (Ahan or Kartik), see their progress, weekly homework and the coaching corner.
+- **puzzles.html**: 9 puzzles (mates, win material, best moves). Wrong moves can be taken back; a solved puzzle blinks green and can be sent on WhatsApp.
+- **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
+- **coordinates.html**: 30-second coordinates race, from White's or Black's side.
 
-Open `index.html` in any browser. To have solutions sent straight to the coach, set `COACH_PHONE` at the top of the script in `index.html` (country code, digits only).
+Progress is saved in each student's browser.
+
+**Settings**
+- Students: edit `STUDENTS` near the top of the script in `index.html`.
+- WhatsApp: set `COACH_PHONE` (country code, digits only) in puzzles.html, memory.html and coordinates.html so results go straight to the coach.
+
+**Live site:** turn on GitHub Pages (Settings → Pages → Deploy from branch → main, root). The site is then at https://almirmujicdxb.github.io/chess/

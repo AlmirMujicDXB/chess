@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinates Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, sporty drill
+   IDEA: a stopwatch race on the board
+   PICTURE: the board with the target square called out huge above it
+   COLOUR and TYPE: tournament green, walnut, gold; Archivo
+   LAYOUT: header, target + board, side panel with timer and options */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;--light:#f0d9b5;--dark:#b58863}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9}
+header h1{margin:4px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.05}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.target{text-align:center;font-size:clamp(48px,9vw,76px);font-weight:800;line-height:1;margin-bottom:12px;min-height:1em;color:var(--green)}
+:root:not([data-theme=light]) .target{color:light-dark(var(--green),#6fd39b)}
+.frame{background:#5b3a21;padding:clamp(10px,2.5vw,20px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:600px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sq{position:relative;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.ok{background:#3fbf6f!important}.sq.bad{background:#d9483c!important}.sq.show{box-shadow:inset 0 0 0 4px var(--gold)}
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:22px}
+.timer{font-size:52px;font-weight:800;text-align:center;line-height:1}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.score div{background:light-dark(#f2f6f2,#122019);border-radius:10px;padding:8px}
+.score b{display:block;font-size:24px}.score small{color:var(--mute);font-size:13px}
+.big{min-height:52px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--green)}
+.status{border-radius:10px;padding:12px;font-weight:600;background:light-dark(#f2f5f2,#122019);border:1px solid var(--line)}
+.status.win{background:var(--green);color:#fff;border-color:var(--green)}
+.wa{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none}
+.wa.off{background:var(--line);color:var(--mute);pointer-events:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Home</a><h1>Coordinates Race</h1><p>Every square has a name. Find as many as you can in 30 seconds!</p></header>
+<div class="wrap"><div class="main">
+ <div>
+  <div class="target" id="target">e4?</div>
+  <div class="frame"><div class="board" id="board"></div></div>
+ </div>
+ <div class="panel">
+  <h2 id="who">Ready?</h2>
+  <div class="timer" id="timer">30</div>
+  <div class="score"><div><b id="sc">0</b><small>Score</small></div><div><b id="mi">0</b><small>Mistakes</small></div><div><b id="be">0</b><small>Best</small></div></div>
+  <div class="status" id="status">Press Start, then tap the square that is called out above the board.</div>
+  <button class="big" id="go">Start</button>
+  <label class="opt"><input type="checkbox" id="labels" checked> Show letters and numbers</label>
+  <label class="opt"><input type="checkbox" id="black"> Play from Black's side</label>
+  <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Finish a race to send</a>
+ </div>
+</div></div>
+<script>
+{
+const COACH_PHONE=""; // your WhatsApp number, digits only with country code
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const student=store.get('cc_student')||'';const key='cc_'+(student||'guest')+'_coord';
+const FILES='abcdefgh';
+let running=false,target='',score=0,miss=0,left=30,t=null,flash={};
+
+function name(r,f,blk){return blk?FILES[7-f]+(r+1):FILES[f]+(8-r)}
+function render(){const blk=$('black').checked,lab=$('labels').checked;let h='';
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const n=name(r,f,blk);let c='sq '+((r+f)%2?'d':'l')+(flash[n]?' '+flash[n]:'');let inner='';
+  if(lab&&f===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+n[1]+'</span>';
+  if(lab&&r===7)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+n[0]+'</span>';
+  h+='<div class="'+c+'" data-n="'+n+'">'+inner+'</div>'}
+ $('board').innerHTML=h}
+function pick(){let n;do{n=FILES[Math.floor(Math.random()*8)]+(1+Math.floor(Math.random()*8))}while(n===target);target=n;$('target').textContent=n}
+function upd(){$('sc').textContent=score;$('mi').textContent=miss;$('be').textContent=+(store.get(key)||0);$('timer').textContent=left}
+function start(){running=true;score=0;miss=0;left=30;flash={};pick();upd();render();$('go').textContent='Restart';
+ $('status').className='status';$('status').textContent='Go! Tap '+target+'.';clearInterval(t);
+ t=setInterval(()=>{left--;upd();if(left<=0)end()},1000)}
+function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);const rec=score>best;if(rec)store.set(key,score);upd();
+ $('target').textContent='Time!';$('go').textContent='Race again';
+ $('status').className='status win';$('status').textContent=(rec?'🏆 New best! ':'Well done! ')+'You found '+score+' squares'+(miss?' with '+miss+' mistake'+(miss>1?'s':''):' with no mistakes')+'.';
+ const msg='🏁 Chess coordinates race\nStudent: '+(student||'(no name)')+'\nScore: '+score+' squares in 30 seconds\nMistakes: '+miss+'\nBest score: '+Math.max(score,best)+'\nView: '+($('black').checked?'Black':'White')+(($('labels').checked)?'':' (no labels)');
+ const a=$('wa');a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp'}
+$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||!running)return;const n=q.dataset.n;
+ if(n===target){score++;flash={[n]:'ok'};pick()}else{miss++;flash={[n]:'bad',[target]:'show'}}
+ upd();render();setTimeout(()=>{flash={};render()},350)});
+$('go').onclick=start;$('labels').onchange=render;$('black').onchange=render;
+if(student)$('who').textContent='Ready, '+student+'?';
+upd();render();
+}
+</script>
+</body>
+</html>
