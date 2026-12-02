@@ -87,6 +87,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .games{display:flex;gap:10px;align-items:center;font-size:14px}
 .games .stack{flex:1}
 .empty{color:var(--mute);text-align:center;padding:30px}
+.newtag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--gold);color:#1b1300;font-size:12px;font-weight:800;vertical-align:middle}
+.nw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.nw:last-child{border:0}.nw .av{width:34px;height:34px;font-size:19px}.nw .av .dot{display:none}
+.nw .when{color:var(--mute);font-size:13px;text-align:right}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14211a;color:#fff;padding:14px 20px;border-radius:12px;font-weight:700;z-index:99;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 @media(max-width:600px){header h1{flex-basis:100%}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:100px minmax(0,1fr) 48px}}
 </style>
@@ -106,12 +111,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
  <section id="app" hidden>
   <div class="tiles" id="tiles"></div>
+  <div class="card ranking"><h2>New players</h2><div id="newest"></div></div>
   <div class="card ranking"><h2>Points by student</h2><div id="ranking"></div></div>
   <div class="toolbar">
    <input id="search" type="search" placeholder="Search name or mobile…" aria-label="Search students">
    <select id="sort" aria-label="Sort students">
-    <option value="points">Sort: most points</option>
     <option value="new">Sort: newest first</option>
+    <option value="points">Sort: most points</option>
     <option value="name">Sort: name A–Z</option>
     <option value="active">Sort: last active</option>
    </select>
@@ -144,9 +150,9 @@ async function load(){
  if(data===null)throw new Error('wrong');
  const gst=await CC.gameStats();
  rows=data.map(p=>{
-  const s={solved:p.solved||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
+  const s={solved:p.solved||[],pscores:p.pscores||{},mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||5),0);
-  const parts=[['Puzzles',s.solved.length*10],['Memory',s.mem*10],['Race',s.coord],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
+  const parts=[['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
   const last=[p.updated,p.last_seen].filter(Boolean).sort().pop();
   return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last}});
  render()}
@@ -161,7 +167,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
  const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
  return '<article class="card pc">'+
   '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
-  '<div><h3>'+esc(p.name)+'</h3><div class="sub">#'+rank+' · joined '+day(p.created)+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
+  '<div><h3>'+esc(p.name)+(isNew(p)?'<span class="newtag">NEW</span>':'')+'</h3><div class="sub">#'+rank+' · joined '+day(p.created)+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
   '<div class="pts"><b>'+p.points+'</b><span>points</span></div></div>'+
   '<div class="contact"><span class="ph">'+(ph?'📱 '+esc(fmtPhone(ph)):'<span class="muted" style="font-size:14px;font-weight:600">No mobile number (registered before it was required)</span>')+'</span>'+
    (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
@@ -196,7 +202,16 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  lines.push('','Keep it up! 💪','Train here: '+location.origin+location.pathname.replace(/coach\.html$/,''));
  return lines.join('\n')}
 
+const isNew=p=>p.created&&Date.now()-Date.parse(p.created)<7*864e5;
+let known=null;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}
 function render(){
+ // a new player joined while this page is open
+ const names=new Set(rows.map(p=>p.name));
+ if(known){const fresh=rows.filter(p=>!known.has(p.name));if(fresh.length){toast('🎉 New player joined: '+fresh.map(p=>p.name).join(', '));document.title='🎉 New player · Coach Platform'}}
+ known=names;
+ const newest=[...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)).slice(0,6);
+ $('newest').innerHTML=newest.length?newest.map(p=>'<div class="nw"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span><span><b>'+esc(p.name)+'</b>'+(isNew(p)?'<span class="newtag">NEW</span>':'')+'<br><span class="muted" style="font-size:13px">'+(p.phone?'📱 '+esc(fmtPhone(p.phone)):'no mobile number')+'</span></span><span class="when">joined<br>'+esc(new Date(p.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
  const byPts=[...rows].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
  const rank=new Map();let r=0,prev=null;byPts.forEach((p,i)=>{if(p.points!==prev){r=i+1;prev=p.points}rank.set(p.name,r)});
  const week=Date.now()-7*864e5;
@@ -230,7 +245,7 @@ $('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-sh
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')});
 $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
 if(!CC.online)$('err').textContent='The online database is not configured.';
-else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass&&!document.hidden)load().catch(()=>{})},60000)}
+else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass)load().catch(()=>{})},30000)}
 }
 </script>
 </body>

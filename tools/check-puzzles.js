@@ -41,7 +41,20 @@ for (const P of PUZZLES) {
   if (P.sol) { // multi-move line: every move must be legal
     let p = pos; for (const u of P.sol) { const m = E.legal(p).find(x => E.uci(x) === u || E.uci(x) === u + 'q'); if (!m) { problems.push('illegal move in sol: ' + u); break; } p = E.makeMove(p, m); }
     if (P.mate && !E.isMate(p)) problems.push('sol does not end in mate');
-    console.log((problems.length ? 'FAIL ' : 'ok   ') + tag + ' line ' + P.sol.join(' ') + (problems.length ? ' -> ' + problems.join('; ') : ''));
+    if (P.kind === 'mate2' || P.kind === 'win2') {
+      // the first move must be the only good one, and every good final move is accepted
+      const first = E.legal(pos).map(m => ({ u: E.uci(m), v: -search(E.makeMove(pos, m), 2, -1e9, 1e9), m }));
+      const firstMate = P.kind === 'mate2' ? first.filter(x => { const a = E.makeMove(pos, x.m); if (E.isMate(a)) return false; const rs = E.legal(a); return rs.length && rs.every(r => E.legal(E.makeMove(a, r)).some(f => E.isMate(E.makeMove(E.makeMove(a, r), f)))); }) : null;
+      if (firstMate && (firstMate.length !== 1 || firstMate[0].u !== P.sol[0])) problems.push('first move is not the only mate in 2: ' + firstMate.map(x => x.u).join(','));
+      if (P.kind === 'win2') { first.sort((x, y) => y.v - x.v); if (first[0].u !== P.sol[0] || (first[1] && first[1].v > first[0].v - 2)) problems.push('first move not clearly best'); }
+      let q = pos; for (const u of P.sol.slice(0, 2)) q = E.makeMove(q, E.legal(q).find(x => E.uci(x) === u));
+      const fin = E.legal(q).map(m => ({ u: E.uci(m), v: -search(E.makeMove(q, m), 0, -1e9, 1e9), mate: E.isMate(E.makeMove(q, m)) }));
+      const bestV = Math.max(...fin.map(x => x.v));
+      P.last = P.kind === 'mate2' ? fin.filter(x => x.mate).map(x => x.u) : fin.filter(x => x.v >= bestV).map(x => x.u);
+      if (!P.last.includes(P.sol[2])) problems.push('final move in sol is not among the best');
+      if (P.kind === 'win2' && bestV < sg * mat(pos) + 3) problems.push('does not win material');
+    }
+    console.log((problems.length ? 'FAIL ' : 'ok   ') + tag + ' line ' + P.sol.join(' ') + (P.last ? '  final answers: ' + P.last.join(',') : '') + (problems.length ? ' -> ' + problems.join('; ') : ''));
     if (problems.length) bad++; continue;
   }
   const moves = E.legal(pos).map(m => ({ m, s: E.san(pos, m), u: E.uci(m), v: -search(E.makeMove(pos, m), DEPTH - 1, -1e9, 1e9) }));
@@ -69,6 +82,10 @@ for (const P of PUZZLES) {
 }
 if (process.argv.includes('--write')) {
   let out = src;
+  for (const P of PUZZLES) if (P.last) {
+    const re = new RegExp("(\\{id:" + P.id + ",[^\\n]*?sol:\\[[^\\]]*\\])(, last:\\[[^\\]]*\\])?");
+    out = out.replace(re, (m0, a) => a + ", last:['" + P.last.join("','") + "']");
+  }
   for (const P of PUZZLES) if (P.ok) {
     const re = new RegExp('(\\{\\s*id:\\s*' + P.id + ',[^\\n]*?)(,\\s*ok:\\s*\\[[^\\]]*\\])?(\\s*,\\s*fen:)');
     out = out.replace(re, (m0, a, _b, c) => a + ", ok:['" + P.ok.join("','") + "']" + c);
