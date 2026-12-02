@@ -7,7 +7,7 @@ A small training site for my chess students.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **play.html**: Play a Friend. Shows who is in the game room (online), lets students challenge each other and play a live game on a shared board. Checkmate, stalemate and resigning are handled; if a player disappears for 2 minutes the other can claim the win. Games won show on the leaderboard. Players pick a 5, 10 or 30-minute clock, can offer a draw, resign, or claim the win if the other player left. Database setup: `supabase-games.sql`, then `supabase-update-2.sql`.
 - **learn.html**: Learning Corner, 4 courses (stations on the homepage):
-  - Meet the pieces (30 lessons): the rules of each piece, then 5 star exercises per piece.
+  - Meet the pieces (53 lessons, step by step: each piece alone in the middle, then exercises with legal moves only; the king's danger squares are marked ✕; then check and checkmate) (30 lessons): the rules of each piece, then 5 star exercises per piece.
   - Learn the rules (31): who starts, check and the 3 ways out, no moving into check, kings can't touch, pins, checkmate, stalemate, draws, touch move, 15 castling examples, promotion, en passant.
   - Learn tactics (25): forks, pawn forks, double attacks, pins, skewers, discovered attacks, back-rank mates.
   - Quick mates (25 short games): Fool's, Scholar's, Legal's mate, Blackburne Shilling and other traps; step through and find the final checkmate.

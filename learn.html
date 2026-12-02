@@ -45,6 +45,8 @@ header p{margin:4px 0 14px;opacity:.85;font-size:15px}
 .sq.hint::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--gold)}
 .sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
 .sq.bad::before{content:"";position:absolute;inset:0;background:rgba(200,55,45,.5)}
+.sq.danger::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:900 min(6vw,34px)/1 Archivo,sans-serif;color:rgba(205,40,30,.9);pointer-events:none;z-index:2}
+.sq.danger::before{content:"";position:absolute;inset:0;background:rgba(205,40,30,.18)}
 .sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,60,35,.45);pointer-events:none;z-index:2}
 .sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:4px solid rgba(20,60,35,.45);pointer-events:none;z-index:2}
 .pc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -155,7 +157,7 @@ function finish(msg){if(S.finished)return;S.finished=true;const first=!done[L.id
 function draw(opts){const b=opts.b,flip=opts.flip;let h='';
  for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
   if(opts.last&&(opts.last.from===s||opts.last.to===s))cls+=' last';
-  if(s===opts.sel)cls+=' sel';if(s===opts.hint)cls+=' hint';if(s===opts.chk)cls+=' chk';if(s===opts.bad)cls+=' bad';
+  if(s===opts.sel)cls+=' sel';if(s===opts.hint)cls+=' hint';if(s===opts.chk)cls+=' chk';if(s===opts.bad)cls+=' bad';if(opts.danger&&opts.danger.includes(s))cls+=' danger';
   if(opts.dots&&opts.dots.includes(s))cls+=b[s]?' cap':' dot';
   let inner='';const p=b[s];
   if(p){const c=p===p.toUpperCase()?'w':'b';inner+='<div class="pc"><img src="pieces/'+c+p.toUpperCase()+'.svg" alt="" draggable="false"></div>'}
@@ -167,27 +169,29 @@ function draw(opts){const b=opts.b,flip=opts.flip;let h='';
  $('board').innerHTML=h}
 
 // ---------- 1. star lessons: one piece, simple moves ----------
-function pieceMoves(b,from){const p=b[from],r0=from>>3,f0=from&7,out=[];
- const add=(r,f)=>{if(r<0||r>7||f<0||f>7)return false;const t=b[r*8+f];if(t&&t===t.toUpperCase())return false;out.push(r*8+f);return !t};
- const slide=d=>d.forEach(([dr,df])=>{let r=r0+dr,f=f0+df;while(add(r,f)){r+=dr;f+=df}});
- const R=[[0,1],[1,0],[0,-1],[-1,0]],B=[[1,1],[1,-1],[-1,1],[-1,-1]];
- if(p==='R')slide(R);if(p==='B')slide(B);if(p==='Q')slide(R.concat(B));
- if(p==='K')R.concat(B).forEach(([dr,df])=>add(r0+dr,f0+df));
- if(p==='N')[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([dr,df])=>add(r0+dr,f0+df));
- if(p==='P'){const one=(r0-1)*8+f0;if(r0>0&&!b[one]){out.push(one);if(r0===6&&!b[one-8])out.push(one-8)}
-  [-1,1].forEach(df=>{const f=f0+df,t=(r0-1)*8+f;if(f>=0&&f<8&&r0>0&&b[t]&&b[t]===b[t].toLowerCase())out.push(t)})}
- return out}
+const pieceMoves=(b,s)=>window.starMoves(b,s);
+const PN={R:'rook',B:'bishop',Q:'queen',K:'king',N:'knight',P:'pawn'};
 function starsInit(){const b=Array(64).fill('');(L.own||[]).forEach(s=>b[sq(s)]='P');(L.targets||[]).forEach(s=>b[sq(s)]='p');Object.entries(L.enemy||{}).forEach(([s,p])=>b[sq(s)]=p);b[sq(L.from)]=L.piece;
- S={kind:'stars',b,at:sq(L.from),stars:(L.stars||[]).map(sq),sel:-1,moves:0,last:null};starsDraw();
- setStatus('Tap your '+({R:'rook',B:'bishop',Q:'queen',K:'king',N:'knight',P:'pawn'}[L.piece])+', then tap where it should go.','go')}
+ S={kind:'stars',b,at:sq(L.from),stars:(L.stars||[]).map(sq),sel:-1,moves:0,last:null,show:L.kind==='show'};
+ if(S.show){S.sel=S.at;starsDraw();showCount();return}
+ starsDraw();setStatus('Tap your '+PN[L.piece]+', then tap where it should go.','go')}
+function showCount(){const n=pieceMoves(S.b,S.at).length;setStatus('From '+FILES[S.at&7]+(8-(S.at>>3))+' your '+PN[L.piece]+' can go to '+n+' squares. Tap a dot to move it ('+(3-S.moves)+' to go).','go')}
+function danger(){if(S.sel<0||S.b[S.sel]!=='K')return [];const out=[],r0=S.sel>>3,f0=S.sel&7;
+ for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++){const r=r0+dr,f=f0+df;if((!dr&&!df)||r<0||r>7||f<0||f>7)continue;const t=r*8+f,p=S.b[t];
+  if(p&&(p===p.toUpperCase()||p==='k'))continue;if(window.starAttackers(S.b,S.sel,t).length)out.push(t)}
+ return out}
 function starsLeft(){return S.stars.length+S.b.filter(p=>p==='p').length}
-function starsDraw(){draw({b:S.b,stars:S.stars,sel:S.sel,dots:S.sel>=0?pieceMoves(S.b,S.sel):null,last:S.last,hint:S.hint})}
+function starsDraw(){draw({b:S.b,stars:S.stars,sel:S.sel,dots:S.sel>=0?pieceMoves(S.b,S.sel):null,last:S.last,hint:S.hint,danger:danger()})}
 function starsClick(s){if(S.finished)return;
  if(S.sel>=0&&pieceMoves(S.b,S.sel).includes(s)){const p=S.b[S.sel];S.b[s]=p;S.b[S.sel]='';S.last={from:S.sel,to:s};S.at=s;S.sel=-1;S.moves++;S.hint=-1;tick();
   if(S.stars.includes(s)){S.stars=S.stars.filter(x=>x!==s);beep([[880,.08]])}
+  if(S.show){S.sel=s;starsDraw();if(S.moves>=3)finish('Great! Now you know how the '+PN[L.piece]+' moves.');else showCount();return}
   if(p==='P'&&s<8){S.b[s]='Q';setStatus('👑 Your pawn became a QUEEN! Now use her to grab the last star.','go')}
   else if(starsLeft())setStatus('Nice! '+starsLeft()+' to go.','go');
   starsDraw();if(!starsLeft())finish('All collected in '+S.moves+' moves! Well done!');return}
+ if(S.show&&s===S.at)return;
+ if(S.sel>=0&&S.b[S.sel]==='K'&&danger().includes(s)){const at=window.starAttackers(S.b,S.sel,s).map(x=>S.b[x]),nm={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+  setStatus('❌ Danger! The black '+nm[at[0]]+' attacks that square. The king may never step where he could be captured.','no');oops();return}
  if(S.b[s]&&S.b[s]===S.b[s].toUpperCase()&&s===S.at){S.sel=S.sel===s?-1:s;starsDraw();return}
  if(S.sel>=0){setStatus('That piece can\'t move there. Look at the dots!','no');oops()}else setStatus('Tap your piece first.','go')}
 
@@ -260,13 +264,15 @@ function quizInit(){engInit(L.fen,{myTurn:()=>false});$('text').textContent=L.q;
  if(L.test&&L.test.piece){S.hint=sq(L.test.piece)}
  engDraw();setStatus('Look at the board, then answer.','go')}
 function checkers(pos){return legal({...pos,turn:pos.turn==='w'?'b':'w'}).filter(x=>pos.b[x.to]&&pos.b[x.to].toLowerCase()==='k').map(x=>x.from)}
+function taskOk(pos,m){const a=makeMove(pos,m),A=L.accept,k=pos.b[m.from].toLowerCase()==='k',ch=checkers(pos);
+ return Array.isArray(A)?A.includes(uci(m)):A==='check'?inCheck(a):A==='mate'?isMate(a):A==='promo'?!!m.promo:A==='king'?k:A==='capture'?ch.includes(m.to):A==='block'?(!k&&!ch.includes(m.to)):false}
 function taskInit(){$('text').textContent=L.task;
  engInit(L.fen,{last:L.lastMove?{from:sq(L.lastMove[0]),to:sq(L.lastMove[1])}:null,try(m){const pos=S.pos,a=makeMove(pos,m),A=L.accept,k=pos.b[m.from].toLowerCase()==='k',ch=checkers(pos);
-  const ok=Array.isArray(A)?A.includes(uci(m)):A==='check'?inCheck(a):A==='mate'?isMate(a):A==='promo'?!!m.promo:A==='king'?k:A==='capture'?ch.includes(m.to):A==='block'?(!k&&!ch.includes(m.to)):false;
+  const ok=taskOk(pos,m);
   S.pos=a;S.last=m;tick();
   if(ok){engDraw();finish(L.why);return}
   const stale=!legal(a).length&&!inCheck(a);engDraw({bad:m.to});oops();
-  setStatus(stale?'Oh no, that is STALEMATE: Black can\'t move but is not in check. It would be a draw! Try again.':A==='block'&&k?'That works too, but this time BLOCK with the bishop!':A==='capture'&&!ch.includes(m.to)?'Capture the piece that is giving check!':'Not this time. Read the task again and try again.','no');
+  setStatus(stale?'Oh no, that is STALEMATE: Black can\'t move but is not in check. It would be a draw! Try again.':A==='block'&&k?'That works too, but this time BLOCK the check with a piece!':A==='capture'&&!ch.includes(m.to)?'Capture the piece that is giving check!':'Not this time. Read the task again and try again.','no');
   setTimeout(()=>{S.pos=S.start;S.last=L.lastMove?{from:sq(L.lastMove[0]),to:sq(L.lastMove[1])}:null;engDraw();setStatus(L.task,'go')},1700)}});
  engDraw();setStatus(L.task,'go')}
 
@@ -274,7 +280,7 @@ function taskInit(){$('text').textContent=L.task;
 function openLesson(i){idx=Math.max(0,Math.min(i,course.lessons.length-1));L=course.lessons[idx];
  ['idea','story','rules','moves','yesno','avoid','stepBtns'].forEach(id=>$(id).hidden=true);$('board').classList.remove('done');
  $('tag').textContent=course.icon+' '+course.title+' · '+(idx+1)+'/'+course.lessons.length;$('title').textContent=L.title;$('text').textContent=L.text||'';
- if(cid==='basics'){$('idea').hidden=false;$('idea').textContent=C.basics.pieces[L.piece];starsInit()}
+ if(cid==='basics'){$('idea').hidden=false;$('idea').textContent=C.basics.pieces[L.piece];if(L.kind==='quiz')quizInit();else if(L.kind==='task')taskInit();else starsInit()}
  else if(cid==='tactics'){$('text').textContent='';tacticInit()}
  else if(cid==='castle'){if(L.kind==='quiz')quizInit();else if(L.kind==='task')taskInit();else castleInit()}
  else matesInit();
@@ -283,8 +289,10 @@ $('board').addEventListener('click',e=>{const t=e.target.closest('.sq');if(!t||!
 $('restartBtn').onclick=()=>openLesson(idx);
 $('nextLesson').onclick=()=>{if(idx<course.lessons.length-1)openLesson(idx+1);else{const n=ORDER.indexOf(cid)+1;if(n<ORDER.length){cid=ORDER[n];course=C[cid];history.replaceState(null,'','?c='+cid);openLesson(0)}}};
 $('hintBtn').onclick=()=>{if(!S||S.finished)return;
- if(S.kind==='stars'){S.hint=S.at;starsDraw();setStatus('Start with your piece (gold square). The dots show where it can go.','go');return}
+ if(S.kind==='stars'){if(S.show){setStatus('💡 Tap any dot: those are all the squares your '+PN[L.piece]+' can reach.','go');return}S.hint=S.at;starsDraw();setStatus('Start with your piece (gold square). The dots show where it can go.','go');return}
  if(cid==='tactics'){const u=L.sol[S.ply];if(u){S.hint=sq(u.slice(0,2));engDraw();setStatus('💡 '+L.hint,'go')}return}
+ if(L.kind==='quiz'){setStatus('💡 '+(L.piece==='MATE'?'Check the 3 ways out: can the king run, can a piece block, can a piece capture?':'Is any white piece attacking the black king? Follow its lines.'),'go');return}
+ if(L.kind==='task'){const m=legal(S.pos).find(x=>taskOk(S.pos,x));if(m){S.hint=m.from;engDraw();setStatus('💡 Try the highlighted piece.','go')}return}
  if(cid==='castle'){setStatus('💡 Check the 4 rules above, one by one.','go');return}
  if(S.mv){if(S.i<S.mv.length-1){setStatus('💡 Press Next ▶ until it is your turn.','go');return}const m=S.mv[S.mv.length-1].m;S.hint=m.from;engDraw();setStatus('💡 Move the highlighted piece.','go');return}
  const m=legal(S.pos).find(x=>L.type==='mate'?isMate(makeMove(S.pos,x)):true);if(m){S.hint=m.from;engDraw();setStatus('💡 Try the highlighted piece.','go')}};

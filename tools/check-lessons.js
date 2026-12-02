@@ -8,22 +8,8 @@ const sq = n => E.sqIdx(n);
 let bad = 0;
 const fail = (id, msg) => { bad++; console.log('FAIL ' + id + ': ' + msg); };
 
-// one white piece on a board with black targets and own blockers (same rules as learn.html)
-function pieceMoves(b, from) {
-  const p = b[from], r0 = from >> 3, f0 = from & 7, out = [];
-  const add = (r, f) => { if (r < 0 || r > 7 || f < 0 || f > 7) return false; const t = b[r * 8 + f]; if (t && t === t.toUpperCase()) return false; out.push(r * 8 + f); return !t; };
-  const slide = dirs => dirs.forEach(([dr, df]) => { let r = r0 + dr, f = f0 + df; while (add(r, f)) { r += dr; f += df; } });
-  const R = [[0, 1], [1, 0], [0, -1], [-1, 0]], B = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-  if (p === 'R') slide(R); if (p === 'B') slide(B); if (p === 'Q') slide(R.concat(B));
-  if (p === 'K') R.concat(B).forEach(([dr, df]) => add(r0 + dr, f0 + df));
-  if (p === 'N') [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(([dr, df]) => add(r0 + dr, f0 + df));
-  if (p === 'P') {
-    const one = (r0 - 1) * 8 + f0;
-    if (r0 > 0 && !b[one]) { out.push(one); if (r0 === 6 && !b[one - 8]) out.push(one - 8); }
-    [-1, 1].forEach(df => { const f = f0 + df, t = (r0 - 1) * 8 + f; if (f >= 0 && f < 8 && r0 > 0 && b[t] && b[t] === b[t].toLowerCase()) out.push(t); });
-  }
-  return out;
-}
+// one white piece on a board with black targets and own blockers: the same legal-move rules as learn.html
+const pieceMoves = (b, from) => window.starMoves(b, from);
 function starsSolvable(L) {
   const b0 = Array(64).fill('');
   (L.own || []).forEach(s => b0[sq(s)] = 'P');
@@ -81,8 +67,13 @@ const ids = new Set();
 for (const [cid, course] of Object.entries(C)) {
   for (const L of course.lessons) {
     if (ids.has(L.id)) fail(L.id, 'duplicate id'); ids.add(L.id);
-    if (L.piece) {
-      if (!C.basics.pieces[L.piece]) fail(L.id, 'no rules text for piece ' + L.piece);
+    if (L.piece && !C.basics.pieces[L.piece]) fail(L.id, 'no rules text for piece ' + L.piece);
+    if (L.kind === 'show') {
+      const b = Array(64).fill(''); b[sq(L.from)] = L.piece; const n = pieceMoves(b, sq(L.from)).length;
+      if (n < 1) fail(L.id, 'piece cannot move'); else console.log('ok   ' + L.id + ' show: ' + n + ' squares from ' + L.from);
+    } else if (L.piece && !L.kind) {
+      const b0 = Array(64).fill(''); (L.own || []).forEach(s => b0[sq(s)] = 'P'); (L.targets || []).forEach(s => b0[sq(s)] = 'p'); Object.entries(L.enemy || {}).forEach(([s, p]) => b0[sq(s)] = p); b0[sq(L.from)] = L.piece;
+      if (L.piece === 'K' && window.starAttackers(b0, sq(L.from), sq(L.from)).length) fail(L.id, 'king starts in check');
       const n = starsSolvable(L);
       if (n < 0) fail(L.id, 'stars cannot all be collected'); else if (n > 7) fail(L.id, 'too long for kids (' + n + ' moves)'); else console.log('ok   ' + L.id + ' stars in ' + n + ' moves');
     } else if (L.kind === 'quiz' || L.kind === 'task') {
