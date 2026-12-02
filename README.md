@@ -11,7 +11,7 @@ A small training site for my chess students.
   - Learn tactics (25): forks, pawn forks, double attacks, pins, skewers, discovered attacks, back-rank mates.
   - Learn castling (15): yes/no questions on when castling is allowed, then castle on the board.
   - Quick mates (25 short games): Fool's, Scholar's, Legal's mate, Blackburne Shilling and other traps; step through and find the final checkmate.
-  Lessons live in `learn-data.js`; check them with `node tools/check-lessons.js`. Progress is saved on the device.
+  Lessons live in `learn-data.js`; check them with `node tools/check-lessons.js`. Each finished lesson gives 5 points; lessons are saved online after running `supabase-update-4.sql`.
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
 
 ## Competition and leaderboard
@@ -30,7 +30,7 @@ Note: free Supabase projects pause after about a week with no visits. If that ha
 To remove a player: Supabase → Table Editor → `players` → delete the row.
 The PIN keeps classmates from using each other's names; it is not bank-level security, so don't use a PIN that matters elsewhere.
 
-**Points**: up to 10 per puzzle (minus 2 per wrong move and 1 per hint, never below 0; the first solve counts, replays don't change it) · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 25, draw 15, loss 5 (counted once both players have moved) · homework "play 3 games this week": +50.
+**Points**: 5 per Learning Corner lesson · up to 10 per puzzle (minus 2 per wrong move and 1 per hint, never below 0; the first solve counts, replays don't change it) · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 25, draw 15, loss 5 (counted once both players have moved) · homework "play 3 games this week": +50.
 
 **Registration** asks for a parent's UAE mobile number (05X XXX XXXX). It is stored in Supabase but cannot be read from the website: see it in Supabase → Table Editor → `players`. Set `COACH_EMAIL` in `supabase-config.js` to get an email for every new registration (sent via FormSubmit.co; the first one asks you to confirm the address).
 

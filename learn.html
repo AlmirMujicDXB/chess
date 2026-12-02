@@ -69,7 +69,7 @@ header p{margin:4px 0 14px;opacity:.85;font-size:15px}
 .moves span.now{background:var(--gold);color:#1b1300;font-weight:800}
 .btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1 1 90px}
 .btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Archivo,sans-serif;padding:0 14px;cursor:pointer}
-.btn.main{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
 .btn.gold{background:var(--gold);color:#1b1300;border-color:var(--gold)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .yesno{display:flex;gap:10px}.yesno .btn{flex:1;min-height:56px;font-size:20px}
@@ -102,14 +102,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
    <div class="text" id="text"></div>
    <ul class="rules" id="rules" hidden></ul>
    <div class="moves" id="moves" hidden></div>
-   <div class="yesno" id="yesno" hidden><button class="btn main" id="yesBtn">Yes</button><button class="btn" id="noBtn">No</button></div>
+   <div class="yesno" id="yesno" hidden><button class="btn" id="yesBtn">Yes</button><button class="btn" id="noBtn">No</button></div>
    <div class="status" id="status"></div>
    <div class="avoid" id="avoid" hidden></div>
-   <div class="btns" id="stepBtns" hidden><button class="btn" id="backBtn">◀ Back</button><button class="btn main" id="nextBtn">Next ▶</button><button class="btn" id="skipBtn">Skip to my turn</button></div>
+   <div class="btns" id="stepBtns" hidden><button class="btn" id="backBtn">◀ Back</button><button class="btn pri" id="nextBtn">Next ▶</button><button class="btn" id="skipBtn">Skip to my turn</button></div>
    <div class="btns"><button class="btn" id="hintBtn">Hint</button><button class="btn" id="restartBtn">Restart</button><button class="btn gold" id="nextLesson">Next lesson →</button></div>
   </aside>
  </div>
 </div>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
 <script src="engine.js"></script>
 <script src="learn-data.js"></script>
 <script>
@@ -144,7 +146,8 @@ $('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)o
 $('courses').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();cid=a.dataset.c;course=C[cid];history.replaceState(null,'','?c='+cid);
  const first=course.lessons.findIndex(l=>!done[l.id]);openLesson(first<0?0:first)});
 
-function finish(msg){if(S.finished)return;S.finished=true;done[L.id]=1;store.set(PKEY,JSON.stringify(done));
+function finish(msg){if(S.finished)return;S.finished=true;const first=!done[L.id];done[L.id]=1;store.set(PKEY,JSON.stringify(done));
+ if(first&&student!=='guest'&&window.CC)CC.push(student);if(first)msg+=' +5 points!';
  setStatus('🎉 '+msg,'ok');$('board').classList.add('done');yay();confetti(22);renderCourses();renderList();
  if(L.avoid){$('avoid').hidden=false;$('avoid').innerHTML='<b>How to avoid this trap:</b> '+L.avoid}}
 

@@ -167,7 +167,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 
  <section class="board-sec" id="lbSec">
   <div class="lbHead"><h2>Leaderboard</h2><button class="lbBtn" id="lbRefresh">Refresh</button></div>
-  <p class="muted" style="margin:-6px 0 14px">Points: up to 10 per puzzle (−2 per wrong move, −1 per hint) · 10 per memory level · 1 per square in your best race · 5 per homework task · Games: win 25, draw 15, loss 5 · Play 3 games this week: +50!</p>
+  <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson in the Learning Corner · up to 10 per puzzle (−2 per wrong move, −1 per hint) · 10 per memory level · 1 per square in your best race · 5 per homework task · Games: win 25, draw 15, loss 5 · Play 3 games this week: +50!</p>
   <div class="podium" id="podium"></div>
   <div class="card" id="lbEmpty" style="text-align:center;color:var(--mute)">No players yet. Be the first to register!</div>
   <div class="lbWrap" id="lbWrap"><table class="lb">
@@ -279,7 +279,8 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   {href:'coordinates.html',ico:'♜',t:'Coordinates race',p:'Find as many squares as you can in 30 seconds.',prog:'Best score: '+t.coord,pc:Math.min(t.coord/25,1)*100},
   {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Games won: '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week: '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   ...['basics','tactics','castle','mates'].map(k=>{const c=window.COURSES[k],lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=c.lessons.filter(l=>lp[l.id]).length;
-   return {href:'learn.html?c='+k,ico:{basics:'♙',tactics:'♘',castle:'♜',mates:'♛'}[k],t:c.title,p:{basics:'How every piece moves: collect the stars with each piece!',tactics:'Forks, pins, skewers and discovered attacks: 25 examples to try.',castle:'When you can castle and when you can\'t: 15 examples.',mates:'Fool\'s mate, Scholar\'s mate and other famous traps: 25 short games.'}[k],prog:n+' of '+c.lessons.length+' lessons',pc:n/c.lessons.length*100,cls:'learn'}})];
+   return {href:'learn.html?c='+k,ico:{basics:'♙',tactics:'♘',castle:'♜',mates:'♛'}[k],t:c.title,p:{basics:'How every piece moves: collect the stars with each piece!',tactics:'Forks, pins, skewers and discovered attacks: 25 examples to try.',castle:'When you can castle and when you can\'t: 15 examples.',mates:'Fool\'s mate, Scholar\'s mate and other famous traps: 25 short games.'}[k],prog:n+' of '+c.lessons.length+' lessons · +5 points each',pc:n/c.lessons.length*100,cls:'learn'}})];
+ st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Learning Corner first
  $('stations').innerHTML=st.map(s=>'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p><span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="go">Start →</span></a>').join('');
  const mine=players.find(p=>p.name===me)||{};const goals=CC.homework({...t,weekGames:mine.weekGames||0});
  $('hw').innerHTML=goals.map(g=>'<li class="'+(g.d?'done':'')+'">'+(g.manual?'<button class="ck" id="gameCk" aria-label="Mark as done">'+(g.d?'✓':'')+'</button>':'<span class="ck">'+(g.d?'✓':'')+'</span>')+'<span>'+g.t+'</span></li>').join('');
