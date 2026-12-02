@@ -1,11 +1,11 @@
 // Shared player data for the competition.
-// Online (Firebase Firestore) when firebase-config.js is filled in; otherwise players are kept on this device.
+// Online (Supabase) when supabase-config.js is filled in; otherwise players are kept on this device.
 // Every page saves progress to localStorage as before (keys cc_<name>_solved/_mem/_coord/_game),
 // then calls CC.push(name) to copy it to the shared leaderboard.
+// Database setup: supabase-setup.sql
 (function () {
-  const VER = '10.12.2';
-  const cfg = window.FIREBASE_CONFIG || {};
-  const online = !!(cfg.apiKey && cfg.projectId);
+  const cfg = window.SUPABASE_CONFIG || {};
+  const online = !!(cfg.url && cfg.key);
   const ls = {
     get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
     set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
@@ -13,13 +13,13 @@
   const idOf = n => String(n).trim().toLowerCase().replace(/\s+/g, ' ');
   const cleanName = n => String(n).trim().replace(/\s+/g, ' ');
 
-  let fsP = null;
-  function fs() {
-    if (!fsP) fsP = Promise.all([
-      import('https://www.gstatic.com/firebasejs/' + VER + '/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/' + VER + '/firebase-firestore.js')
-    ]).then(([a, f]) => ({ db: f.getFirestore(a.initializeApp(cfg)), f }));
-    return fsP;
+  async function api(path, body) {
+    const h = { apikey: cfg.key, 'Content-Type': 'application/json' };
+    if (cfg.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.key; // older "anon" keys
+    const r = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/' + path,
+      body === undefined ? { headers: h } : { method: 'POST', headers: h, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('server ' + r.status + ' ' + await r.text());
+    return r.json();
   }
 
   async function hash(name, pin) {
@@ -71,40 +71,38 @@
 
   const localPlayers = () => { try { return JSON.parse(ls.get('cc_players') || '[]') } catch (e) { return [] } };
 
-  async function getRemote(name) {
-    const { db, f } = await fs();
-    const snap = await f.getDoc(f.doc(db, 'players', idOf(name)));
-    return snap.exists() ? snap.data() : null;
-  }
-
   async function register(name, pin, icon, color) {
     name = cleanName(name);
     const pinH = await hash(name, pin);
     if (online) {
-      if (await getRemote(name)) throw new Error('taken');
-      const { db, f } = await fs();
-      const s = localStats(name);
-      await f.setDoc(f.doc(db, 'players', idOf(name)), {
-        name, pin: pinH, icon, color, ...s, created: Date.now(), updated: Date.now()
-      });
+      const ok = await api('rpc/cc_register', { p_name: name, p_pin: pinH, p_icon: icon, p_color: color });
+      if (!ok) throw new Error('taken');
     } else {
       const list = localPlayers();
       if (list.some(p => idOf(p.name) === idOf(name))) throw new Error('taken');
       list.push({ name, pin: pinH, icon, color, created: Date.now() });
       ls.set('cc_players', JSON.stringify(list));
     }
+    ls.set('cc_pin_' + idOf(name), pinH);
     ls.set('cc_student', name);
+    if (online) await push(name);
     return name;
   }
 
   async function login(name, pin) {
+    name = cleanName(name);
     const pinH = await hash(name, pin);
     let p;
-    if (online) p = await getRemote(name);
-    else p = localPlayers().find(x => idOf(x.name) === idOf(name));
-    if (!p) throw new Error('notfound');
-    if (p.pin !== pinH) throw new Error('pin');
-    if (online) writeLocal(p.name, best(localStats(p.name), p)); // bring progress to this device
+    if (online) {
+      p = await api('rpc/cc_login', { p_name: name, p_pin: pinH });
+      if (p && p.error) throw new Error(p.error);
+      writeLocal(p.name, best(localStats(p.name), p)); // bring progress to this device
+    } else {
+      p = localPlayers().find(x => idOf(x.name) === idOf(name));
+      if (!p) throw new Error('notfound');
+      if (p.pin !== pinH) throw new Error('pin');
+    }
+    ls.set('cc_pin_' + idOf(p.name), pinH);
     ls.set('cc_student', p.name);
     return p.name;
   }
@@ -113,24 +111,18 @@
 
   // Copy this device's progress for a player to the shared leaderboard
   async function push(name) {
-    if (!online || !name) return;
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    if (!online || !name || !pinH) return;
     try {
-      const { db, f } = await fs();
-      const ref = f.doc(db, 'players', idOf(name));
-      const snap = await f.getDoc(ref);
-      if (!snap.exists()) return;
-      const local = localStats(name);
-      const merged = { ...best(snap.data(), local), game: local.game }; // the homework tick can be undone
-      await f.updateDoc(ref, { ...merged, updated: Date.now() });
+      const s = localStats(name);
+      await api('rpc/cc_push', { p_name: name, p_pin: pinH, p_solved: s.solved, p_mem: s.mem, p_coord: s.coord, p_game: s.game });
     } catch (e) { console.warn('Could not save to leaderboard', e) }
   }
 
   async function listPlayers() {
     let list;
     if (online) {
-      const { db, f } = await fs();
-      const snap = await f.getDocs(f.collection(db, 'players'));
-      list = snap.docs.map(d => d.data());
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated');
       const me = ls.get('cc_student');
       list = list.map(p => p.name === me ? { ...p, ...best(p, localStats(p.name)), game: localStats(p.name).game } : p);
     } else {
@@ -138,7 +130,7 @@
     }
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game };
-      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', updated: p.updated || 0, ...s,
+      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, points: points(s) };
     });
   }
