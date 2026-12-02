@@ -38,6 +38,7 @@ h2{font-size:30px;line-height:1.1;margin:0 0 14px}
 .hello{font-size:17px;color:var(--mute);margin:-6px 0 18px}
 .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .sta.play{border:3px solid var(--gold)}
+.sta.learn .ico{font-size:30px}
 .sta{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
 .sta:hover{transform:translateY(-3px);border-color:var(--green)}
 .ico{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:34px;background:var(--green);color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif}
@@ -218,6 +219,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 
 <script src="supabase-config.js"></script>
 <script src="puzzles-data.js"></script>
+<script src="learn-data.js"></script>
 <script src="db.js"></script>
 <script>
 {
@@ -275,7 +277,9 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'Checkmates, free pieces and saving your pieces. Three sets in every level!',prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
   {href:'memory.html',ico:'♝',t:'Memory game',p:'Study a position for a few seconds, then rebuild it from memory.',prog:'Best level: '+MEM[t.mem],pc:t.mem/4*100},
   {href:'coordinates.html',ico:'♜',t:'Coordinates race',p:'Find as many squares as you can in 30 seconds.',prog:'Best score: '+t.coord,pc:Math.min(t.coord/25,1)*100},
-  {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Games won: '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week: '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'}];
+  {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Games won: '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week: '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
+  ...['basics','tactics','castle','mates'].map(k=>{const c=window.COURSES[k],lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=c.lessons.filter(l=>lp[l.id]).length;
+   return {href:'learn.html?c='+k,ico:{basics:'♙',tactics:'♘',castle:'♜',mates:'♛'}[k],t:c.title,p:{basics:'How every piece moves: collect the stars with each piece!',tactics:'Forks, pins, skewers and discovered attacks: 25 examples to try.',castle:'When you can castle and when you can\'t: 15 examples.',mates:'Fool\'s mate, Scholar\'s mate and other famous traps: 25 short games.'}[k],prog:n+' of '+c.lessons.length+' lessons',pc:n/c.lessons.length*100,cls:'learn'}})];
  $('stations').innerHTML=st.map(s=>'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p><span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="go">Start →</span></a>').join('');
  const mine=players.find(p=>p.name===me)||{};const goals=CC.homework({...t,weekGames:mine.weekGames||0});
  $('hw').innerHTML=goals.map(g=>'<li class="'+(g.d?'done':'')+'">'+(g.manual?'<button class="ck" id="gameCk" aria-label="Mark as done">'+(g.d?'✓':'')+'</button>':'<span class="ck">'+(g.d?'✓':'')+'</span>')+'<span>'+g.t+'</span></li>').join('');
