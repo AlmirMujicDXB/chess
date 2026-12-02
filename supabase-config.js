@@ -8,4 +8,4 @@ window.SUPABASE_CONFIG = {
 };
 
 // Where new-registration emails go (name, parent's mobile, piece, time). Empty = no emails.
-window.COACH_EMAIL = "";
+window.COACH_EMAIL = "almir.mujic.2022@gmail.com";
