@@ -30,6 +30,9 @@ header p{margin:4px 0 0;opacity:.85;font-size:15px}
 .tiles{display:flex;gap:8px}
 .tile{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:800 18px Archivo,sans-serif;cursor:pointer;position:relative}
 .tile:hover{border-color:var(--green)}
+.tile:disabled{cursor:not-allowed;opacity:.45;border-style:dashed}
+.tile:disabled:hover{border-color:var(--line)}
+.b:disabled{cursor:not-allowed}
 .tile.on{background:var(--green);border-color:var(--green);color:#fff}
 .tile.done::after{content:"✓";position:absolute;top:-8px;right:-6px;background:var(--gold);color:#1b1300;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:20px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
@@ -85,7 +88,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzle Trainer</h1><p>Pick a puzzle, find the winning moves, then send your solution to your coach.</p></header>
+<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzle Trainer</h1><p>Solve each puzzle to unlock the next one, then send your solution to your coach.</p></header>
 <div class="wrap">
  <div class="picker" id="picker"></div>
  <div class="main">
@@ -216,9 +219,15 @@ function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);
 
 function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'')}
 
-function renderPicker(){const groups=[['Mate',0],['Win material',3],['Best move',6]];
+// A puzzle opens once the one before it is solved; solved puzzles can always be replayed
+const unlocked=i=>i===0||solvedSet.has(i-1)||solvedSet.has(i);
+const firstOpen=()=>{let i=0;while(i<8&&solvedSet.has(i))i++;return i};
+function renderNav(){$('prevBtn').disabled=cur===0;const nx=$('nextBtn');nx.disabled=cur===8||!unlocked(cur+1);
+ nx.textContent=cur===8?'Last puzzle':unlocked(cur+1)?'Next →':'🔒 Solve to unlock next'}
+function renderPicker(){renderNav();const groups=[['Mate',0],['Win material',3],['Best move',6]];
  $('picker').innerHTML=groups.map(([n,s])=>'<div class="group"><h2>'+n+'</h2><div class="tiles">'+[0,1,2].map(k=>{const i=s+k;
-  return '<button class="tile'+(i===cur?' on':'')+(solvedSet.has(i)?' done':'')+'" data-i="'+i+'" aria-label="Puzzle '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'</div></div>').join('');}
+  const open=unlocked(i);
+  return '<button class="tile'+(i===cur?' on':'')+(solvedSet.has(i)?' done':'')+'" data-i="'+i+'"'+(open?'':' disabled title="Solve puzzle '+i+' first"')+' aria-label="Puzzle '+(i+1)+(open?'':' (locked)')+'">'+(open?(i+1):'🔒')+'</button>'}).join('')+'</div></div>').join('');}
 
 function render(){const bd=$('board');const pos=S.pos;
  const targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[];
@@ -290,16 +299,17 @@ window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d
  const t=sqAt(e.clientX,e.clientY);if(t>=0&&t!==d.s&&tryMove(d.s,t))return;render()});
 window.addEventListener('pointercancel',()=>{if(drag){drag.g.remove();drag=null;render()}});
 
-$('picker').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)load(+t.dataset.i)});
+const go=i=>{if(i>=0&&i<9&&unlocked(i))load(i)};
+$('picker').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t&&!t.disabled)go(+t.dataset.i)});
 $('backBtn').onclick=()=>{const h=S.hist.pop();if(!h)return;S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.ply=h.ply;S.wrong=false;S.bad=null;
  setStatus('Try another move.','');render()};
 $('resetBtn').onclick=()=>load(cur);
 $('hintBtn').onclick=()=>{const P=PUZZLES[cur];const exp=P.sol[S.ply];S.hint=sqIdx(exp.slice(0,2));setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render()};
-$('prevBtn').onclick=()=>load((cur+8)%9);$('nextBtn').onclick=()=>load((cur+1)%9);
+$('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
 $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')load((cur+1)%9);if(e.key==='ArrowLeft')load((cur+8)%9)});
-load(0);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+load(firstOpen());
 }
 </script>
 </body>

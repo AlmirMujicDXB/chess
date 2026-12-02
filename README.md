@@ -3,7 +3,7 @@
 A small training site for my chess students.
 
 - **index.html**: homepage. Players register with a name and a secret 4-digit PIN (or log in on another device), see their training stations, weekly homework, the **leaderboard** and the coaching corner.
-- **puzzles.html**: 9 puzzles (mates, win material, best moves). Wrong moves can be taken back; a solved puzzle blinks green and can be sent on WhatsApp.
+- **puzzles.html**: 9 puzzles (mates, win material, best moves), unlocked one at a time: the next puzzle opens only after the current one is solved. Wrong moves can be taken back; a solved puzzle blinks green and can be sent on WhatsApp.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
 
