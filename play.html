@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play a Friend · Chess Coaching</title>
+<title>Play a Friend · Kids Chess Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -221,7 +221,7 @@ function renderLobby(){
   return ''}).join('')||'<p class="empty">Answer the challenge above to start.</p>':'<p class="empty">No games yet. Challenge someone who is online!</p>';
  const done=games.filter(g=>g.status==='finished').slice(0,8);
  $('results').innerHTML=done.length?done.map(g=>{const o=P(opp(g)),r=outcome(g);return '<div class="res"><span>'+(r==='win'?'🏆':r==='draw'?'🤝':'💪')+'</span><span style="flex:1">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+' vs <b>'+esc(o.name)+'</b></span><span class="muted" style="font-size:13px">'+reasonText(g.reason)+'</span></div>'}).join(''):'<p class="empty">Your finished games will show here.</p>';
- if(!document.hidden)document.title='Play a Friend · Chess Coaching';
+ if(!document.hidden)document.title='Play a Friend · Kids Chess Club';
 }
 const outcome=g=>g.result==='1/2-1/2'?'draw':(g.result==='1-0')===(g.white===myId)?'win':'loss';
 const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resigned',left:'player left',draw:'draw',agreed:'draw agreed',time:'out of time ⏰'}[r]||'');

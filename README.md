@@ -1,4 +1,4 @@
-# Chess Coaching
+# Kids Chess Club
 
 A small training site for my chess students.
 
