@@ -30,6 +30,10 @@ Note: free Supabase projects pause after about a week with no visits. If that ha
 To remove a player: Supabase → Table Editor → `players` → delete the row.
 The PIN keeps classmates from using each other's names; it is not bank-level security, so don't use a PIN that matters elsewhere.
 
+**Leaderboard**: Today / This week / All time. Today and This week count points from the `events` log (`supabase-update-6.sql`): puzzles, lessons, training games and games with friends.
+
+**Tips slideshow**: 100 tips, facts and quotes in `tips-data.js`, sliding every 9 seconds next to the homework.
+
 **Points**: 5 per Learning Corner lesson · up to 10 per puzzle (minus 2 per wrong move and 1 per hint, never below 0; the first solve counts, replays don't change it) · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 25, draw 15, loss 5 (counted once both players have moved) · homework "play 3 games this week": +50.
 
 **Registration** asks for a parent's UAE mobile number (05X XXX XXXX). It is stored in Supabase but cannot be read from the website: see it in Supabase → Table Editor → `players`. Every new registration emails the coach (`COACH_EMAIL` in `supabase-config.js`, sent via FormSubmit.co; the very first email asks you to click Activate once).

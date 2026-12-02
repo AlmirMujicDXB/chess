@@ -71,6 +71,24 @@ h2{font-size:30px;line-height:1.1;margin:0 0 14px}
 .vals strong{display:block;font-size:18px}
 ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 .tip{background:var(--wood);color:#fff;border:0}
+.two{align-items:stretch}
+#slides{display:flex;flex-direction:column;min-height:340px;position:relative;overflow:hidden}
+.slTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slKind{background:var(--gold);color:#1b1300;font-weight:800;font-size:14px;padding:5px 12px;border-radius:99px}
+.slCount{font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
+.slView{flex:1;display:flex;align-items:center;padding:18px 0}
+.slide{width:100%}
+.slide p#tip{margin:0;font-size:clamp(20px,2.4vw,27px);line-height:1.4;font-weight:700}
+.slide.quote p#tip::before{content:"“"}.slide.quote p#tip::after{content:"”"}
+.slBy{margin:12px 0 0;font-size:16px;opacity:.85;font-style:italic}
+.slide.in{animation:slideIn .55s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.slBar{height:4px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:12px}
+.slBar i{display:block;height:100%;width:0;background:var(--gold)}
+.slNav{display:flex;gap:8px}
+.slNav button{min-height:44px;min-width:52px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:800 16px Archivo,sans-serif;cursor:pointer}
+.slNav button:hover{background:rgba(255,255,255,.12)}
+@media(prefers-reduced-motion:reduce){.slide.in{animation:none}}
 .tip p{font-size:18px;margin:0 0 12px}
 .tip button{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:700 15px Archivo,sans-serif;padding:0 14px;cursor:pointer}
 .muted{color:var(--mute);font-size:14px}
@@ -92,6 +110,9 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px
 .meRow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .switch{min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Archivo,sans-serif;padding:0 14px;cursor:pointer}
 /* leaderboard */
+.period{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:0 0 14px}
+.period button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:800 15px Archivo,sans-serif;padding:0 16px;cursor:pointer}
+.period button.on{background:var(--green);color:#fff}
 .board-sec{margin-top:34px}
 .lbHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
 .lbHead p{margin:0 0 14px;color:var(--mute)}
@@ -153,10 +174,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
     <ul class="hw" id="hw"></ul>
     <div class="stars" id="stars"></div>
    </div>
-   <div class="card tip">
-    <h3>Coach's tip</h3>
-    <p id="tip"></p>
-    <button id="tipBtn">Another tip</button>
+   <div class="card tip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
+    <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
+    <div class="slView"><div class="slide" id="slide" aria-live="polite"><p id="tip"></p><p class="slBy" id="slBy"></p></div></div>
+    <div class="slBar"><i id="slBar"></i></div>
+    <div class="slNav"><button id="slPrev" aria-label="Previous">◀</button><button id="slPause" aria-label="Pause">❚❚</button><button id="slNext" aria-label="Next">▶</button></div>
    </div>
   </div>
  </section>
@@ -168,10 +190,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
  <section class="board-sec" id="lbSec">
   <div class="lbHead"><h2>Leaderboard</h2><button class="lbBtn" id="lbRefresh">Refresh</button></div>
   <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson in the Learning Corner · up to 10 per puzzle (−2 per wrong move, −1 per hint) · 10 per memory level · 1 per square in your best race · 5 per homework task · Games: win 25, draw 15, loss 5 · Play 3 games this week: +50!</p>
+  <div class="period" id="period" role="tablist" aria-label="Leaderboard period"><button data-p="today" role="tab">Today</button><button data-p="week" role="tab">This week</button><button data-p="all" role="tab">All time</button></div>
   <div class="podium" id="podium"></div>
   <div class="card" id="lbEmpty" style="text-align:center;color:var(--mute)">No players yet. Be the first to register!</div>
   <div class="lbWrap" id="lbWrap"><table class="lb">
-   <thead><tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th>Memory</th><th class="num">Race best</th><th class="num">Homework</th><th class="num">Games W-D-L</th><th class="num">Points</th></tr></thead>
+   <thead id="lbHeadRow"><tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th>Memory</th><th class="num">Race best</th><th class="num">Homework</th><th class="num">Games W-D-L</th><th class="num">Points</th></tr></thead>
    <tbody id="lbBody"></tbody>
   </table></div>
   <p class="muted note" id="lbNote"></p>
@@ -220,6 +243,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 <script src="supabase-config.js"></script>
 <script src="puzzles-data.js"></script>
 <script src="learn-data.js"></script>
+<script src="tips-data.js"></script>
 <script src="db.js"></script>
 <script>
 {
@@ -292,7 +316,25 @@ async function loadPlayers(){try{players=await CC.listPlayers();loaded=true;
   players.sort((a,b)=>b.points-a.points||b.solved.length-a.solved.length||a.name.localeCompare(b.name));
   $('lbNote').textContent=CC.online?'Live for everyone. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Players on this device only. The coach can switch on the online leaderboard so everyone sees each other.'}
  catch(e){console.warn(e);$('lbNote').textContent='Could not load the leaderboard. Check your internet and press Refresh.'}}
+// ---- Today / This week / All time ----
+let period=store.get('cc_lb_period')||'all',periodRows=null;
+const startOf=p=>{const d=new Date();d.setHours(0,0,0,0);if(p==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+async function loadPeriod(){periodRows=null;if(period==='all'||!CC.online)return;
+ const iso=encodeURIComponent(startOf(period).toISOString());
+ try{const [ev,gs]=await Promise.all([CC.read('events?select=player,kind,points&at=gte.'+iso),CC.read('games?select=white,black,result,moves&status=eq.finished&updated=gte.'+iso)]);
+  const t={};const row=id=>t[id]=t[id]||{puz:0,les:0,w:0,d:0,l:0,pts:0};
+  for(const e of ev){const r=row(e.player);r.pts+=e.points;if(e.kind==='puzzle')r.puz++;if(e.kind==='lesson')r.les++}
+  for(const g of gs){if((g.moves||[]).length<2)continue;const W=row(g.white),B=row(g.black);
+   if(g.result==='1-0'){W.w++;B.l++;W.pts+=CC.GAME_PTS.win;B.pts+=CC.GAME_PTS.loss}else if(g.result==='0-1'){B.w++;W.l++;B.pts+=CC.GAME_PTS.win;W.pts+=CC.GAME_PTS.loss}else{W.d++;B.d++;W.pts+=CC.GAME_PTS.draw;B.pts+=CC.GAME_PTS.draw}}
+  periodRows=players.map(p=>({...p,...(t[CC.idOf(p.name)]||{puz:0,les:0,w:0,d:0,l:0,pts:0})})).map(p=>({...p,points:p.pts}))
+   .sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name))}
+ catch(e){console.warn(e);periodRows=null}}
+$('period').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;store.set('cc_lb_period',period);await loadPeriod();renderBoard()});
 function renderBoard(){
+ $('period').hidden=!CC.online;
+ $('period').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.p===(CC.online?period:'all'));b.setAttribute('aria-selected',b.dataset.p===period)});
+ if(CC.online&&period!=='all'&&periodRows)return renderPeriod();
+ $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th>Memory</th><th class="num">Race best</th><th class="num">Homework</th><th class="num">Games W-D-L</th><th class="num">Points</th></tr>';
  $('lbWrap').hidden=!players.length;$('lbEmpty').hidden=!!players.length;
  if(!players.length){$('podium').innerHTML='';return}
  let rank=0,prev=null;const ranks=players.map((p,i)=>{if(p.points!==prev){rank=i+1;prev=p.points}return rank});
@@ -300,20 +342,42 @@ function renderBoard(){
  $('podium').innerHTML=players.slice(0,3).map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points</small></span></div>').join('');
  $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/'+p.hwTotal+'</td><td class="num">'+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
 
+function renderPeriod(){const list=periodRows;
+ $('lbWrap').hidden=!list.length;$('lbEmpty').hidden=!!list.length;
+ let rank=0,prev=null;const ranks=list.map((p,i)=>{if(p.points!==prev){rank=i+1;prev=p.points}return rank});
+ const M=['🥇','🥈','🥉'],label=period==='today'?'today':'this week';
+ const top=list.filter(p=>p.points>0).slice(0,3);
+ $('podium').innerHTML=top.length?top.map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points '+label+'</small></span></div>').join(''):'<p class="muted" style="grid-column:1/-1;margin:0">No points '+label+' yet. Who will be first?</p>';
+ $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, training games and games with friends. Homework points count in All time.';
+ $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
+ $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
 function renderAll(){renderHero();renderDash();renderBoard()}
-$('lbRefresh').onclick=async()=>{await loadPlayers();renderAll()};
+$('lbRefresh').onclick=async()=>{await loadPlayers();await loadPeriod();renderAll()};
 
-let tipI=Math.floor(Date.now()/864e5)%TIPS.length;
-const showTip=()=>{$('tip').textContent=TIPS[tipI]};
-$('tipBtn').onclick=()=>{tipI=(tipI+1)%TIPS.length;showTip()};
+// ---- 100 tips, facts and quotes, sliding ----
+const SL=window.CHESS_SLIDES||TIPS.map(t=>({t:'tip',text:t})),SL_MS=9000,KINDS={tip:'💡 Coach\'s tip',fact:'🌍 Did you know?',quote:'💬 Famous quote'};
+let slI=Math.floor(Date.now()/864e5*7)%SL.length,slPaused=false,slT0=Date.now(),slHover=false;
+// shuffle once per day so every visit feels fresh but stays the same during the day
+const slOrder=(()=>{const o=SL.map((_,i)=>i);let x=Math.floor(Date.now()/864e5);for(let i=o.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+function showTip(dir){const it=SL[slOrder[slI]],el=$('slide');
+ $('tip').textContent=it.text;$('slBy').textContent=it.by?'— '+it.by:'';$('slBy').hidden=!it.by;
+ $('slKind').textContent=KINDS[it.t]||KINDS.tip;$('slCount').textContent=(slI+1)+' / '+SL.length;
+ el.className='slide'+(it.t==='quote'?' quote':'');if(dir){void el.offsetWidth;el.classList.add('in')}slT0=Date.now()}
+function slGo(d){slI=(slI+d+SL.length)%SL.length;showTip(d)}
+$('slNext').onclick=()=>slGo(1);$('slPrev').onclick=()=>slGo(-1);
+$('slPause').onclick=()=>{slPaused=!slPaused;$('slPause').textContent=slPaused?'▶ Play':'❚❚';$('slPause').setAttribute('aria-label',slPaused?'Play':'Pause');slT0=Date.now()};
+$('slides').addEventListener('mouseenter',()=>slHover=true);$('slides').addEventListener('mouseleave',()=>{slHover=false;slT0=Date.now()});
+setInterval(()=>{const run=!slPaused&&!slHover&&document.visibilityState==='visible';if(!run){slT0+=200;}
+ const p=Math.min(1,(Date.now()-slT0)/SL_MS);$('slBar').style.width=(p*100)+'%';if(p>=1)slGo(1)},200);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPause').textContent='▶ Play'}
 
 (async()=>{renderPieces();setMode('reg');showTip();
  renderAll();
  if(me)await CC.push(me);
- await loadPlayers();
+ await loadPlayers();await loadPeriod();
  if(me&&loaded&&!players.some(p=>p.name===me)){CC.logout();me=null} // not a registered player (e.g. the old fixed names)
  renderAll();
- if(CC.online)setInterval(async()=>{if(document.visibilityState==='visible'){await loadPlayers();renderAll()}},30000);
+ if(CC.online)setInterval(async()=>{if(document.visibilityState==='visible'){await loadPlayers();await loadPeriod();renderAll()}},30000);
 })();
 }
 </script>
