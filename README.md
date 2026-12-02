@@ -5,6 +5,7 @@ A small training site for my chess students.
 - **index.html**: homepage. Players register with a name and a secret 4-digit PIN (or log in on another device), see their training stations, weekly homework, the **leaderboard** and the coaching corner.
 - **puzzles.html**: puzzles in levels. Level 1 (for beginners aged 6-8) has 3 sets of 9: checkmate in 1 👑, take a free piece 🎁, save your piece 🛡️. Each puzzle unlocks after the one before it; sets and levels give badges, stars, confetti and a 🔥 streak. The older, harder puzzles are in the Challenge level.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
+- **play.html**: Play a Friend. Shows who is in the game room (online), lets students challenge each other and play a live game on a shared board. Checkmate, stalemate and resigning are handled; if a player disappears for 2 minutes the other can claim the win. Games won show on the leaderboard. Database setup: `supabase-games.sql`.
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
 
 ## Competition and leaderboard

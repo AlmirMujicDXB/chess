@@ -144,5 +144,10 @@
     });
   }
 
-  window.CC = { puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  // For the Play page: raw access to the shared database, and this device's PIN hash for a player
+  const pinOf = name => ls.get('cc_pin_' + idOf(name));
+  const rpc = (fn, body) => api('rpc/' + fn, body);
+  const read = path => api(path);
+
+  window.CC = { pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

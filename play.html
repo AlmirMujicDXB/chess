@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play a Friend · Chess Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly club organiser: "who wants a game?"
+   IDEA: the club's game room: a list of who is in the room, challenge cards, a real board
+   COLOUR and TYPE: same as the rest of the site: tournament green, walnut board, gold; Archivo */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;--red:#c8372d;
+ --light:#f0d9b5;--dark:#b58863;--soft:light-dark(#f2f6f2,#122019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px);position:relative}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.mute{position:absolute;right:max(4vw,16px);top:18px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Archivo,sans-serif;padding:0 12px;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{margin:0 0 12px;font-size:24px;line-height:1.15}
+.muted{color:var(--mute)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif;position:relative}
+.av .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--card);background:#9aa79f}
+.av .dot.on{background:#22c55e}
+.btn{min-height:44px;border-radius:10px;border:0;background:var(--green);color:#fff;font:800 15px Archivo,sans-serif;padding:0 16px;cursor:pointer}
+.btn.gold{background:var(--gold);color:#1b1300}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px}
+.me{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.me b{font-size:20px}
+.plist{display:grid;gap:8px}
+.pl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.pl .nm{flex:1}
+.pl .nm b{display:block;font-size:17px;line-height:1.2}
+.pl .nm small{color:var(--mute);font-size:13px}
+.pl.off{opacity:.6}
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border-radius:14px;background:light-dark(#fff6df,#2a2412);border:3px solid var(--gold);margin-bottom:10px;animation:pop .4s}
+.invite .tx{flex:1 1 160px;font-size:17px}
+.invite .tx b{font-size:19px}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:8px}
+.row .tx{flex:1 1 150px}
+.res{font-size:15px;display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border:0}
+.empty{color:var(--mute);margin:0}
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.boardbox{width:100%;max-width:600px;margin:0 auto}
+.side{display:flex;align-items:center;gap:10px;padding:8px 4px;font-weight:700}
+.side .cap{margin-left:auto;font-size:22px;letter-spacing:-2px;color:var(--mute);font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif}
+.side.turn b::after{content:" · to move";color:var(--gold)}
+.frame{background:#5b3a21;padding:clamp(10px,2.4vw,20px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(30,140,90,.55)}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,60,35,.45);pointer-events:none}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:4px solid rgba(20,60,35,.45);pointer-events:none}
+.pc{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:min(9vw,58px);line-height:1;
+ font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans","Arial Unicode MS",serif;pointer-events:none}
+.pc span{position:absolute}
+.pc .fill{color:#fff}.pc .edge{color:#111}.pc.b .fill{color:#1a1a1a}
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
+.panel{display:flex;flex-direction:column;gap:12px}
+.status{border-radius:12px;padding:14px;font-weight:700;font-size:18px;background:var(--soft);border:1px solid var(--line)}
+.status.my{background:#1f6b45;color:#fff;border-color:#1f6b45}
+.status.chk{background:#fbe5e2;color:#7f1d14;border-color:#eba59d}
+.moves{font-size:15px;color:var(--mute);max-height:180px;overflow:auto}
+.moves b{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1}
+.over{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+.over > div{background:var(--card);color:var(--ink);border-radius:20px;padding:26px;text-align:center;max-width:380px;border:4px solid var(--gold)}
+.over b.big{display:block;font-size:64px;line-height:1}
+.over h3{margin:8px 0 4px;font-size:28px}
+.over p{margin:0 0 16px;color:var(--mute)}
+.over .btns{justify-content:center}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.fx span{position:absolute;top:-40px;font-size:28px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14211a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;max-width:90vw}
+.gate{text-align:center;max-width:520px;margin:30px auto}
+@media(max-width:860px){.lobby,.game{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}.invite{animation:none}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html">← Home</a><h1>Play a Friend</h1><p>See who is in the game room and challenge them to a real game.</p><button class="mute" id="muteBtn">🔊 Sound</button></header>
+<div class="wrap">
+
+ <section class="card gate" id="gate" hidden>
+  <h2 id="gateTitle">Log in first</h2>
+  <p class="muted" id="gateText">Go to the homepage, register or log in with your name and PIN, then come back here to play.</p>
+  <a class="btn" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Go to the homepage</a>
+ </section>
+
+ <section class="lobby" id="lobby" hidden>
+  <div class="stack">
+   <div class="card">
+    <div class="me" id="meBox"></div>
+    <div id="invites"></div>
+    <h2>Who's in the game room?</h2>
+    <div class="plist" id="players"></div>
+    <p class="muted" style="margin:12px 0 0;font-size:14px">Green dot = in the game room right now. Tell your friend to open this page too!</p>
+   </div>
+  </div>
+  <div class="stack">
+   <div class="card"><h2>Your games</h2><div id="mine"></div></div>
+   <div class="card"><h2>Recent results</h2><div id="results"></div></div>
+  </div>
+ </section>
+
+ <section class="game" id="game" hidden>
+  <div class="boardbox">
+   <div class="side" id="topSide"></div>
+   <div class="frame"><div class="board" id="board"></div></div>
+   <div class="side" id="botSide"></div>
+  </div>
+  <div class="panel">
+   <div class="status" id="status"></div>
+   <div class="card" style="padding:14px"><div class="moves" id="moves"></div></div>
+   <div class="btns">
+    <button class="btn ghost" id="lobbyBtn">← Game room</button>
+    <button class="btn red" id="resignBtn">Resign</button>
+   </div>
+   <button class="btn gold" id="claimBtn" hidden>Your friend left. Claim the win</button>
+   <p class="muted" style="margin:0;font-size:14px">Tap a piece, then tap where it should go. Pawns that reach the end become a queen.</p>
+  </div>
+ </section>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const ONLINE_MS=60000,LOBBY_POLL=3000,GAME_POLL=1500,PING=15000;
+const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},OUT={k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},VS='︎';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const me=store.get('cc_student')||'',myId=CC.idOf(me),pin=me?CC.pinOf(me):null;
+let players=[],games=[],view='lobby',G=null,sel=-1,sending=false,muted=store.get('cc_mute')==='1',seenInvites=new Set(),timers=[];
+
+// ---------- helpers ----------
+const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE_MS;
+const P=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
+const av=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>';
+const opp=g=>g.white===myId?g.black:g.white;
+const myColor=g=>g.white===myId?'w':'b';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+let actx=null;
+function beep(notes){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime;
+ for(const[f,d]of notes){const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+const tick=()=>beep([[660,.08]]),ding=()=>beep([[523,.12],[784,.2]]),fanfare=()=>beep([[523,.12],[659,.12],[784,.12],[1047,.35]]);
+function confetti(n){const fx=document.createElement('div');fx.className='fx';const e=['🎉','⭐','♞','👑','✨','🏆','♛','🎊'];
+ for(let i=0;i<n;i++){const s=document.createElement('span');s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(20+Math.random()*22)+'px';fx.appendChild(s)}
+ document.body.appendChild(fx);setTimeout(()=>fx.remove(),2800)}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('cc_mute',muted?'1':'0');$('muteBtn').textContent=muted?'🔇 Sound':'🔊 Sound'};
+$('muteBtn').textContent=muted?'🔇 Sound':'🔊 Sound';
+
+function toFEN(pos,ply){let rows=[];for(let r=0;r<8;r++){let s='',e=0;for(let f=0;f<8;f++){const p=pos.b[r*8+f];if(!p)e++;else{if(e)s+=e;e=0;s+=p}}if(e)s+=e;rows.push(s)}
+ return rows.join('/')+' '+pos.turn+' '+(pos.castle||'-')+' '+(pos.ep>=0?sqName(pos.ep):'-')+' 0 '+(Math.floor(ply/2)+1)}
+function replay(moves){let pos=parseFEN(START);const sans=[];let last=null;
+ for(const u of moves){const m=legal(pos).find(x=>uci(x)===u||uci(x)===u+'q'&&u.length===4);if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);last=m}
+ return{pos,sans,last}}
+function insufficient(pos){const ps=pos.b.filter(p=>p&&p.toLowerCase()!=='k');
+ return ps.length===0||(ps.length===1&&'nbNB'.includes(ps[0]))}
+const VAL={p:1,n:3,b:3,r:5,q:9};
+function captured(pos,color){ // pieces of `color` that are gone
+ const full={p:8,n:2,b:2,r:2,q:1},have={p:0,n:0,b:0,r:0,q:0};
+ for(const p of pos.b)if(p&&colorOf(p)===color&&p.toLowerCase()!=='k')have[p.toLowerCase()]++;
+ let out='';for(const t of'qrbnp'){const n=Math.max(0,full[t]-have[t]);out+=(GLYPH[t]+VS).repeat(n)}return out}
+
+// ---------- data ----------
+async function loadPlayers(){players=await CC.read('players?select=name,icon,color,last_seen&order=name')}
+async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
+ games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
+async function ping(){try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
+
+// ---------- lobby ----------
+function renderLobby(){
+ const mine=P(myId);
+ $('meBox').innerHTML=av({...mine,last_seen:new Date().toISOString()})+'<div><b>'+esc(me)+'</b><div class="muted" style="font-size:14px">You are in the game room</div></div>';
+ const open=games.filter(g=>g.status==='invited'||g.status==='active');
+ const incoming=open.filter(g=>g.status==='invited'&&g.challenger!==myId);
+ $('invites').innerHTML=incoming.map(g=>{const o=P(g.challenger);return '<div class="invite">'+av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> challenges you to a game! ⚔️<br><span class="muted" style="font-size:14px">You will play '+(myColor(g)==='w'?'White':'Black')+'.</span></div><button class="btn gold" data-acc="'+g.id+'">Play!</button><button class="btn ghost" data-dec="'+g.id+'">No thanks</button></div>'}).join('');
+ for(const g of incoming)if(!seenInvites.has(g.id)){seenInvites.add(g.id);ding();if(document.hidden)document.title='⚔️ Challenge! · Play a Friend'}
+ const busy=new Set(open.map(opp));
+ const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||a.name.localeCompare(b.name));
+ $('players').innerHTML=others.length?others.map(p=>{const id=CC.idOf(p.name),on=online(p);
+  return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+'</b><small>'+(on?'In the game room now':'Not here right now')+'</small></div>'+
+   (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':on?'<button class="btn" data-ch="'+esc(id)+'">Challenge</button>':'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
+ $('mine').innerHTML=open.length?open.map(g=>{const o=P(opp(g));
+  if(g.status==='active')return '<div class="row">'+av(o)+'<div class="tx"><b>vs '+esc(o.name)+'</b><br><span class="muted" style="font-size:14px">'+((g.moves||[]).length%2===(myColor(g)==='w'?0:1)?'Your turn!':'Their turn')+'</span></div><button class="btn" data-go="'+g.id+'">Continue</button></div>';
+  if(g.challenger===myId)return '<div class="row">'+av(o)+'<div class="tx">Waiting for <b>'+esc(o.name)+'</b> to answer…</div><button class="btn ghost" data-can="'+g.id+'">Cancel</button></div>';
+  return ''}).join('')||'<p class="empty">Answer the challenge above to start.</p>':'<p class="empty">No games yet. Challenge someone who is online!</p>';
+ const done=games.filter(g=>g.status==='finished').slice(0,8);
+ $('results').innerHTML=done.length?done.map(g=>{const o=P(opp(g)),r=outcome(g);return '<div class="res"><span>'+(r==='win'?'🏆':r==='draw'?'🤝':'💪')+'</span><span style="flex:1">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+' vs <b>'+esc(o.name)+'</b></span><span class="muted" style="font-size:13px">'+reasonText(g.reason)+'</span></div>'}).join(''):'<p class="empty">Your finished games will show here.</p>';
+ if(!document.hidden)document.title='Play a Friend · Chess Coaching';
+}
+const outcome=g=>g.result==='1/2-1/2'?'draw':(g.result==='1-0')===(g.white===myId)?'win':'loss';
+const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resigned',left:'player left',draw:'draw'}[r]||'');
+
+$('lobby').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;
+ try{
+  if(b.dataset.ch){const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch});if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
+  else if(b.dataset.acc){if(await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.acc,p_answer:'accept'})){await refresh();openGame(+b.dataset.acc);return}}
+  else if(b.dataset.dec)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.dec,p_answer:'decline'});
+  else if(b.dataset.can)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.can,p_answer:'cancel'});
+  else if(b.dataset.go){openGame(+b.dataset.go);return}
+  await refresh()}catch(x){console.warn(x);toast('Something went wrong. Check your internet.')}
+ finally{b.disabled=false}});
+
+let lastStatus={};
+async function refresh(){try{await Promise.all([loadPlayers(),loadGames()])}catch(e){console.warn(e);return}
+ // a challenge I sent was accepted / declined
+ for(const g of games){const before=lastStatus[g.id];
+  if(before==='invited'&&g.status==='active'&&g.challenger===myId&&view==='lobby'){ding();toast(P(opp(g)).name+' said yes! Let\'s play!');openGame(g.id)}
+  if(before==='invited'&&g.status==='declined'&&g.challenger===myId)toast(P(opp(g)).name+' can\'t play right now.');
+  lastStatus[g.id]=g.status}
+ if(view==='lobby')renderLobby()}
+
+// ---------- game ----------
+function openGame(id){view='game';G={id,data:null,pos:null,sans:[],last:null,color:'w',shownEnd:false};sel=-1;
+ $('lobby').hidden=true;$('game').hidden=false;window.scrollTo(0,0);loadGame(true)}
+function backToLobby(){view='lobby';G=null;$('game').hidden=true;$('lobby').hidden=false;document.querySelectorAll('.over').forEach(o=>o.remove());refresh()}
+$('lobbyBtn').onclick=backToLobby;
+
+async function loadGame(first){if(!G)return;let rows;try{rows=await CC.read('games?select=*&id=eq.'+G.id)}catch(e){return}
+ const g=rows[0];if(!g||!G||sending)return;
+ if(G.data&&g.moves.length<G.data.moves.length&&g.status===G.data.status)return; // our own move hasn't reached the server yet
+ const changed=!G.data||g.moves.length!==G.data.moves.length||g.status!==G.data.status;
+ const theirMove=G.data&&g.moves.length>G.data.moves.length;
+ G.data=g;G.color=myColor(g);
+ if(changed){const r=replay(g.moves);G.pos=r.pos;G.sans=r.sans;G.last=r.last;if(theirMove){sel=-1;tick();if(inCheck(G.pos))beep([[880,.1],[660,.15]])}renderGame()}
+ else renderSides();
+ if(g.status==='finished'&&!G.shownEnd){G.shownEnd=true;showEnd(g)}}
+
+function myTurn(){return G&&G.data&&G.data.status==='active'&&G.pos.turn===G.color}
+function renderSides(){const g=G.data,o=P(opp(g)),mine=P(myId),oc=G.color==='w'?'b':'w';
+ const side=(p,c,cls)=>'<div class="side'+(G.pos.turn===c&&g.status==='active'?' turn':'')+'">'+av(p)+'<b>'+esc(p.name)+'</b> <span class="muted" style="font-weight:600">'+(c==='w'?'White':'Black')+'</span><span class="cap">'+captured(G.pos,c==='w'?'b':'w')+'</span></div>';
+ $('topSide').outerHTML=side(o,oc).replace('class="side','id="topSide" class="side');
+ $('botSide').outerHTML=side(mine,G.color).replace('class="side','id="botSide" class="side');
+ const oppOnline=online(o),longGone=o.last_seen&&Date.now()-Date.parse(o.last_seen)>125000;
+ $('claimBtn').hidden=!(g.status==='active'&&!oppOnline&&(longGone||!o.last_seen));}
+
+function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';
+ const targets=sel>=0?legal(pos).filter(m=>m.from===sel):[];
+ const chk=inCheck(pos)?kingSq(pos.b,pos.turn):-1;
+ let h='';
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
+  if(G.last&&(G.last.from===s||G.last.to===s))cls+=' last';
+  if(s===sel)cls+=' sel';if(s===chk)cls+=' chk';
+  const tg=targets.find(m=>m.to===s);if(tg)cls+=pos.b[s]?' cap':' dot';
+  let inner='';const p=pos.b[s];
+  if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+(c==='w'?'<span class="fill">'+GLYPH[t]+VS+'</span><span class="edge">'+OUT[t]+VS+'</span>':'<span class="fill">'+GLYPH[t]+VS+'</span>')+'</div>'}
+  const col=(r+f)%2?'#f0d9b5':'#b58863';
+  if(k%8===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+col+'">'+(8-r)+'</span>';
+  if(k>=56)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+col+'">'+FILES[f]+'</span>';
+  h+='<div class="'+cls+'" data-sq="'+s+'">'+inner+'</div>'}
+ $('board').innerHTML=h;
+ let out=[],n=1;G.sans.forEach((m,i)=>{if(i%2===0)out.push('<b>'+n+'.</b> '+m);else{out.push(m);n++}});
+ $('moves').innerHTML=out.length?out.join(' '):'<span>No moves yet. White starts!</span>';
+ const st=$('status');const o=P(opp(g)).name;
+ if(g.status==='finished'){st.className='status';st.textContent='Game over: '+(outcome(g)==='win'?'you won! 🏆':outcome(g)==='draw'?'it\'s a draw 🤝':o+' won')+(g.reason?' ('+reasonText(g.reason)+')':'')}
+ else if(myTurn()){st.className='status '+(inCheck(pos)?'chk':'my');st.textContent=inCheck(pos)?'⚠️ Check! Your king is attacked. Save it!':'Your turn! Make a move.'}
+ else{st.className='status';st.textContent='Waiting for '+o+' to move…'}
+ $('resignBtn').hidden=g.status!=='active';$('resignBtn').textContent='Resign';delete $('resignBtn').dataset.sure;
+ renderSides()}
+
+$('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if(!q||!G||sending)return;const s=+q.dataset.sq;
+ if(!myTurn())return;const pos=G.pos;
+ if(sel>=0){const m=legal(pos).filter(x=>x.from===sel&&x.to===s);if(m.length){await play(m.find(x=>!x.promo||x.promo==='q'));return}}
+ const p=pos.b[s];sel=p&&colorOf(p)===G.color&&sel!==s?s:-1;renderGame()});
+
+async function play(m){const g=G.data,before=G.pos,ply=g.moves.length,u=uci(m),s=san(before,m),after=makeMove(before,m);
+ let result=null,reason=null;
+ if(isMate(after)){result=before.turn==='w'?'1-0':'0-1';reason='checkmate'}
+ else if(legal(after).length===0){result='1/2-1/2';reason='stalemate'}
+ else if(insufficient(after)){result='1/2-1/2';reason='draw'}
+ // show it straight away
+ sending=true;sel=-1;G.pos=after;G.last=m;G.sans=G.sans.concat(s);G.data={...g,moves:g.moves.concat(u),...(result?{status:'finished',result,reason}:{})};tick();renderGame();
+ let ok=false;try{ok=await CC.rpc('cc_move',{p_name:me,p_pin:pin,p_game:g.id,p_ply:ply,p_move:u,p_fen:toFEN(after,ply+1),p_result:result,p_reason:reason})}catch(e){console.warn(e)}
+ sending=false;
+ if(!ok){toast('That move did not go through. Loading the game again…');G.data=null;await loadGame()}
+ else if(result&&!G.shownEnd){G.shownEnd=true;showEnd(G.data)}}
+
+$('resignBtn').onclick=async()=>{const b=$('resignBtn');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure? Tap again to resign';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Resign'}},4000);return}
+ b.disabled=true;try{await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'resign'})}catch(e){}b.disabled=false;G.data=null;loadGame()};
+$('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'claim'})}catch(e){}
+ if(!ok)toast('Your friend was here a moment ago. Give them a little more time.');G.data=null;loadGame()};
+
+function showEnd(g){const r=outcome(g),o=P(opp(g));
+ const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
+ const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.'}[g.reason]||'';
+ if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
+ document.body.appendChild(d);
+ d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
+ d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g)});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
+
+// ---------- start ----------
+function gate(t,x){$('gate').hidden=false;$('gateTitle').textContent=t;$('gateText').textContent=x}
+if(!CC.online)gate('The game room is closed','The online leaderboard is not switched on, so players can\'t see each other yet.');
+else if(!me)gate('Log in first','Go to the homepage, register or log in with your name and PIN, then come back here to play.');
+else if(!pin)gate('Log in again','For safety, please tap "Not you? Switch player" on the homepage and log in again with your PIN. Then come back here.');
+else{$('lobby').hidden=false;
+ ping();refresh();
+ timers.push(setInterval(ping,PING));
+ timers.push(setInterval(()=>{if(view==='lobby')refresh()},LOBBY_POLL));
+ timers.push(setInterval(()=>{if(view==='game'){loadGame();if(Math.random()<.2)loadPlayers().then(()=>G&&G.data&&renderSides()).catch(()=>{})}},GAME_POLL));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ping();if(view==='lobby')refresh();else loadGame()}});
+ const gid=+new URLSearchParams(location.search).get('game');if(gid)openGame(gid);
+}
+}
+</script>
+</body>
+</html>
