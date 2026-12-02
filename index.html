@@ -18,6 +18,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.coachBtn{position:absolute;top:14px;right:max(4vw,16px);z-index:2;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.55);color:#fff;text-decoration:none;font:700 14px Archivo,sans-serif;background:rgba(0,0,0,.12)}
+.coachBtn:hover{background:rgba(0,0,0,.25)}
 .hero{background:var(--green);color:#fff;padding:clamp(26px,5vw,56px) max(5vw,16px) clamp(30px,5vw,60px);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:360px;height:360px;opacity:.12;
  background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/90px 90px;transform:rotate(12deg)}
@@ -118,7 +120,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </style>
 </head>
 <body>
-<section class="hero"><div class="in">
+<section class="hero"><a class="coachBtn" href="coach.html">Coach platform</a><div class="in">
  <h1>Chess Coaching</h1>
  <p id="heroText">Join the competition: register your name, train, and climb the leaderboard.</p>
  <div id="meBox" class="meRow" hidden></div>

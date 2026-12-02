@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Coach Platform · Chess Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the coach's clipboard: calm, factual, scannable
+   IDEA: one card per student, the numbers that matter at the top, progress drawn as simple bars
+   COLOUR and TYPE: the site's green and gold; categorical slots only for the points breakdown */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;--red:#c8372d;
+ --track:light-dark(#e3ebe4,#243329);--bar:light-dark(#1f6b45,#3fa36f);
+ --c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);
+ --win:light-dark(#1f6b45,#3fa36f);--draw:light-dark(#9aa79f,#6f7f75);--loss:light-dark(#c9d3cb,#3a4a40)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:#14211a;color:#fff;padding:18px max(4vw,16px)}
+header .in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+header h1{margin:0;font-size:clamp(24px,3.6vw,34px);line-height:1.05;font-weight:800;flex:1}
+header a,header button{color:#fff;font:700 15px Archivo,sans-serif;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:transparent;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* login */
+.login{max-width:420px;margin:40px auto;text-align:center}
+.login h2{margin:0 0 6px}
+.login input{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px Archivo,sans-serif;padding:0 14px;text-align:center;letter-spacing:.2em;margin:14px 0 10px}
+.btn{min-height:48px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 16px Archivo,sans-serif;padding:0 18px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.err{min-height:22px;margin:10px 0 0;color:var(--red);font-weight:700}
+/* summary */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.toolbar input,.toolbar select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 12px}
+.toolbar input{flex:1 1 220px}
+.toolbar .note{font-size:13px;color:var(--mute);margin-left:auto}
+.ranking{margin-bottom:18px}
+.ranking h2,.grid h2{margin:0 0 12px;font-size:20px}
+.rk{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:3px 0;font-size:15px}
+.rk .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.rk .tr{height:16px;border-radius:0 4px 4px 0;background:var(--track)}
+.rk .tr i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.rk .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+/* player cards: two columns */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pc .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif;position:relative}
+.av .dot{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;border:2px solid var(--card);background:#9aa79f}.av .dot.on{background:#22c55e}
+.pc h3{margin:0;font-size:22px;line-height:1.15}
+.pc .sub{font-size:14px;color:var(--mute)}
+.pts{margin-left:auto;text-align:right}
+.pts b{display:block;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.pts span{font-size:13px;color:var(--mute)}
+.contact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:14px}
+.contact .ph{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;flex:1 1 140px}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.share a,.share button{flex:1 1 150px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:0;font:800 15px Archivo,sans-serif;text-decoration:none;cursor:pointer}
+.share .wa{background:#25d366;color:#0b3d20}
+.share .any{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.contact a{min-height:38px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:var(--card)}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800;margin:14px 0 6px}
+.pb{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.pb .tr{height:12px;border-radius:0 4px 4px 0;background:var(--track)}
+.pb .tr i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.pb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.stack{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden;background:var(--track)}
+.stack i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.leg b{color:var(--ink)}
+.hw{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:3px}
+.hw li{display:flex;gap:8px}
+.hw .ck{flex:none;width:20px;text-align:center;font-weight:800}
+.hw .done .ck{color:var(--win)}
+.hw li:not(.done){color:var(--mute)}
+.games{display:flex;gap:10px;align-items:center;font-size:14px}
+.games .stack{flex:1}
+.empty{color:var(--mute);text-align:center;padding:30px}
+@media(max-width:600px){header h1{flex-basis:100%}}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:100px minmax(0,1fr) 48px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Coach Platform</h1><a href="index.html">← Website</a><button id="refreshBtn" hidden>Refresh</button><button id="outBtn" hidden>Log out</button></div></header>
+<div class="wrap">
+
+ <form class="card login" id="login" autocomplete="off">
+  <h2>Coach login</h2>
+  <p class="muted" style="margin:0">Students' details and progress. Coach only.</p>
+  <label for="pass" class="muted" style="display:block;margin-top:10px;font-size:14px">Password</label>
+  <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" required>
+  <button class="btn" id="loginBtn" type="submit" style="width:100%">Open the Coach Platform</button>
+  <p class="err" id="err" role="alert"></p>
+ </form>
+
+ <section id="app" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="card ranking"><h2>Points by student</h2><div id="ranking"></div></div>
+  <div class="toolbar">
+   <input id="search" type="search" placeholder="Search name or mobile…" aria-label="Search students">
+   <select id="sort" aria-label="Sort students">
+    <option value="points">Sort: most points</option>
+    <option value="new">Sort: newest first</option>
+    <option value="name">Sort: name A–Z</option>
+    <option value="active">Sort: last active</option>
+   </select>
+   <span class="note" id="updated"></span>
+  </div>
+  <div class="grid" id="cards"></div>
+ </section>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="puzzles-data.js"></script>
+<script src="db.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const MEM=['Not started','Easy','Medium','Hard','Master'];
+const PZ=window.PUZZLES||[],LV=window.PUZZLE_LEVELS||[];
+let rows=[],pass=null;
+
+const day=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';
+function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-Date.parse(t))/60000);
+ if(m<2)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
+const fmtPhone=p=>p&&/^05\d{8}$/.test(p)?p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6):(p||'');
+const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
+
+async function load(){
+ const data=await CC.rpc('cc_coach',{p_pass:pass});
+ if(data===null)throw new Error('wrong');
+ const gst=await CC.gameStats();
+ rows=data.map(p=>{
+  const s={solved:p.solved||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
+  const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||5),0);
+  const parts=[['Puzzles',s.solved.length*10],['Memory',s.mem*10],['Race',s.coord],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
+  const last=[p.updated,p.last_seen].filter(Boolean).sort().pop();
+  return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last}});
+ render()}
+
+function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
+ return '<div class="pb"><span>'+esc(label)+'</span><span class="tr" role="img" aria-label="'+esc(label+': '+txt)+'"><i style="width:'+pc+'%"></i></span><span class="v">'+esc(txt)+'</span></div>'}
+
+function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
+ const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
+  const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar((L.sets.length>1?L.name+' · ':'')+set,d,ids.length,d+'/'+ids.length))}
+ const games=s.wins+s.draws+s.losses;
+ const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+ return '<article class="card pc">'+
+  '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
+  '<div><h3>'+esc(p.name)+'</h3><div class="sub">#'+rank+' · joined '+day(p.created)+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
+  '<div class="pts"><b>'+p.points+'</b><span>points</span></div></div>'+
+  '<div class="contact"><span class="ph">'+(ph?'📱 '+esc(fmtPhone(ph)):'<span class="muted" style="font-size:14px;font-weight:600">No mobile number (registered before it was required)</span>')+'</span>'+
+   (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
+  '<div class="sec">Puzzles · '+s.solved.length+' solved</div>'+sets.join('')+
+  '<div class="sec">Training games</div>'+
+   bar('Memory game',s.mem,4,MEM[s.mem])+bar('Coordinates race',s.coord,25,s.coord+' best')+
+  '<div class="sec">Games vs friends · '+games+' played</div>'+
+   (games?'<div class="games"><div class="stack" role="img" aria-label="'+s.wins+' wins, '+s.draws+' draws, '+s.losses+' losses">'+
+     (s.wins?'<i style="flex:'+s.wins+';background:var(--win)"></i>':'')+(s.draws?'<i style="flex:'+s.draws+';background:var(--draw)"></i>':'')+(s.losses?'<i style="flex:'+s.losses+';background:var(--loss)"></i>':'')+'</div></div>'+
+     '<div class="leg"><span><i style="background:var(--win)"></i>Won <b>'+s.wins+'</b></span><span><i style="background:var(--draw)"></i>Draw <b>'+s.draws+'</b></span><span><i style="background:var(--loss)"></i>Lost <b>'+s.losses+'</b></span><span>This week <b>'+Math.min(s.weekGames,3)+'/3</b></span></div>'
+   :'<p class="muted" style="margin:0;font-size:14px">No games played yet.</p>')+
+  '<div class="sec">Homework · '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done</div>'+
+   '<ul class="hw">'+p.hw.map(g=>'<li class="'+(g.d?'done':'')+'"><span class="ck">'+(g.d?'✓':'○')+'</span><span>'+esc(g.t)+'</span></li>').join('')+'</ul>'+
+  '<div class="sec">Where the points come from</div>'+
+   '<div class="stack" role="img" aria-label="'+esc(p.parts.map(x=>x[0]+' '+x[1]).join(', '))+'">'+p.parts.map((x,i)=>x[1]?'<i style="flex:'+x[1]+';background:'+cols[i]+'" title="'+x[0]+': '+x[1]+'"></i>':'').join('')+'</div>'+
+   '<div class="leg">'+p.parts.map((x,i)=>'<span><i style="background:'+cols[i]+'"></i>'+x[0]+' <b>'+x[1]+'</b></span>').join('')+'</div>'+
+  '<div class="share">'+(ph?'<a class="wa" href="https://wa.me/'+wa+'?text='+encodeURIComponent(report(p,rank))+'" target="_blank" rel="noopener">Send to parent on WhatsApp</a>':'')+
+   '<button class="any" type="button" data-share="'+esc(p.name)+'">Share progress…</button></div>'+
+ '</article>'}
+
+// A short progress report for parents (no phone numbers in it)
+function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'🏆 '+p.points+' points (#'+rank+' of '+rows.length+')'];
+ const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
+  sets.push((L.sets.length>1?set:L.name)+' '+ids.filter(i=>s.solved.includes(i)).length+'/'+ids.length)}
+ lines.push('🧩 Puzzles: '+s.solved.length+' solved ('+sets.join(', ')+')');
+ lines.push('🧠 Memory game: '+MEM[s.mem]);
+ lines.push('⚡ Coordinates race best: '+s.coord);
+ lines.push('⚔️ Games vs friends: '+s.wins+' won, '+s.draws+' drawn, '+s.losses+' lost');
+ lines.push('📚 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done');
+ const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
+ if(todo.length)lines.push('','Still to do this week:',...todo);
+ lines.push('','Keep it up! 💪','Train here: '+location.origin+location.pathname.replace(/coach\.html$/,''));
+ return lines.join('\n')}
+
+function render(){
+ const byPts=[...rows].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+ const rank=new Map();let r=0,prev=null;byPts.forEach((p,i)=>{if(p.points!==prev){r=i+1;prev=p.points}rank.set(p.name,r)});
+ const week=Date.now()-7*864e5;
+ const active=rows.filter(p=>p.last&&Date.parse(p.last)>=week).length;
+ const solved=rows.reduce((t,p)=>t+p.s.solved.length,0);
+ const gamesPlayed=rows.reduce((t,p)=>t+p.s.wins+p.s.draws+p.s.losses,0)/2;
+ $('tiles').innerHTML=[[rows.length,'students registered'],[active,'active in the last 7 days'],[solved,'puzzles solved in total'],[Math.round(gamesPlayed),'games played between students']]
+  .map(([v,t])=>'<div class="tile"><b>'+v+'</b><span>'+t+'</span></div>').join('');
+ const max=Math.max(1,...byPts.map(p=>p.points));
+ $('ranking').innerHTML=byPts.length?byPts.map(p=>'<div class="rk" title="'+esc(p.name)+': '+p.points+' points"><span class="nm">'+esc(p.name)+'</span><span class="tr"><i style="width:'+(p.points/max*100)+'%"></i></span><span class="v">'+p.points+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
+ const q=$('search').value.trim().toLowerCase().replace(/\s+/g,'');
+ let list=rows.filter(p=>!q||p.name.toLowerCase().replace(/\s+/g,'').includes(q)||(p.phone||'').includes(q.replace(/^\+?971/,'0')));
+ const so=$('sort').value;
+ list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+ $('cards').innerHTML=list.length?list.map(p=>card(p,rank.get(p.name))).join(''):'<div class="card empty" style="grid-column:1/-1">No students match your search.</div>';
+ $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+
+async function open(pw,fromForm){pass=pw;const err=$('err');if(fromForm){$('loginBtn').disabled=true;err.textContent='Checking…'}
+ try{await load();ss.set('cc_coach',pw);$('login').hidden=true;$('app').hidden=false;$('refreshBtn').hidden=false;$('outBtn').hidden=false;err.textContent=''}
+ catch(e){ss.del('cc_coach');pass=null;$('login').hidden=false;$('app').hidden=true;
+  err.textContent=e.message==='wrong'?'Wrong password.':/404|cc_coach/.test(e.message)?'The Coach Platform is not switched on in the database yet (run supabase-coach.sql).':'Could not connect. Check your internet and try again.';console.warn(e)}
+ finally{$('loginBtn').disabled=false}}
+
+$('login').addEventListener('submit',e=>{e.preventDefault();const pw=$('pass').value.trim();if(pw)open(pw,true)});
+$('outBtn').onclick=()=>{ss.del('cc_coach');pass=null;rows=[];$('cards').innerHTML='';$('app').hidden=true;$('login').hidden=false;$('refreshBtn').hidden=true;$('outBtn').hidden=true;$('pass').value=''};
+$('refreshBtn').onclick=()=>pass&&load().catch(()=>{});
+$('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
+ const p=rows.find(x=>x.name===b.dataset.share);if(!p)return;
+ const byPts=[...rows].sort((a,c)=>c.points-a.points);const text=report(p,byPts.findIndex(x=>x.name===p.name)+1);
+ if(navigator.share){try{await navigator.share({title:'Chess progress: '+p.name,text});return}catch(x){if(x&&x.name==='AbortError')return}}
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')});
+$('search').addEventListener('input',render);$('sort').addEventListener('change',render);
+if(!CC.online)$('err').textContent='The online database is not configured.';
+else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass&&!document.hidden)load().catch(()=>{})},60000)}
+}
+</script>
+</body>
+</html>

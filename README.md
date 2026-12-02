@@ -28,6 +28,8 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 
 **Registration** asks for a parent's UAE mobile number (05X XXX XXXX). It is stored in Supabase but cannot be read from the website: see it in Supabase → Table Editor → `players`. Set `COACH_EMAIL` in `supabase-config.js` to get an email for every new registration (sent via FormSubmit.co; the first one asks you to confirm the address).
 
+**Coach platform** (`coach.html`, "Coach platform" button on the homepage): password-protected page with a card per student: parent's mobile (call / chat / send a WhatsApp progress report), puzzles by set, training games, games won/drawn/lost, homework, and where the points come from. The password is checked inside the database (`supabase-coach.sql`); only a bcrypt hash is stored there and it is never in this repository.
+
 **Pieces**: the "cburnett" chess pieces by Colin M.L. Burnett, licensed GPLv2+ (as used on Lichess), in `pieces/`.
 
 **Adding puzzles**
