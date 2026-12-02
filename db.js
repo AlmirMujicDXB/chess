@@ -49,7 +49,7 @@
   // lessons that still exist (removed lessons don't count)
   function lessonCount(ids) {
     const C = window.COURSES; if (!C) return (ids || []).length;
-    const all = new Set(); for (const c of Object.values(C)) for (const l of c.lessons) all.add(l.id);
+    const all = new Set(window.RETIRED_LESSONS || []); for (const c of Object.values(C)) for (const l of c.lessons) all.add(l.id);
     return (ids || []).filter(id => all.has(id)).length;
   }
   // Points earned per puzzle id (10, minus 2 per wrong move and 1 per hint; fixed at the first solve)
@@ -147,7 +147,7 @@
       ls.set('cc_players', JSON.stringify(list));
     }
     ls.set('cc_pin_' + idOf(name), pinH);
-    ls.set('cc_student', name);
+    ls.set('cc_student', name); lastVisit = 0; setTimeout(visit, 500);
     if (online) await push(name);
     return name;
   }
@@ -178,7 +178,7 @@
       if (p.pin !== pinH) throw new Error('pin');
     }
     ls.set('cc_pin_' + idOf(p.name), pinH);
-    ls.set('cc_student', p.name);
+    ls.set('cc_student', p.name); lastVisit = 0; setTimeout(visit, 500);
     return p.name;
   }
 
@@ -193,6 +193,19 @@
       await api('rpc/cc_push', { p_name: name, p_pin: pinH, p_solved: s.solved, p_mem: s.mem, p_coord: s.coord, p_game: s.game, p_pscores: s.pscores, p_learned: s.learned })
         .catch(() => api('rpc/cc_push', { p_name: name, p_pin: pinH, p_solved: s.solved, p_mem: s.mem, p_coord: s.coord, p_game: s.game, p_pscores: s.pscores }));
     } catch (e) { console.warn('Could not save to leaderboard', e) }
+  }
+
+  // Log a visit for the coach (the database counts one visit per 30 minutes)
+  let lastVisit = 0;
+  function visit() {
+    const name = ls.get('cc_student'), pinH = name && ls.get('cc_pin_' + idOf(name));
+    if (!online || !pinH || Date.now() - lastVisit < 5 * 60000) return;
+    lastVisit = Date.now();
+    api('rpc/cc_visit', { p_name: name, p_pin: pinH }).catch(() => {});
+  }
+  if (typeof document !== 'undefined' && !/coach\.html/.test(location.pathname)) {
+    setTimeout(visit, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) visit(); });
   }
 
   async function listPlayers() {
@@ -219,5 +232,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

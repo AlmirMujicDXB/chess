@@ -324,7 +324,7 @@ let period=store.get('cc_lb_period')||'all',periodRows=null;
 const startOf=p=>{const d=new Date();d.setHours(0,0,0,0);if(p==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
 async function loadPeriod(){periodRows=null;if(period==='all'||!CC.online)return;
  const iso=encodeURIComponent(startOf(period).toISOString());
- try{const [ev,gs]=await Promise.all([CC.read('events?select=player,kind,points&at=gte.'+iso),CC.read('games?select=white,black,result,moves&status=eq.finished&updated=gte.'+iso)]);
+ try{const [ev,gs]=await Promise.all([CC.read('events?select=player,kind,points&kind=neq.visit&at=gte.'+iso),CC.read('games?select=white,black,result,moves&status=eq.finished&updated=gte.'+iso)]);
   const t={};const row=id=>t[id]=t[id]||{puz:0,les:0,w:0,d:0,l:0,pts:0};
   for(const e of ev){const r=row(e.player);r.pts+=e.points;if(e.kind==='puzzle')r.puz++;if(e.kind==='lesson')r.les++}
   for(const g of gs){if((g.moves||[]).length<2)continue;const W=row(g.white),B=row(g.black);

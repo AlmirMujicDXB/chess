@@ -74,6 +74,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .times b{display:block;font-size:14px}
 .times i{display:block;font-style:normal;color:var(--mute);font-size:12px}
 @media(max-width:480px){.times{grid-template-columns:minmax(0,1fr)}}
+.vis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:92px;margin-bottom:4px}
+.vis span{display:grid;grid-template-rows:16px 1fr 16px;height:100%;text-align:center}
+.vis em{font-style:normal;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.vis i{align-self:end;display:block;border-radius:4px 4px 0 0;background:var(--c1);opacity:.55;min-height:0}
+.vis span.td i{opacity:1}
+.vis small{font-size:11px;color:var(--mute)}
+.vis span:not(.td) i[style*="height:0"]{opacity:0}
 .sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800;margin:14px 0 6px}
 .pb{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
 .pb .tr{height:12px;border-radius:0 4px 4px 0;background:var(--track)}
@@ -127,6 +134,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <option value="name">Sort: name A–Z</option>
     <option value="active">Sort: last active</option>
     <option value="login">Sort: last signed in</option>
+    <option value="visits">Sort: most visits today</option>
    </select>
    <span class="note" id="updated"></span>
   </div>
@@ -152,18 +160,28 @@ function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-Date.parse(t
  if(m<2)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
 const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
 const fmtPhone=p=>p&&/^05\d{8}$/.test(p)?p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6):(p||'');
+let visitStart=new Date();
+function visitsBlock(p){const mx=Math.max(1,...p.visits);
+ return '<div class="sec">Visits · today <b>'+p.today+'</b> · last 7 days <b>'+p.week+'</b></div>'+
+  '<div class="vis" role="img" aria-label="Visits per day: '+p.visits.map((n,i)=>new Date(visitStart.getTime()+i*864e5).toLocaleDateString('en-GB',{weekday:'short'})+' '+n).join(', ')+'">'+
+  p.visits.map((n,i)=>{const d=new Date(visitStart.getTime()+i*864e5);return '<span class="'+(i===6?'td':'')+'"><em>'+(n||'')+'</em><i style="height:'+(n?Math.max(8,n/mx*100):0)+'%"></i><small>'+(i===6?'Today':d.toLocaleDateString('en-GB',{weekday:'short'}))+'</small></span>'}).join('')+'</div>'}
 const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
 
 async function load(){
  const data=await CC.rpc('cc_coach',{p_pass:pass});
  if(data===null)throw new Error('wrong');
  const gst=await CC.gameStats();
+ const d0=new Date();d0.setHours(0,0,0,0);const since=new Date(d0.getTime()-6*864e5);
+ let vis=[];try{vis=await CC.read('events?select=player,at&kind=eq.visit&at=gte.'+since.toISOString()+'&order=at.asc')}catch(e){console.warn('visits',e)}
+ const V={};for(const v of vis){const k=v.player,i=Math.floor((Date.parse(v.at)-since.getTime())/864e5);if(i<0||i>6)continue;(V[k]=V[k]||{days:[0,0,0,0,0,0,0],lastV:null}).days[i]++;V[k].lastV=v.at}
+ visitStart=since;
  rows=data.map(p=>{
   const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||5),0);
   const parts=[['Lessons',CC.lessonCount(s.learned)*5],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
-  const last=[p.updated,p.last_seen].filter(Boolean).sort().pop();
-  return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last}});
+  const v=V[CC.idOf(p.name)]||{days:[0,0,0,0,0,0,0],lastV:null};
+  const last=[p.updated,p.last_seen,v.lastV].filter(Boolean).sort().pop();
+  return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0)}});
  render()}
 
 function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
@@ -181,7 +199,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   '<div class="pts"><b>'+p.points+'</b><span>points</span></div></div>'+
   '<div class="contact"><span class="ph">'+(ph?'📱 '+esc(fmtPhone(ph)):'<span class="muted" style="font-size:14px;font-weight:600">No mobile number (registered before it was required)</span>')+'</span>'+
    (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
-  '<div class="times"><span><small>Signed up</small><b>'+when(p.created)+'</b></span><span><small>Last signed in</small><b>'+(p.last_login?when(p.last_login):'–')+'</b><i>'+(p.last_login?ago(p.last_login):'')+'</i></span><span><small>Last active</small><b>'+(online(p)?'Now':when(p.last))+'</b><i>'+(online(p)?'':ago(p.last))+'</i></span></div>'+
+  '<div class="times"><span><small>Signed up</small><b>'+when(p.created)+'</b></span><span><small>Last signed in</small><b>'+(p.last_login?when(p.last_login):'–')+'</b><i>'+(p.last_login?ago(p.last_login):'')+'</i></span><span><small>Last active</small><b>'+(online(p)?'Now':when(p.last))+'</b><i>'+(online(p)?'':ago(p.last))+'</i></span></div>'+visitsBlock(p)+
   '<div class="sec">Learning Corner · '+CC.lessonCount(s.learned)+' lessons</div>'+lessonBars+'<div class="sec">Puzzles · '+s.solved.length+' solved</div>'+sets.join('')+
   '<div class="sec">Training games</div>'+
    bar('Memory game',s.mem,4,MEM[s.mem])+bar('Coordinates race',s.coord,25,s.coord+' best')+
@@ -229,14 +247,14 @@ function render(){
  const active=rows.filter(p=>p.last&&Date.parse(p.last)>=week).length;
  const solved=rows.reduce((t,p)=>t+p.s.solved.length,0);
  const gamesPlayed=rows.reduce((t,p)=>t+p.s.wins+p.s.draws+p.s.losses,0)/2;
- $('tiles').innerHTML=[[rows.length,'students registered'],[active,'active in the last 7 days'],[solved,'puzzles solved in total'],[Math.round(gamesPlayed),'games played between students']]
+ $('tiles').innerHTML=[[rows.length,'students registered'],[rows.filter(p=>p.today).length,'visited today ('+rows.reduce((t,p)=>t+p.today,0)+' visits)'],[active,'active in the last 7 days'],[solved,'puzzles solved in total'],[Math.round(gamesPlayed),'games played between students']]
   .map(([v,t])=>'<div class="tile"><b>'+v+'</b><span>'+t+'</span></div>').join('');
  const max=Math.max(1,...byPts.map(p=>p.points));
  $('ranking').innerHTML=byPts.length?byPts.map(p=>'<div class="rk" title="'+esc(p.name)+': '+p.points+' points"><span class="nm">'+esc(p.name)+'</span><span class="tr"><i style="width:'+(p.points/max*100)+'%"></i></span><span class="v">'+p.points+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
  const q=$('search').value.trim().toLowerCase().replace(/\s+/g,'');
  let list=rows.filter(p=>!q||p.name.toLowerCase().replace(/\s+/g,'').includes(q)||(p.phone||'').includes(q.replace(/^\+?971/,'0')));
  const so=$('sort').value;
- list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+ list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='visits'?(a,b)=>b.today-a.today||b.week-a.week:so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
  $('cards').innerHTML=list.length?list.map(p=>card(p,rank.get(p.name))).join(''):'<div class="card empty" style="grid-column:1/-1">No students match your search.</div>';
  $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
 
