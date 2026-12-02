@@ -229,15 +229,16 @@ $('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||
 function render(){const bd=$('board');const pos=S.pos;
  const targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[];
  let h='';
- for(let s=0;s<64;s++){const r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
+ const flip=S.side==='b'; // playing Black: Black's pieces at the bottom
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
   if(S.last&&(S.last.from===s||S.last.to===s))cls+=' last';
   if(S.bad&&(S.bad.from===s||S.bad.to===s))cls+=' bad';
   if(s===S.sel)cls+=' sel';if(s===S.hint)cls+=' hint';
   const tg=targets.find(m=>m.to===s);if(tg)cls+=pos.b[s]?' cap':' dot';
   let inner='';const p=pos.b[s];
   if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+'<img src="pieces/'+c+t.toUpperCase()+'.svg" alt="" draggable="false">'+'</div>'}
-  if(f===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+(8-r)+'</span>';
-  if(r===7)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+FILES[f]+'</span>';
+  if(k%8===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+(8-r)+'</span>';
+  if(k>=56)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+((r+f)%2?'#f0d9b5':'#b58863')+'">'+FILES[f]+'</span>';
   h+='<div class="'+cls+'" data-sq="'+s+'">'+inner+'</div>'}
  bd.innerHTML=h;
  $('backBtn').disabled=!S.wrong;
