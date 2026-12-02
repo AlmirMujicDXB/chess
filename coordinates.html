@@ -21,7 +21,6 @@ header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
 header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9}
 header h1{margin:4px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.05}
 header p{margin:4px 0 0;opacity:.85;font-size:15px}
-header p.mine{margin:10px 0 0;font-weight:700;font-size:14px;line-height:1.35;opacity:1;background:rgba(255,255,255,.16);display:block;width:fit-content;max-width:100%;padding:6px 12px;border-radius:12px}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .target{text-align:center;font-size:clamp(48px,9vw,76px);font-weight:800;line-height:1;margin-bottom:12px;min-height:1em;color:var(--green)}
@@ -50,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </style>
 </head>
 <body>
-<header><a href="index.html">← Home</a><h1>Coordinates Race</h1><p>Every square has a name. Find as many as you can in 30 seconds!</p><p class="mine" id="mine"></p></header>
+<header><a href="index.html">← Home</a><h1>Coordinates Race</h1><p>Every square has a name. Find as many as you can in 30 seconds!</p></header>
 <div class="wrap"><div class="main">
  <div>
   <div class="target" id="target">e4?</div>
@@ -69,7 +68,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </div></div>
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
-<script src="fun.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -87,15 +85,11 @@ function render(){const blk=$('black').checked,lab=$('labels').checked;let h='';
   h+='<div class="'+c+'" data-n="'+n+'">'+inner+'</div>'}
  $('board').innerHTML=h}
 function pick(){let n;do{n=FILES[Math.floor(Math.random()*8)]+(1+Math.floor(Math.random()*8))}while(n===target);target=n;$('target').textContent=n}
-function renderMine(){const el=$('mine');if(!el)return;const best=+(store.get(key)||0);
- if(!student){el.textContent='Pick your name on the home page to save your race.';return}
- const a=CC.activity(student);el.textContent=student+' · best '+best+' squares in 30 seconds'+(a.coordRaces?' · '+a.coordRaces+' race'+(a.coordRaces===1?'':'s')+' · last '+a.coordLast:'')}
-function upd(){$('sc').textContent=score;$('mi').textContent=miss;$('be').textContent=+(store.get(key)||0);$('timer').textContent=left;renderMine()}
-function saveRace(){if(student&&window.CC)CC.recordRace(student,score,miss)}
-function start(){if(running&&(score>0||miss>0))saveRace();running=true;score=0;miss=0;left=30;flash={};pick();upd();render();$('go').textContent='Restart';
+function upd(){$('sc').textContent=score;$('mi').textContent=miss;$('be').textContent=+(store.get(key)||0);$('timer').textContent=left}
+function start(){running=true;score=0;miss=0;left=30;flash={};pick();upd();render();$('go').textContent='Restart';
  $('status').className='status';$('status').textContent='Go! Tap '+target+'.';clearInterval(t);
  t=setInterval(()=>{left--;upd();if(left<=0)end()},1000)}
-function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);const rec=score>best;saveRace();if(rec){store.set(key,score);if(student&&window.CC)CC.push(student)}if(window.Kid){Kid.cheer();if(rec)Kid.confetti(16)}upd();
+function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);const rec=score>best;if(rec){store.set(key,score);if(student&&window.CC)CC.push(student)}upd();
  $('target').textContent='Time!';$('go').textContent='Race again';
  $('status').className='status win';$('status').textContent=(rec?'🏆 New best! ':'Well done! ')+'You found '+score+' squares'+(miss?' with '+miss+' mistake'+(miss>1?'s':''):' with no mistakes')+'.';
  const msg='🏁 Chess coordinates race\nStudent: '+(student||'(no name)')+'\nScore: '+score+' squares in 30 seconds\nMistakes: '+miss+'\nBest score: '+Math.max(score,best)+'\nView: '+($('black').checked?'Black':'White')+(($('labels').checked)?'':' (no labels)');
