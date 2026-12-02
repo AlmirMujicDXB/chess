@@ -28,6 +28,7 @@ function starsSolvable(L) {
   const b0 = Array(64).fill('');
   (L.own || []).forEach(s => b0[sq(s)] = 'P');
   (L.targets || []).forEach(s => b0[sq(s)] = 'p');
+  Object.entries(L.enemy || {}).forEach(([s, p]) => b0[sq(s)] = p);
   b0[sq(L.from)] = L.piece;
   const goals = [...(L.stars || []), ...(L.targets || [])].map(sq);
   const seen = new Set(), queue = [[b0, sq(L.from), 0, 0]];
@@ -39,19 +40,53 @@ function starsSolvable(L) {
       const nb = b.slice(); nb[to] = b[at]; nb[at] = '';
       if (nb[to] === 'P' && to < 8) nb[to] = 'Q';
       let g = got; goals.forEach((s, i) => { if (s === to) g |= 1 << i; });
-      const key = nb.join('') + g;
+      const key = nb.join(',') + '|' + g;
       if (!seen.has(key)) { seen.add(key); queue.push([nb, to, g, d + 1]); }
     }
   }
   return -1;
 }
+function checkRule(L) {
+  const pos = E.parseFEN(L.fen);
+  if (E.inCheck({ ...pos, turn: pos.turn === 'w' ? 'b' : 'w' })) return fail(L.id, 'illegal position');
+  const ms = E.legal(pos);
+  if (L.kind === 'quiz') {
+    if (L.options && !L.options.includes(L.answer)) return fail(L.id, 'answer is not one of the options');
+    if (!L.options && typeof L.answer !== 'boolean') return fail(L.id, 'yes/no quiz needs answer true/false');
+    const t = L.test || {};
+    if (t.move && ms.some(m => E.uci(m) === t.move) !== L.answer) return fail(L.id, 'engine disagrees: move ' + t.move);
+    if (t.piece && (ms.some(m => m.from === E.sqIdx(t.piece))) !== L.answer) return fail(L.id, 'engine disagrees: piece on ' + t.piece);
+    if (t.stalemate && !(ms.length === 0 && !E.inCheck(pos))) return fail(L.id, 'not a stalemate');
+    return console.log('ok   ' + L.id + ' quiz: ' + L.q);
+  }
+  const good = ms.filter(m => ruleOk(L, pos, m));
+  if (!good.length) return fail(L.id, 'no move does the task');
+  if (L.accept === 'mate' && ms.some(m => { const a = E.makeMove(pos, m); return !E.legal(a).length && !E.inCheck(a); }))
+    console.log('     (' + L.id + ' has a stalemate trap, as intended)');
+  console.log('ok   ' + L.id + ' task answers: ' + good.map(m => E.san(pos, m)).join(' '));
+}
+function ruleOk(L, pos, m) {
+  const a = E.makeMove(pos, m), A = L.accept, k = pos.b[m.from].toLowerCase() === 'k';
+  if (Array.isArray(A)) return A.includes(E.uci(m));
+  if (A === 'check') return E.inCheck(a);
+  if (A === 'mate') return E.isMate(a);
+  if (A === 'promo') return !!m.promo;
+  if (A === 'king') return k;
+  const chk = E.legal({ ...pos, turn: pos.turn === 'w' ? 'b' : 'w' }).filter(x => pos.b[x.to] && pos.b[x.to].toLowerCase() === 'k').map(x => x.from);
+  if (A === 'capture') return chk.includes(m.to);
+  if (A === 'block') return !k && !chk.includes(m.to);
+  return false;
+}
 const ids = new Set();
 for (const [cid, course] of Object.entries(C)) {
   for (const L of course.lessons) {
     if (ids.has(L.id)) fail(L.id, 'duplicate id'); ids.add(L.id);
-    if (L.type === 'stars') {
+    if (L.piece) {
+      if (!C.basics.pieces[L.piece]) fail(L.id, 'no rules text for piece ' + L.piece);
       const n = starsSolvable(L);
-      if (n < 0) fail(L.id, 'stars cannot all be collected'); else console.log('ok   ' + L.id + ' stars in ' + n + ' moves');
+      if (n < 0) fail(L.id, 'stars cannot all be collected'); else if (n > 7) fail(L.id, 'too long for kids (' + n + ' moves)'); else console.log('ok   ' + L.id + ' stars in ' + n + ' moves');
+    } else if (L.kind === 'quiz' || L.kind === 'task') {
+      checkRule(L);
     } else if (L.type === 'escape' || L.type === 'mate' || L.fen && !('answer' in L)) {
       const pos = E.parseFEN(L.fen);
       if (E.inCheck({ ...pos, turn: pos.turn === 'w' ? 'b' : 'w' })) { fail(L.id, 'illegal position'); continue; }
@@ -64,7 +99,7 @@ for (const [cid, course] of Object.entries(C)) {
       if (L.mate && !E.isMate(p)) { fail(L.id, 'does not end in mate'); continue; }
       if (!C.tactics.types[L.tactic]) fail(L.id, 'unknown tactic ' + L.tactic);
       console.log('ok   ' + L.id + ' ' + sans.join(' '));
-    } else if ('answer' in L) {
+    } else if ('move' in L && 'answer' in L) {
       const pos = E.parseFEN(L.fen), has = E.legal(pos).some(m => E.san(pos, m).replace(/[+#]/g, '') === L.move);
       if (has !== L.answer) fail(L.id, 'castling answer is wrong (engine says ' + has + ')'); else console.log('ok   ' + L.id + ' ' + L.move + ' ' + (has ? 'allowed' : 'not allowed'));
     } else if (L.moves) {

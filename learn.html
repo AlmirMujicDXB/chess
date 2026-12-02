@@ -121,7 +121,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const student=store.get('cc_student')||'guest',PKEY='cc_'+student+'_learn';
 const done=(()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}})();
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const C=window.COURSES,ORDER=['basics','tactics','castle','mates'];
+const C=window.COURSES,ORDER=['basics','castle','tactics','mates'];
 const q=new URLSearchParams(location.search);
 let cid=ORDER.includes(q.get('c'))?q.get('c'):'basics',course=C[cid],idx=0,L=null,S=null;
 const muted=()=>store.get('cc_mute')==='1';
@@ -177,7 +177,7 @@ function pieceMoves(b,from){const p=b[from],r0=from>>3,f0=from&7,out=[];
  if(p==='P'){const one=(r0-1)*8+f0;if(r0>0&&!b[one]){out.push(one);if(r0===6&&!b[one-8])out.push(one-8)}
   [-1,1].forEach(df=>{const f=f0+df,t=(r0-1)*8+f;if(f>=0&&f<8&&r0>0&&b[t]&&b[t]===b[t].toLowerCase())out.push(t)})}
  return out}
-function starsInit(){const b=Array(64).fill('');(L.own||[]).forEach(s=>b[sq(s)]='P');(L.targets||[]).forEach(s=>b[sq(s)]='p');b[sq(L.from)]=L.piece;
+function starsInit(){const b=Array(64).fill('');(L.own||[]).forEach(s=>b[sq(s)]='P');(L.targets||[]).forEach(s=>b[sq(s)]='p');Object.entries(L.enemy||{}).forEach(([s,p])=>b[sq(s)]=p);b[sq(L.from)]=L.piece;
  S={kind:'stars',b,at:sq(L.from),stars:(L.stars||[]).map(sq),sel:-1,moves:0,last:null};starsDraw();
  setStatus('Tap your '+({R:'rook',B:'bishop',Q:'queen',K:'king',N:'knight',P:'pawn'}[L.piece])+', then tap where it should go.','go')}
 function starsLeft(){return S.stars.length+S.b.filter(p=>p==='p').length}
@@ -250,13 +250,33 @@ $('nextBtn').onclick=()=>{if(S.kind!=='eng'||!S.mv)return;if(S.i<S.mv.length-1){
 $('backBtn').onclick=()=>{if(S.mv&&S.i>0)stepTo(S.i-1)};
 $('skipBtn').onclick=()=>{if(S.mv)stepTo(S.mv.length-1)};
 
+// ---------- rules: quizzes and tasks ----------
+function quizInit(){engInit(L.fen,{myTurn:()=>false});$('text').textContent=L.q;
+ const opts=L.options||['Yes','No'],ans=L.options?L.answer:(L.answer?'Yes':'No');
+ $('yesno').hidden=false;$('yesno').innerHTML=opts.map(o=>'<button class="btn" data-o="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
+ $('yesno').onclick=e=>{const b=e.target.closest('button');if(!b||S.finished)return;
+  if(b.dataset.o===ans){$('yesno').querySelectorAll('button').forEach(x=>x.disabled=true);finish('Correct! '+L.why.replace(/^(Yes|No)! /,''))}
+  else{oops();setStatus('Not quite! The answer is '+ans.toUpperCase()+'. '+L.why.replace(/^(Yes|No)! /,''),'no')}};
+ if(L.test&&L.test.piece){S.hint=sq(L.test.piece)}
+ engDraw();setStatus('Look at the board, then answer.','go')}
+function checkers(pos){return legal({...pos,turn:pos.turn==='w'?'b':'w'}).filter(x=>pos.b[x.to]&&pos.b[x.to].toLowerCase()==='k').map(x=>x.from)}
+function taskInit(){$('text').textContent=L.task;
+ engInit(L.fen,{last:L.lastMove?{from:sq(L.lastMove[0]),to:sq(L.lastMove[1])}:null,try(m){const pos=S.pos,a=makeMove(pos,m),A=L.accept,k=pos.b[m.from].toLowerCase()==='k',ch=checkers(pos);
+  const ok=Array.isArray(A)?A.includes(uci(m)):A==='check'?inCheck(a):A==='mate'?isMate(a):A==='promo'?!!m.promo:A==='king'?k:A==='capture'?ch.includes(m.to):A==='block'?(!k&&!ch.includes(m.to)):false;
+  S.pos=a;S.last=m;tick();
+  if(ok){engDraw();finish(L.why);return}
+  const stale=!legal(a).length&&!inCheck(a);engDraw({bad:m.to});oops();
+  setStatus(stale?'Oh no, that is STALEMATE: Black can\'t move but is not in check. It would be a draw! Try again.':A==='block'&&k?'That works too, but this time BLOCK with the bishop!':A==='capture'&&!ch.includes(m.to)?'Capture the piece that is giving check!':'Not this time. Read the task again and try again.','no');
+  setTimeout(()=>{S.pos=S.start;S.last=L.lastMove?{from:sq(L.lastMove[0]),to:sq(L.lastMove[1])}:null;engDraw();setStatus(L.task,'go')},1700)}});
+ engDraw();setStatus(L.task,'go')}
+
 // ---------- open a lesson ----------
 function openLesson(i){idx=Math.max(0,Math.min(i,course.lessons.length-1));L=course.lessons[idx];
  ['idea','story','rules','moves','yesno','avoid','stepBtns'].forEach(id=>$(id).hidden=true);$('board').classList.remove('done');
  $('tag').textContent=course.icon+' '+course.title+' · '+(idx+1)+'/'+course.lessons.length;$('title').textContent=L.title;$('text').textContent=L.text||'';
- if(cid==='basics'){if(L.type==='stars')starsInit();else if(L.type==='escape')escapeInit();else mateInit()}
+ if(cid==='basics'){$('idea').hidden=false;$('idea').textContent=C.basics.pieces[L.piece];starsInit()}
  else if(cid==='tactics'){$('text').textContent='';tacticInit()}
- else if(cid==='castle')castleInit();
+ else if(cid==='castle'){if(L.kind==='quiz')quizInit();else if(L.kind==='task')taskInit();else castleInit()}
  else matesInit();
  renderCourses();renderList();$('nextLesson').textContent=idx<course.lessons.length-1?'Next lesson →':(ORDER.indexOf(cid)<ORDER.length-1?'Next course →':'All done!');window.scrollTo({top:0,behavior:'smooth'})}
 $('board').addEventListener('click',e=>{const t=e.target.closest('.sq');if(!t||!S)return;const s=+t.dataset.sq;if(S.kind==='stars')starsClick(s);else engClick(s)});

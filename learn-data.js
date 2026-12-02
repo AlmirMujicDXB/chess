@@ -4,35 +4,52 @@
 window.COURSES = {
 
  // ---------------------------------------------------------------- 1. How the pieces move
- basics: { title: 'Learn the pieces', icon: '♞', tag: 'How every piece moves',
-  intro: 'Move the white piece to collect every ⭐. Tap the piece, then tap a square it can go to.',
+ basics: { title: 'Meet the pieces', icon: '♞', tag: 'How every piece moves',
+  intro: 'Meet every chess piece: read how it moves, then collect the ⭐ and capture the black pawns. 5 exercises for each piece.',
+  pieces: {
+   R: 'THE ROOK moves in straight lines: up, down, left or right, as many squares as it likes. It can\'t jump over other pieces. It captures by moving onto an enemy piece. A rook is worth 5 points.',
+   B: 'THE BISHOP moves diagonally, as many squares as it likes. It can\'t jump over pieces. A bishop that starts on a light square stays on light squares the whole game. Worth 3 points.',
+   Q: 'THE QUEEN is the strongest piece. She moves like a rook AND like a bishop: straight or diagonally, as far as she likes. She can\'t jump over pieces. Worth 9 points.',
+   K: 'THE KING moves one square in any direction. He is the most important piece: if your king is checkmated, you lose. The king may never move to a square where he would be in check.',
+   N: 'THE KNIGHT jumps in an L shape: two squares in one direction, then one square to the side. It is the only piece that can jump over other pieces. Worth 3 points.',
+   P: 'THE PAWN moves straight forward one square. On its very first move it may go two squares. It captures one square diagonally forward, never backwards. When it reaches the last row it becomes a queen! Worth 1 point.'
+  },
   lessons: [
-   { id: 'b1', type: 'stars', title: 'The rook', piece: 'R', from: 'd4', stars: ['d8', 'h8', 'h1'],
-     text: 'The rook moves in straight lines: up, down, left and right, as far as it likes. Collect the 3 stars!' },
-   { id: 'b2', type: 'stars', title: 'The rook captures', piece: 'R', from: 'a1', stars: [], targets: ['a6', 'f6', 'f2'],
-     text: 'Pieces capture by moving onto an enemy piece. Take all 3 black pawns with your rook!' },
-   { id: 'b3', type: 'stars', title: 'The bishop', piece: 'B', from: 'c1', stars: ['f4', 'h6', 'd2'],
-     text: 'The bishop moves diagonally, as far as it likes. Collect the stars!' },
-   { id: 'b4', type: 'stars', title: 'A bishop keeps its colour', piece: 'B', from: 'f1', stars: ['b5', 'e8', 'h5'],
-     text: 'A bishop that starts on a light square stays on light squares the whole game. Collect the stars!' },
-   { id: 'b5', type: 'stars', title: 'The queen', piece: 'Q', from: 'd1', stars: ['d7', 'a4', 'h4', 'e7'],
-     text: 'The queen is the strongest piece: she moves like a rook AND like a bishop. Collect the 4 stars!' },
-   { id: 'b6', type: 'stars', title: 'The king', piece: 'K', from: 'e1', stars: ['e2', 'f3', 'g4'],
-     text: 'The king moves only one square at a time, in any direction. Walk him to the stars!' },
-   { id: 'b7', type: 'stars', title: 'The knight', piece: 'N', from: 'b1', stars: ['c3', 'd5', 'f6'],
-     text: 'The knight jumps in an L shape: two squares one way, then one square to the side. Collect the stars!' },
-   { id: 'b8', type: 'stars', title: 'The knight jumps over pieces', piece: 'N', from: 'g1', stars: ['f3', 'h4', 'f5'], own: ['f2', 'g2', 'h2', 'e2'],
-     text: 'The knight is the only piece that can jump over other pieces. Jump out and collect the stars!' },
-   { id: 'b9', type: 'stars', title: 'The pawn', piece: 'P', from: 'e2', stars: ['e4', 'e5', 'e6'],
-     text: 'Pawns move straight forward one square. On its very first move a pawn may go two squares! Collect the stars.' },
-   { id: 'b10', type: 'stars', title: 'Pawns capture diagonally', piece: 'P', from: 'd2', stars: [], targets: ['c3', 'b4', 'a5'],
-     text: 'Pawns move straight but capture one square diagonally forward. Take all the black pawns!' },
-   { id: 'b11', type: 'stars', title: 'Promotion!', piece: 'P', from: 'e6', stars: ['e8', 'h5'],
-     text: 'When a pawn reaches the other side of the board it becomes a queen! Get to e8, then use your new queen to grab the last star.' },
-   { id: 'b12', type: 'escape', title: 'Check!', fen: '4r2k/8/8/8/8/8/8/4K3 w - - 0 1',
-     text: 'When a king is attacked, that is called CHECK. You must get your king out of check. Move it to a safe square!' },
-   { id: 'b13', type: 'mate', title: 'Checkmate!', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',
-     text: 'CHECKMATE means the king is in check and has no way out. That wins the game! Find the checkmate: the black king is stuck behind its pawns.' }
+   { id: 'b6', piece: 'K', title: 'King 1: one step at a time', from: 'e1', stars: ['e2', 'f3', 'g4'], text: 'Walk the king to every star, one square at a time.' },
+   { id: 'b23', piece: 'K', title: 'King 2: the king captures', from: 'e4', stars: [], targets: ['d5', 'e6', 'f5'], text: 'The king can capture too. Take all 3 pawns!' },
+   { id: 'b24', piece: 'K', title: 'King 3: diagonal steps', from: 'a1', stars: ['b2', 'c3', 'd4'], text: 'The king can step diagonally as well. Walk up the long diagonal.' },
+   { id: 'b25', piece: 'K', title: 'King 4: around your own pieces', from: 'e1', stars: ['e3'], own: ['d2', 'e2', 'f2'], text: 'Your own pawns are in the way. Walk around them to the star.' },
+   { id: 'b26', piece: 'K', title: 'King 5: backwards and sideways', from: 'e5', stars: ['e4', 'd3', 'c4', 'b5'], text: 'The king can go backwards and sideways too. Collect all 4 stars.' },
+
+   { id: 'b5', piece: 'Q', title: 'Queen 1: straight and diagonal', from: 'd1', stars: ['d7', 'a4', 'h4', 'e7'], text: 'Use the queen\'s straight lines and diagonals to collect the stars.' },
+   { id: 'b20', piece: 'Q', title: 'Queen 2: the queen captures', from: 'd4', stars: [], targets: ['a7', 'g7', 'd8', 'a1'], text: 'Capture all 4 pawns with the queen.' },
+   { id: 'b21', piece: 'Q', title: 'Queen 3: find a way out', from: 'd1', stars: ['a4', 'h5'], own: ['c2', 'd2', 'e2'], text: 'Your pawns block the diagonals. Find another way to reach the stars.' },
+   { id: 'b22', piece: 'Q', title: 'Queen 4: corner to corner', from: 'h1', stars: ['e4'], targets: ['a8', 'h8'], text: 'Collect the star in the middle and take the pawns in the corners.' },
+   { id: 'b32', piece: 'Q', title: 'Queen 5: big tour', from: 'a1', stars: ['a8', 'h1', 'd4', 'g7'], text: 'The queen travels far in one move. Collect all 4 stars!' },
+
+   { id: 'b1', piece: 'R', title: 'Rook 1: straight lines', from: 'd4', stars: ['d8', 'h8', 'h1'], text: 'Move up, down, left or right to collect the 3 stars.' },
+   { id: 'b14', piece: 'R', title: 'Rook 2: round the board', from: 'a1', stars: ['a5', 'e5', 'e1'], text: 'Rooks can travel along a whole row or column in one move.' },
+   { id: 'b2', piece: 'R', title: 'Rook 3: the rook captures', from: 'a1', stars: [], targets: ['a6', 'f6', 'f2'], text: 'Pieces capture by moving onto an enemy piece. Take all 3 pawns!' },
+   { id: 'b15', piece: 'R', title: 'Rook 4: no jumping', from: 'd1', stars: ['d5'], own: ['d3'], text: 'A rook can\'t jump over your own pawn. Go around it!' },
+   { id: 'b16', piece: 'R', title: 'Rook 5: stars and pawns', from: 'h1', stars: ['c2'], targets: ['h6', 'c6'], own: ['e2'], text: 'Collect the star and capture both pawns.' },
+
+   { id: 'b3', piece: 'B', title: 'Bishop 1: diagonals', from: 'c1', stars: ['f4', 'h6', 'd2'], text: 'Move diagonally to collect the stars.' },
+   { id: 'b4', piece: 'B', title: 'Bishop 2: one colour only', from: 'f1', stars: ['b5', 'e8', 'h5'], text: 'This bishop lives on the light squares. All its stars are light squares too!' },
+   { id: 'b17', piece: 'B', title: 'Bishop 3: the bishop captures', from: 'd4', stars: [], targets: ['a7', 'g1', 'h8'], text: 'Capture all 3 pawns. Remember: only diagonally!' },
+   { id: 'b18', piece: 'B', title: 'Bishop 4: no jumping', from: 'c1', stars: ['a3', 'f8'], own: ['d2'], text: 'Your pawn on d2 blocks one diagonal. Use the other one!' },
+   { id: 'b19', piece: 'B', title: 'Bishop 5: stars and pawns', from: 'e4', stars: ['a8'], targets: ['b7', 'h7'], text: 'Collect the star and capture both pawns.' },
+
+   { id: 'b7', piece: 'N', title: 'Knight 1: the L jump', from: 'b1', stars: ['c3', 'd5', 'f6'], text: 'Two squares one way, one to the side. Collect the stars!' },
+   { id: 'b8', piece: 'N', title: 'Knight 2: jumping over pieces', from: 'g1', stars: ['f3', 'h4', 'f5'], own: ['f2', 'g2', 'h2', 'e2'], text: 'The knight is the only piece that can jump over others. Jump out!' },
+   { id: 'b27', piece: 'N', title: 'Knight 3: the knight captures', from: 'd4', stars: [], targets: ['c6', 'e7', 'g6'], text: 'Capture all 3 pawns with L jumps.' },
+   { id: 'b28', piece: 'N', title: 'Knight 4: out of the corner', from: 'a1', stars: ['b3', 'c5', 'e6'], text: 'A knight in the corner has only two jumps. Get it out!' },
+   { id: 'b29', piece: 'N', title: 'Knight 5: a long trip', from: 'g1', stars: ['e6', 'b8'], text: 'Plan your jumps to reach far-away stars.' },
+
+   { id: 'b9', piece: 'P', title: 'Pawn 1: the first double step', from: 'e2', stars: ['e4', 'e5', 'e6'], text: 'On its first move a pawn may go two squares. After that, only one.' },
+   { id: 'b30', piece: 'P', title: 'Pawn 2: blocked!', from: 'e4', stars: ['d7'], targets: ['d5'], enemy: { e5: 'n' }, text: 'A pawn can\'t move forward if a piece is in front of it. Capture diagonally to get past!' },
+   { id: 'b10', piece: 'P', title: 'Pawn 3: pawns capture diagonally', from: 'd2', stars: [], targets: ['c3', 'b4', 'a5'], text: 'Pawns move straight but capture diagonally forward. Take all the pawns!' },
+   { id: 'b11', piece: 'P', title: 'Pawn 4: promotion!', from: 'e6', stars: ['e8', 'h5'], text: 'Reach the last row and your pawn becomes a queen! Then use her to grab the last star.' },
+   { id: 'b31', piece: 'P', title: 'Pawn 5: march and promote', from: 'b2', stars: ['b4', 'c8'], targets: ['c6'], text: 'Double step, capture, and promote on c8!' }
   ] },
 
  // ---------------------------------------------------------------- 2. Tactics
@@ -76,10 +93,24 @@ window.COURSES = {
   ] },
 
  // ---------------------------------------------------------------- 3. Castling
- castle: { title: 'Learn castling', icon: '🏰', tag: 'When you can and can\'t castle',
-  intro: 'Castling is a special move: the king goes two squares towards a rook, and the rook jumps over to the other side of the king. It keeps your king safe!',
+ castle: { title: 'Learn the rules', icon: '📜', tag: 'Check, checkmate, castling and more',
+  intro: 'All the rules you need to play a real game: check, checkmate, stalemate, castling, promotion, en passant and how a game can end.',
   rules: ['The king and that rook have never moved.', 'No pieces between the king and the rook.', 'The king is not in check.', 'The king does not pass through or land on an attacked square.'],
   lessons: [
+   { id: 'c16', kind: 'quiz', title: 'Who moves first?', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', q: 'A new game starts. Who makes the first move?', options: ['White', 'Black'], answer: 'White', why: 'White always moves first. Then the players take turns, one move each.' },
+   { id: 'c17', kind: 'task', title: 'Check!', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', task: 'Attack the black king with your rook. That is called CHECK!', accept: 'check', why: 'Ra8+ is check: the rook attacks the king. Black must get out of check on the very next move.' },
+   { id: 'c18', kind: 'task', title: 'Out of check 1: move the king', fen: '4k3/8/8/8/8/8/8/r3K3 w - - 0 1', task: 'Your king is in check! Way 1: move the king to a safe square.', accept: 'king', why: 'The king stepped off the row where the rook attacks it. Now it is safe.' },
+   { id: 'c19', kind: 'task', title: 'Out of check 2: block', fen: '4r2k/8/8/8/8/8/5B2/4K3 w - - 0 1', task: 'Check from the rook! Way 2: BLOCK the check by putting your bishop in between.', accept: 'block', why: 'The bishop stands between the rook and the king, so the king is not attacked any more.' },
+   { id: 'c20', kind: 'task', title: 'Out of check 3: capture', fen: '4r2k/8/8/8/5N2/8/4q3/4K3 w - - 0 1', task: 'The queen gives check! Way 3: CAPTURE the piece that gives check.', accept: 'capture', why: 'Nxe2! The knight takes the queen. The king could not take her because the rook on e8 protects her.' },
+   { id: 'c21', kind: 'quiz', title: 'Never move into check', fen: '3rk3/8/8/8/8/8/8/4K3 w - - 0 1', q: 'Can the white king move to d1?', answer: false, test: { move: 'e1d1' }, why: 'The black rook attacks the whole d-file. A king may never move to a square where it would be in check.' },
+   { id: 'c22', kind: 'quiz', title: 'Kings can\'t touch', fen: '8/8/4k3/8/4K3/8/8/8 w - - 0 1', q: 'Can the white king move to e5?', answer: false, test: { move: 'e4e5' }, why: 'On e5 the white king would stand next to the black king. Kings must always stay at least one square apart.' },
+   { id: 'c23', kind: 'quiz', title: 'A pinned piece', fen: '4k3/8/8/8/4r3/8/4N3/4K3 w - - 0 1', q: 'Can the white knight on e2 move?', answer: false, test: { piece: 'e2' }, why: 'If the knight moves, the rook on e4 would attack the white king. You may never leave your own king in check.' },
+   { id: 'c24', kind: 'task', title: 'Checkmate wins the game', fen: '7k/8/6K1/8/8/8/8/1Q6 w - - 0 1', task: 'CHECKMATE: check with no way out. Find it with the queen!', accept: 'mate', why: 'Qb8#: the king is in check, can\'t move, nothing can block and nothing can capture. Game over, White wins!' },
+   { id: 'c25', kind: 'quiz', title: 'Stalemate', fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', q: 'It is Black\'s move. Is this checkmate?', answer: false, test: { stalemate: true }, why: 'No! The black king is NOT in check, but Black has no legal move. That is STALEMATE, and the game is a draw.' },
+   { id: 'c26', kind: 'task', title: 'Don\'t stalemate!', fen: '7k/8/6K1/8/8/8/5Q2/8 w - - 0 1', task: 'You are winning: give checkmate, but be careful not to make a stalemate!', accept: 'mate', why: 'Qf8# is checkmate. Qf7?? would have been stalemate: Black has no moves but is not in check, so it is only a draw.' },
+   { id: 'c27', kind: 'quiz', title: 'Not enough pieces', fen: '8/8/4k3/8/8/2B5/4K3/8 w - - 0 1', q: 'White has a king and a bishop. Can White still checkmate?', answer: false, why: 'No. A king with only one bishop (or only one knight) can never checkmate. The game is a draw.' },
+   { id: 'c28', kind: 'quiz', title: 'The same position 3 times', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', q: 'The same position happens 3 times in a game. What happens?', options: ['Draw', 'White wins', 'Black wins'], answer: 'Draw', why: 'It is a draw by repetition. A game is also a draw if 50 moves in a row are played with no capture and no pawn move.' },
+   { id: 'c29', kind: 'quiz', title: 'Touch move', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', q: 'In a real game you touch your knight. Do you have to move it (if it can move)?', answer: true, why: 'Yes! In tournaments, a piece you touch must be moved. So think first, then touch.' },
    { id: 'c1', title: 'Castle short (kingside)', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', move: 'O-O', answer: true, why: 'Yes! Nothing is in the way and nothing is attacked. Move the king two squares to g1: the rook jumps to f1.' },
    { id: 'c2', title: 'Castle long (queenside)', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', move: 'O-O-O', answer: true, why: 'Yes! Move the king two squares to c1: the rook jumps to d1. This is called castling long.' },
    { id: 'c3', title: 'A piece is in the way', fen: 'rnbqkbnr/pppppppp/8/8/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1', move: 'O-O', answer: false, why: 'No! The bishop on f1 is still between the king and the rook. Move it out first.' },
@@ -94,7 +125,9 @@ window.COURSES = {
    { id: 'c12', title: 'b1 is attacked', fen: '1r2k3/8/8/8/8/8/P1PPPPPP/R3K2R w KQ - 0 1', move: 'O-O-O', answer: true, why: 'Yes! The black rook attacks b1, but the king only walks e1, d1, c1. The rook may pass b1.' },
    { id: 'c13', title: 'Black castles too', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R b KQkq - 0 1', move: 'O-O', answer: true, why: 'Yes! Black castles the same way: the king goes to g8 and the rook to f8.' },
    { id: 'c14', title: 'Black: d8 is attacked', fen: 'r3k2r/ppp1pppp/8/8/8/8/PPP1PPPP/3RK2R b Kkq - 0 1', move: 'O-O-O', answer: false, why: 'No! The white rook on d1 attacks d8, and the black king would have to walk through d8.' },
-   { id: 'c15', title: 'Checked earlier, safe now', fen: '4k3/8/8/8/1b6/8/PPPP1PPP/R3K2R w KQ - 0 1', story: 'Earlier the bishop gave check on b4, and White blocked it by playing a pawn to d2. The king never moved.', move: 'O-O', answer: true, why: 'Yes! Being checked earlier doesn\'t matter. The king never moved and isn\'t in check now, so it may castle.' }
+   { id: 'c15', title: 'Checked earlier, safe now', fen: '4k3/8/8/8/1b6/8/PPPP1PPP/R3K2R w KQ - 0 1', story: 'Earlier the bishop gave check on b4, and White blocked it by playing a pawn to d2. The king never moved.', move: 'O-O', answer: true, why: 'Yes! Being checked earlier doesn\'t matter. The king never moved and isn\'t in check now, so it may castle.' },
+   { id: 'c30', kind: 'task', title: 'Promotion', fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', task: 'Push your pawn to the last row. It becomes a new queen!', accept: 'promo', why: 'A pawn that reaches the last row becomes a queen (or a rook, bishop or knight, if you like). Most players choose a queen.' },
+   { id: 'c31', kind: 'task', title: 'En passant', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', lastMove: ['d7', 'd5'], task: 'Black just moved a pawn two squares, from d7 to d5, right past your pawn. Capture it "en passant"!', accept: ['e5d6'], why: 'exd6 e.p.! Your pawn takes the black pawn as if it had moved only one square. You may only do this right away, on the next move.' }
   ] },
 
  // ---------------------------------------------------------------- 4. Quick mates (short games)
