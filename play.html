@@ -347,7 +347,7 @@ function showEnd(g){const r=outcome(g),o=P(opp(g));
 function gate(t,x){$('gate').hidden=false;$('gateTitle').textContent=t;$('gateText').textContent=x}
 if(!CC.online)gate('The game room is closed','The online leaderboard is not switched on, so players can\'t see each other yet.');
 else if(!me)gate('Log in first','Go to the homepage, register or log in with your name and PIN, then come back here to play.');
-else if(!pin)gate('Log in again','For safety, please tap "Not you? Switch player" on the homepage and log in again with your PIN. Then come back here.');
+else if(!pin)gate(CC.isBuiltIn&&CC.isBuiltIn(me)?'Register to play a friend':'Log in again',CC.isBuiltIn&&CC.isBuiltIn(me)?me+' can use the training games on the home page. To play a friend, register a name and a PIN, then come back here.':'For safety, please tap "Not you? Switch player" on the homepage and log in again with your PIN. Then come back here.');
 else{$('lobby').hidden=false;
  ping();refresh();
  CC.rpc('cc_now',{}).then(t=>{offset=Date.parse(t)-Date.now()}).catch(()=>{});
