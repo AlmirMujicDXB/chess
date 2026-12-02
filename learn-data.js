@@ -2,7 +2,7 @@
 // Every position and move here is checked by tools/check-lessons.js with the site's own chess rules.
 // Lesson ids must never change: students' progress is saved by id.
 // Lessons that were removed: students keep the points they earned for them.
-window.RETIRED_LESSONS = ['m10', 'm11', 'm12', 'm13', 'm14', 'm27'];
+window.RETIRED_LESSONS = ['m10', 'm11', 'm12', 'm13', 'm14', 'm27', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'c24'];
 // Moves for the one white piece in a "Meet the pieces" lesson (black pieces are lowercase and never move).
 // Only LEGAL moves: the king never steps onto an attacked square, never next to the black king,
 // and never takes a protected piece. Used by learn.html and by tools/check-lessons.js.
@@ -152,19 +152,12 @@ window.COURSES = {
   ] },
 
  // ---------------------------------------------------------------- 3. Castling
- castle: { title: 'Learn the rules', icon: '📜', tag: 'Check, checkmate, castling and more',
-  intro: 'All the rules you need to play a real game: check, checkmate, stalemate, castling, promotion, en passant and how a game can end.',
+ castle: { title: 'Learn the rules', icon: '📜', tag: 'Stalemate, castling, promotion and more',
+  intro: 'The rules you need for a real game: who moves first, pins, stalemate, draws, touch-move, castling, promotion and en passant. (Check and checkmate are in Meet the pieces.)',
   rules: ['The king and that rook have never moved.', 'No pieces between the king and the rook.', 'The king is not in check.', 'The king does not pass through or land on an attacked square.'],
   lessons: [
    { id: 'c16', kind: 'quiz', title: 'Who moves first?', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', q: 'A new game starts. Who makes the first move?', options: ['White', 'Black'], answer: 'White', why: 'White always moves first. Then the players take turns, one move each.' },
-   { id: 'c17', kind: 'task', title: 'Check!', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', task: 'Attack the black king with your rook. That is called CHECK!', accept: 'check', why: 'Ra8+ is check: the rook attacks the king. Black must get out of check on the very next move.' },
-   { id: 'c18', kind: 'task', title: 'Out of check 1: move the king', fen: '4k3/8/8/8/8/8/8/r3K3 w - - 0 1', task: 'Your king is in check! Way 1: move the king to a safe square.', accept: 'king', why: 'The king stepped off the row where the rook attacks it. Now it is safe.' },
-   { id: 'c19', kind: 'task', title: 'Out of check 2: block', fen: '4r2k/8/8/8/8/8/5B2/4K3 w - - 0 1', task: 'Check from the rook! Way 2: BLOCK the check by putting your bishop in between.', accept: 'block', why: 'The bishop stands between the rook and the king, so the king is not attacked any more.' },
-   { id: 'c20', kind: 'task', title: 'Out of check 3: capture', fen: '4r2k/8/8/8/5N2/8/4q3/4K3 w - - 0 1', task: 'The queen gives check! Way 3: CAPTURE the piece that gives check.', accept: 'capture', why: 'Nxe2! The knight takes the queen. The king could not take her because the rook on e8 protects her.' },
-   { id: 'c21', kind: 'quiz', title: 'Never move into check', fen: '3rk3/8/8/8/8/8/8/4K3 w - - 0 1', q: 'Can the white king move to d1?', answer: false, test: { move: 'e1d1' }, why: 'The black rook attacks the whole d-file. A king may never move to a square where it would be in check.' },
-   { id: 'c22', kind: 'quiz', title: 'Kings can\'t touch', fen: '8/8/4k3/8/4K3/8/8/8 w - - 0 1', q: 'Can the white king move to e5?', answer: false, test: { move: 'e4e5' }, why: 'On e5 the white king would stand next to the black king. Kings must always stay at least one square apart.' },
    { id: 'c23', kind: 'quiz', title: 'A pinned piece', fen: '4k3/8/8/8/4r3/8/4N3/4K3 w - - 0 1', q: 'Can the white knight on e2 move?', answer: false, test: { piece: 'e2' }, why: 'If the knight moves, the rook on e4 would attack the white king. You may never leave your own king in check.' },
-   { id: 'c24', kind: 'task', title: 'Checkmate wins the game', fen: '7k/8/6K1/8/8/8/8/1Q6 w - - 0 1', task: 'CHECKMATE: check with no way out. Find it with the queen!', accept: 'mate', why: 'Qb8#: the king is in check, can\'t move, nothing can block and nothing can capture. Game over, White wins!' },
    { id: 'c25', kind: 'quiz', title: 'Stalemate', fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', q: 'It is Black\'s move. Is this checkmate?', answer: false, test: { stalemate: true }, why: 'No! The black king is NOT in check, but Black has no legal move. That is STALEMATE, and the game is a draw.' },
    { id: 'c26', kind: 'task', title: 'Don\'t stalemate!', fen: '7k/8/6K1/8/8/8/5Q2/8 w - - 0 1', task: 'You are winning: give checkmate, but be careful not to make a stalemate!', accept: 'mate', why: 'Qf8# is checkmate. Qf7?? would have been stalemate: Black has no moves but is not in check, so it is only a draw.' },
    { id: 'c27', kind: 'quiz', title: 'Not enough pieces', fen: '8/8/4k3/8/8/2B5/4K3/8 w - - 0 1', q: 'White has a king and a bishop. Can White still checkmate?', answer: false, why: 'No. A king with only one bishop (or only one knight) can never checkmate. The game is a draw.' },
