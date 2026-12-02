@@ -70,7 +70,7 @@ h2{font-size:30px;line-height:1.1;margin:0 0 14px}
 .vals small{font-size:13px;color:var(--mute)}
 .vals strong{display:block;font-size:18px}
 ol{margin:0;padding-left:22px}ol li{margin:4px 0}
-.tip{background:var(--wood);color:#fff;border:0}
+.tip{background:linear-gradient(150deg,#22774c 0%,var(--green) 55%,#17533a 100%);color:#fff;border:0;box-shadow:0 8px 24px -14px rgba(16,60,38,.6)}
 .two{align-items:stretch}
 #slides{display:flex;flex-direction:column;min-height:340px;position:relative;overflow:hidden}
 .slTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -110,7 +110,10 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px
 .meRow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .switch{min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Archivo,sans-serif;padding:0 14px;cursor:pointer}
 /* leaderboard */
-.period{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:0 0 14px}
+@media(max-width:400px){.lbBar .period button{padding:0 9px;font-size:14px}.lbBar{gap:6px}}
+@media(max-width:480px){.lbTxt{display:none}.lbBar .lbBtn{width:48px;justify-content:center;font-size:20px;padding:0}}
+.lbBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.period{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .period button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:800 15px Archivo,sans-serif;padding:0 16px;cursor:pointer}
 .period button.on{background:var(--green);color:#fff}
 .board-sec{margin-top:34px}
@@ -135,7 +138,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .who{display:flex;align-items:center;gap:10px;font-weight:700}
 .who .av{width:34px;height:34px;font-size:19px}
 .rank{font-weight:800;width:44px}
-.lbBtn{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Archivo,sans-serif;padding:0 12px;cursor:pointer}
+.lbBtn{min-height:48px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Archivo,sans-serif;padding:0 12px;cursor:pointer}
 .note{margin:10px 0 0}
 @media(max-width:820px){.stations,.grid3,.two,.podium{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.st,.sta{transition:none}}
@@ -188,9 +191,9 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
  </section>
 
  <section class="board-sec" id="lbSec">
-  <div class="lbHead"><h2>Leaderboard</h2><button class="lbBtn" id="lbRefresh">Refresh</button></div>
+  <div class="lbHead"><h2>Leaderboard</h2></div>
   <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson in the Learning Corner · up to 10 per puzzle (−2 per wrong move, −1 per hint) · 10 per memory level · 1 per square in your best race · 5 per homework task · Games: win 25, draw 15, loss 5 · Play 3 games this week: +50!</p>
-  <div class="period" id="period" role="tablist" aria-label="Leaderboard period"><button data-p="today" role="tab">Today</button><button data-p="week" role="tab">This week</button><button data-p="all" role="tab">All time</button></div>
+  <div class="lbBar"><div class="period" id="period" role="tablist" aria-label="Leaderboard period"><button data-p="today" role="tab">Today</button><button data-p="week" role="tab">This week</button><button data-p="all" role="tab">All time</button></div><button class="lbBtn" id="lbRefresh" aria-label="Refresh leaderboard"><span aria-hidden="true">↻</span><span class="lbTxt">Refresh</span></button></div>
   <div class="podium" id="podium"></div>
   <div class="card" id="lbEmpty" style="text-align:center;color:var(--mute)">No players yet. Be the first to register!</div>
   <div class="lbWrap" id="lbWrap"><table class="lb">
