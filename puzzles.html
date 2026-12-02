@@ -23,8 +23,6 @@ header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
 header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
 header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
 header p{margin:4px 0 0;opacity:.85;font-size:15px}
-header p.mine{margin:10px 0 0;font-weight:700;font-size:14px;line-height:1.35;opacity:1;background:rgba(255,255,255,.16);display:block;width:fit-content;max-width:100%;padding:6px 12px;border-radius:12px}
-.tile.tried:not(.on):not(.done){border-color:var(--gold)}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .levels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .lv{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 16px Archivo,sans-serif;padding:0 16px;cursor:pointer;display:flex;align-items:center;gap:8px}
@@ -121,7 +119,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzles</h1><p>Solve a puzzle to unlock the next one. Can you finish every set? <span class="streak" id="streak"></span></p><p class="mine" id="mine"></p><button class="mute" id="muteBtn" aria-label="Sound on or off">🔊 Sound</button></header>
+<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzles</h1><p>Solve a puzzle to unlock the next one. Can you finish every set? <span class="streak" id="streak"></span></p><button class="mute" id="muteBtn" aria-label="Sound on or off">🔊 Sound</button></header>
 <div class="wrap">
  <div class="levels" id="levels"></div>
  <div class="legend"><span>👑 Checkmate in 1</span><span>🎁 Take a free piece</span><span>🛡️ Save your piece</span><span>👑👑 / 🎁🎁 Two-move puzzles</span></div>
@@ -150,7 +148,6 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 <script src="db.js"></script>
 <script src="engine.js"></script>
 <script src="puzzles-data.js"></script>
-<script src="fun.js"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -165,12 +162,7 @@ const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const student=store.get('cc_student')||'';const SKEY=student?'cc_'+student+'_solved':'cp_solved';
 let solvedSet=new Set(JSON.parse(store.get(SKEY)||'[]'));
-let triedSet=new Set(student&&window.CC?Object.keys(CC.activity(student).tries).map(Number):[]);
-let counted=false,cur=0,S;
-function renderMine(){const el=$('mine');if(!el)return;if(!student){el.textContent='Pick your name on the home page and every puzzle you try is saved for you.';return}
- const a=CC.activity(student);let line=student+' · '+solvedSet.size+' of '+PUZZLES.length+' solved · '+a.tried.length+' attempted';
- if(a.wrong)line+=' · '+a.wrong+' corrected';if(a.hints)line+=' · '+a.hints+' hint'+(a.hints===1?'':'s');el.textContent=line}
-function touchPuzzle(){if(!student||counted){renderMine();return}counted=true;triedSet.add(PUZZLES[cur].id);CC.recordTry(student,PUZZLES[cur].id);renderMine();renderPicker()}
+let cur=0,S;
 
 const LEVELS=window.PUZZLE_LEVELS;
 const KIND={mate:{tag:'Checkmate in 1 👑',title:'Find the checkmate!',ask:'Find a move that checkmates the king.',icon:'👑'},
@@ -186,14 +178,14 @@ function info(P){if(P.kind){const k=KIND[P.kind],pos=parseFEN(P.fen),chk=inCheck
   return{tag:k.tag,title:chk&&P.kind==='save'?'Your king is in check!':k.title,ask:chk&&P.kind==='save'?'Your king is under attack. Find a safe move!':k.ask,icon:k.icon}}
  return{tag:P.cat,title:P.goal,ask:P.mate?'Find the checkmate!':P.cat==='Win material'?'Find a way to win material.':'Find the best move.',icon:P.mate?'👑':P.cat==='Win material'?'🎁':'💡'}}
 
-function load(i){cur=i;counted=false;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.level;
+function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.level;
  S={pos,start:pos,side:pos.turn,ply:0,hist:[],sans:[],sel:-1,last:null,bad:null,locked:false,wrong:false,solved:false,mistakes:0,hints:0,hint:-1};
  $('board').classList.remove('solved','wrong');
  const f=info(P),inSet=PUZZLES.filter(p=>p.level===P.level&&p.set===P.set),n=inSet.indexOf(P)+1;
  $('tag').textContent=f.tag;$('title').textContent=(P.kind?P.set+' · Puzzle '+n:'Puzzle '+n)+': '+f.title;
  $('turn').innerHTML='<i style="background:'+(S.side==='w'?'#fff':'#111')+'"></i>'+sideName(S.side)+' to move';
  setStatus('Your move. '+f.ask,'');
- renderLevels();renderPicker();render();updateWA();showWorth();renderMine()}
+ renderLevels();renderPicker();render();updateWA();showWorth();}
 
 // Points for a puzzle: 10, minus 2 per wrong move and 1 per hint (never below 0). The first solve counts.
 const PKEY='cc_'+(student||'guest')+'_pscore';
@@ -216,15 +208,14 @@ function renderPicker(){renderNav();const L=LEVELS.find(x=>x.level===level);
  $('picker').innerHTML=L.sets.map(name=>{const ps=PUZZLES.filter(p=>p.level===level&&p.set===name),d=ps.filter(p=>solvedSet.has(p.id)).length;
   const stars=d===ps.length?'⭐⭐⭐':d>=Math.ceil(ps.length*2/3)?'⭐⭐':d>=Math.ceil(ps.length/3)?'⭐':'';
   return '<div class="group"><div class="gh"><h2>'+name+'</h2><span>'+stars+' '+d+'/'+ps.length+'</span></div><div class="tiles'+(ps.length>3?' nine':'')+'">'+ps.map((p,k)=>{const i=idxOf(p.id),open=unlocked(i);
-   const tried=triedSet.has(p.id)&&!solvedSet.has(p.id);
-   return '<button class="tile'+(i===cur?' on':'')+(solvedSet.has(p.id)?' done':'')+(tried?' tried':'')+'" data-i="'+i+'"'+(open?'':' disabled title="Solve the puzzle before first"')+' aria-label="'+name+' puzzle '+(k+1)+(solvedSet.has(p.id)?', solved':tried?', attempted':'')+(open?'':' (locked)')+'">'+(open?(k+1)+'<span class="k">'+info(p).icon+'</span>':'🔒')+'</button>'}).join('')+'</div><div class="sbar"><i style="width:'+(d/ps.length*100)+'%"></i></div></div>'}).join('')}
+   return '<button class="tile'+(i===cur?' on':'')+(solvedSet.has(p.id)?' done':'')+'" data-i="'+i+'"'+(open?'':' disabled title="Solve the puzzle before first"')+' aria-label="'+name+' puzzle '+(k+1)+(open?'':' (locked)')+'">'+(open?(k+1)+'<span class="k">'+info(p).icon+'</span>':'🔒')+'</button>'}).join('')+'</div><div class="sbar"><i style="width:'+(d/ps.length*100)+'%"></i></div></div>'}).join('')}
 
 // ---- fun: sounds, confetti, streak, badges ----
 let actx=null;
 function beep(notes){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime;
  for(const[f,d]of notes){const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
-const yay=()=>{if(window.Kid)Kid.cheer();else beep([[523,.12],[659,.12],[784,.22]])},oops=()=>{if(window.Kid)Kid.tryAgain();else beep([[220,.18],[180,.25]])},fanfare=()=>{if(window.Kid)Kid.cheer();else beep([[523,.12],[659,.12],[784,.12],[1047,.35]])};
-function confetti(n){if(window.Kid){Kid.confetti(n);return}const fx=document.createElement('div');fx.className='fx';const e=['🎉','⭐','♞','👑','✨','🏆','♛','🎊'];
+const yay=()=>beep([[523,.12],[659,.12],[784,.22]]),oops=()=>beep([[220,.18],[180,.25]]),fanfare=()=>beep([[523,.12],[659,.12],[784,.12],[1047,.35]]);
+function confetti(n){const fx=document.createElement('div');fx.className='fx';const e=['🎉','⭐','♞','👑','✨','🏆','♛','🎊'];
  for(let i=0;i<n;i++){const s=document.createElement('span');s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(20+Math.random()*22)+'px';fx.appendChild(s)}
  document.body.appendChild(fx);setTimeout(()=>fx.remove(),2800)}
 function showStreak(){$('streak').textContent=streak>=2?'🔥 '+streak+' in a row!':''}
@@ -262,16 +253,15 @@ function line(){let out=[],n=1,w=S.side==='w';
 function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
  let ms=legal(S.pos).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;
  const m=ms.find(x=>!x.promo||x.promo==='q');
- touchPuzzle();
  const P=PUZZLES[cur];if(S.ply===0)S.line=P.sol?(P.alt&&P.alt[uci(m)]?[uci(m)].concat(P.alt[uci(m)].sol):P.sol):null;
  const L=S.line||P.sol,expected=L?L[S.ply]:null,LAST=(S.line&&P.alt&&P.alt[S.line[0]])?P.alt[S.line[0]].last:P.last;
  const before=S.pos,after=makeMove(before,m),s=san(before,m);
  S.hist.push({pos:before,last:S.last,sans:S.sans.slice(),ply:S.ply});
  S.pos=after;S.sel=-1;S.hint=-1;
  const correct=P.ok?(P.ok.includes(uci(m))||(P.kind==='mate'&&isMate(after))):(uci(m)===expected||(P.mate&&isMate(after))||(!!LAST&&S.ply===L.length-1&&LAST.includes(uci(m))));
- if(!correct){S.wrong=true;S.bad=m;S.last=null;S.mistakes++;if(student)CC.recordWrong(student);S.sans.push(s);showWorth();renderMine();
+ if(!correct){S.wrong=true;S.bad=m;S.last=null;S.mistakes++;S.sans.push(s);showWorth();
   streak=0;store.set('cc_streak_'+(student||'guest'),'0');showStreak();oops();
-  setStatus('Almost! Try again. '+(P.kind==='save'?'Look for a safe square. ':P.kind==='win'?'Is that piece free? ':'')+'Tap Take back.','no');
+  setStatus('✗ '+s+' is not quite right. '+(P.kind==='save'?'Is that square safe? ':P.kind==='win'?'Is that piece protected? ':'')+'Press Take back and try again!','no');
   render();const b=$('board');b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return true}
  S.last=m;S.bad=null;S.sans.push(s);S.ply++;
  if(P.ok||isMate(after)||S.ply>=L.length){finish();return true}
@@ -283,12 +273,11 @@ function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
 
 function finish(){const P=PUZZLES[cur],first=!solvedSet.has(P.id),earned=worthNow();S.solved=true;S.locked=true;
  if(first){const sc=getScores();sc[P.id]=earned;store.set(PKEY,JSON.stringify(sc))}
- solvedSet.add(P.id);store.set(SKEY,JSON.stringify([...solvedSet]));showWorth();
- if(student&&window.CC){CC.awardPuzzleStars(student,P.id,S.mistakes===0?3:S.mistakes===1?2:1);CC.push(student)}
+ solvedSet.add(P.id);store.set(SKEY,JSON.stringify([...solvedSet]));showWorth();if(student&&window.CC)CC.push(student);
  if(S.mistakes===0){streak++;store.set('cc_streak_'+(student||'guest'),String(streak))}showStreak();
  const praise=PRAISE[Math.floor(Math.random()*PRAISE.length)];
  setStatus('🎉 '+praise+(first?' +'+earned+' points! ':' ')+(P.why||''),'win');render();renderLevels();renderPicker();yay();confetti(S.mistakes===0?28:14);
- const b=$('board');b.classList.remove('solved');void b.offsetWidth;b.classList.add('solved');updateWA();renderMine();
+ const b=$('board');b.classList.remove('solved');void b.offsetWidth;b.classList.add('solved');updateWA();
  if(first){const set=PUZZLES.filter(p=>p.level===P.level&&p.set===P.set),lvl=PUZZLES.filter(p=>p.level===P.level),L=LEVELS.find(x=>x.level===P.level);
   if(lvl.every(p=>solvedSet.has(p.id)))setTimeout(()=>{fanfare();confetti(60);badge('🏆',L.name+' complete!','You solved all '+lvl.length+' puzzles. You are a real chess player!')},900);
   else if(set.length>3&&set.every(p=>solvedSet.has(p.id)))setTimeout(()=>{fanfare();confetti(45);badge('🏅',P.set+' complete!','All '+set.length+' puzzles solved. ⭐⭐⭐ The next set is open!')},900);
@@ -323,7 +312,7 @@ $('picker').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t&
 $('backBtn').onclick=()=>{const h=S.hist.pop();if(!h)return;S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.ply=h.ply;S.wrong=false;S.bad=null;
  setStatus('Try another move.','');render()};
 $('resetBtn').onclick=()=>load(cur);
-$('hintBtn').onclick=()=>{const P=PUZZLES[cur];if(!solvedSet.has(P.id)&&!S.solved){S.hints++;showWorth()}const exp=P.ok?P.ok[0]:(S.line||P.sol)[S.ply];S.hint=sqIdx(exp.slice(0,2));touchPuzzle();if(student)CC.recordHint(student);setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render();renderMine()};
+$('hintBtn').onclick=()=>{const P=PUZZLES[cur];if(!solvedSet.has(P.id)&&!S.solved){S.hints++;showWorth()}const exp=P.ok?P.ok[0]:(S.line||P.sol)[S.ply];S.hint=sqIdx(exp.slice(0,2));setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render()};
 $('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
 $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
