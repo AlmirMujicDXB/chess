@@ -212,6 +212,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 <footer>Made for my chess students · Have fun and think before you move!</footer>
 
 <script src="supabase-config.js"></script>
+<script src="puzzles-data.js"></script>
 <script src="db.js"></script>
 <script>
 {
@@ -243,7 +244,7 @@ function renderHero(){const p=players.find(x=>x.name===me);
  $('join').hidden=!!me;$('meBox').hidden=!me;
  $('heroText').textContent=me?'Welcome back! Train hard and climb the leaderboard.':'Join the competition: register your name, train, and climb the leaderboard.';
  if(me){const info=p||{icon:'♟',color:'#1f6b45',solved:[],coord:0,points:0};
-  $('meBox').innerHTML='<div class="st on" style="cursor:default">'+av(info)+'<span><b>'+esc(me)+'</b><small>'+info.solved.length+'/9 puzzles · '+info.points+' points</small></span></div><button class="switch" id="switchBtn">Not you? Switch player</button>';
+  $('meBox').innerHTML='<div class="st on" style="cursor:default">'+av(info)+'<span><b>'+esc(me)+'</b><small>'+info.solved.length+' puzzles · '+info.points+' points</small></span></div><button class="switch" id="switchBtn">Not you? Switch player</button>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
@@ -264,7 +265,7 @@ const MEM=['not started','Easy','Medium','Hard','Master'];
 function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;const t=CC.localStats(me);
  $('hi').textContent='Hi '+me+'! What do you want to train today?';
  const st=[
-  {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'Mates, winning material and best moves. Solve and send to coach.',prog:t.solved.length+' of 9 solved',pc:t.solved.length/9*100},
+  {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'Checkmates, free pieces and saving your pieces. Three sets in every level!',prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
   {href:'memory.html',ico:'♝',t:'Memory game',p:'Study a position for a few seconds, then rebuild it from memory.',prog:'Best level: '+MEM[t.mem],pc:t.mem/4*100},
   {href:'coordinates.html',ico:'♜',t:'Coordinates race',p:'Find as many squares as you can in 30 seconds.',prog:'Best score: '+t.coord,pc:Math.min(t.coord/25,1)*100}];
  $('stations').innerHTML=st.map(s=>'<a class="sta" href="'+s.href+'"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p><span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="go">Start →</span></a>').join('');
@@ -284,7 +285,7 @@ function renderBoard(){
  let rank=0,prev=null;const ranks=players.map((p,i)=>{if(p.points!==prev){rank=i+1;prev=p.points}return rank});
  const M=['🥇','🥈','🥉'];
  $('podium').innerHTML=players.slice(0,3).map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points</small></span></div>').join('');
- $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.solved.length+'/9</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/5</td><td class="num pts">'+p.points+'</td></tr>').join('')}
+ $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/5</td><td class="num pts">'+p.points+'</td></tr>').join('')}
 
 function renderAll(){renderHero();renderDash();renderBoard()}
 $('lbRefresh').onclick=async()=>{await loadPlayers();renderAll()};

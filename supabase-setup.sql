@@ -47,7 +47,7 @@ returns boolean language plpgsql security definer set search_path = public as $$
 begin
   update players set
     solved  = (select coalesce(array_agg(distinct x order by x), '{}')
-               from unnest(players.solved || coalesce(p_solved, '{}')) as t(x) where x between 0 and 8),
+               from unnest(players.solved || coalesce(p_solved, '{}')) as t(x) where x between 0 and 999),
     mem     = greatest(mem, least(coalesce(p_mem, 0), 4)),
     coord   = greatest(coord, least(coalesce(p_coord, 0), 200)),
     game    = coalesce(p_game, game),

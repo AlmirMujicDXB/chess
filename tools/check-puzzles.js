@@ -1,0 +1,79 @@
+// Checks every puzzle in puzzles-data.js with the site's own chess rules.
+//   node tools/check-puzzles.js          -> report
+//   node tools/check-puzzles.js --write  -> also fill in each one-move puzzle's accepted answers ("ok")
+// One-move kinds: mate (any checkmate is accepted), win (grab material), save (rescue an attacked piece or king).
+const fs = require('fs'), path = require('path');
+const E = require('../engine.js');
+const FILE = path.join(__dirname, '..', 'puzzles-data.js');
+const src = fs.readFileSync(FILE, 'utf8');
+const window = {}; new Function('window', src)(window);
+const PUZZLES = window.PUZZLES;
+
+const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const mat = pos => pos.b.reduce((s, p) => p ? s + (p === p.toUpperCase() ? V[p.toLowerCase()] : -V[p]) : s, 0);
+function qs(pos, al, be, d) {
+  const sg = pos.turn === 'w' ? 1 : -1, ms = E.legal(pos);
+  if (!ms.length) return E.inCheck(pos) ? -1000 : 0;
+  const stand = sg * mat(pos); if (d > 8) return stand;
+  if (!E.inCheck(pos)) { if (stand >= be) return stand; if (stand > al) al = stand; }
+  else al = Math.max(al, -1e9);
+  for (const m of ms) {
+    if (!E.inCheck(pos) && !pos.b[m.to] && !m.promo) continue;
+    const v = -qs(E.makeMove(pos, m), -be, -al, d + 1);
+    if (v >= be) return v; if (v > al) al = v;
+  }
+  return E.inCheck(pos) && al < -1e8 ? -1000 : al;
+}
+function search(pos, d, al, be) {
+  const ms = E.legal(pos); if (!ms.length) return E.inCheck(pos) ? -1000 - d : 0;
+  if (d === 0) return qs(pos, al, be, 0);
+  let best = -1e9;
+  for (const m of ms) { const v = -search(E.makeMove(pos, m), d - 1, -be, -al); if (v > best) best = v; if (v > al) al = v; if (al >= be) break; }
+  return best;
+}
+const DEPTH = 2;
+let bad = 0;
+for (const P of PUZZLES) {
+  const pos = E.parseFEN(P.fen), sg = pos.turn === 'w' ? 1 : -1, tag = '#' + P.id + ' ' + (P.kind || P.cat);
+  const problems = [];
+  if (E.legal(pos).length === 0) problems.push('no legal moves');
+  if (E.inCheck({ ...pos, turn: pos.turn === 'w' ? 'b' : 'w' })) problems.push('side NOT to move is in check (illegal position)');
+  if (P.sol) { // multi-move line: every move must be legal
+    let p = pos; for (const u of P.sol) { const m = E.legal(p).find(x => E.uci(x) === u || E.uci(x) === u + 'q'); if (!m) { problems.push('illegal move in sol: ' + u); break; } p = E.makeMove(p, m); }
+    if (P.mate && !E.isMate(p)) problems.push('sol does not end in mate');
+    console.log((problems.length ? 'FAIL ' : 'ok   ') + tag + ' line ' + P.sol.join(' ') + (problems.length ? ' -> ' + problems.join('; ') : ''));
+    if (problems.length) bad++; continue;
+  }
+  const moves = E.legal(pos).map(m => ({ m, s: E.san(pos, m), u: E.uci(m), v: -search(E.makeMove(pos, m), DEPTH - 1, -1e9, 1e9) }));
+  const start = sg * mat(pos);
+  let ok;
+  if (P.kind === 'mate') {
+    ok = moves.filter(x => E.isMate(E.makeMove(pos, x.m)));
+    if (!ok.length) problems.push('no mate in 1');
+  } else {
+    const best = Math.max(...moves.map(x => x.v));
+    ok = moves.filter(x => x.v >= (P.kind === 'win' ? best : best - 1) && x.v > -500);
+    if (P.kind === 'win' && best < start + 1) problems.push('no material to win (best ' + best + ', now ' + start + ')');
+    if (P.kind === 'save') { // is something really under attack? let the opponent move first
+      const flip = { ...pos, turn: pos.turn === 'w' ? 'b' : 'w', ep: -1 };
+      const inChk = E.inCheck(pos);
+      const threat = inChk ? 99 : start - (-qs(flip, -1e9, 1e9, 0));
+      if (threat < 1) problems.push('nothing is under attack');
+    }
+    if (ok.length > 20) problems.push('too many answers (' + ok.length + ')');
+  }
+  const list = ok.map(x => x.s).join(' ');
+  console.log((problems.length ? 'FAIL ' : 'ok   ') + tag + ' answers: ' + list + (problems.length ? '  -> ' + problems.join('; ') : ''));
+  if (problems.length) bad++;
+  P.ok = ok.map(x => x.u);
+}
+if (process.argv.includes('--write')) {
+  let out = src;
+  for (const P of PUZZLES) if (P.ok) {
+    const re = new RegExp('(\\{\\s*id:\\s*' + P.id + ',[^\\n]*?)(,\\s*ok:\\s*\\[[^\\]]*\\])?(\\s*,\\s*fen:)');
+    out = out.replace(re, (m0, a, _b, c) => a + ", ok:['" + P.ok.join("','") + "']" + c);
+  }
+  fs.writeFileSync(FILE, out); console.log('answers written to puzzles-data.js');
+}
+console.log(bad ? bad + ' puzzle(s) need fixing' : 'All ' + PUZZLES.length + ' puzzles check out.');
+process.exit(bad ? 1 : 0);

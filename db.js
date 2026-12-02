@@ -33,7 +33,7 @@
     let solved = [];
     try { solved = JSON.parse(ls.get('cc_' + name + '_solved') || '[]') } catch (e) {}
     return {
-      solved: solved.filter(i => Number.isInteger(i) && i >= 0 && i < 9),
+      solved: solved.filter(i => Number.isInteger(i) && i >= 0 && i < 1000),
       mem: +(ls.get('cc_' + name + '_mem') || 0),
       coord: +(ls.get('cc_' + name + '_coord') || 0),
       game: ls.get('cc_' + name + '_game') === '1'
@@ -55,11 +55,20 @@
     };
   }
 
+  // Puzzle ids of Level 1 (all, or one set); falls back to the known ids if puzzles-data.js isn't loaded
+  function setIds(set) {
+    const P = window.PUZZLES;
+    if (P) return P.filter(p => p.level === 1 && (!set || p.set === set)).map(p => p.id);
+    const all = Array.from({ length: 27 }, (_, i) => 100 + i);
+    return set === 'Set A' ? all.slice(0, 9) : all;
+  }
+  const puzzleTotal = () => (window.PUZZLES ? window.PUZZLES.length : 36);
+
   // Weekly homework and points: one place so every page agrees
   function homework(s) {
     return [
-      { t: 'Solve all 3 mate puzzles', d: [0, 1, 2].every(i => s.solved.includes(i)) },
-      { t: 'Solve 6 puzzles in total', d: s.solved.length >= 6 },
+      { t: 'Finish Level 1 · Set A (9 puzzles)', d: setIds('Set A').every(i => s.solved.includes(i)) },
+      { t: 'Finish all of Level 1 (27 puzzles)', d: setIds().every(i => s.solved.includes(i)) },
       { t: 'Pass the Medium level of the memory game', d: s.mem >= 2 },
       { t: 'Score 15 or more in the coordinates race', d: s.coord >= 15 },
       { t: 'Play one full game and write down all the moves', d: s.game, manual: true }
@@ -135,5 +144,5 @@
     });
   }
 
-  window.CC = { online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

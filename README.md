@@ -3,7 +3,7 @@
 A small training site for my chess students.
 
 - **index.html**: homepage. Players register with a name and a secret 4-digit PIN (or log in on another device), see their training stations, weekly homework, the **leaderboard** and the coaching corner.
-- **puzzles.html**: 9 puzzles (mates, win material, best moves), unlocked one at a time: the next puzzle opens only after the current one is solved. Wrong moves can be taken back; a solved puzzle blinks green and can be sent on WhatsApp.
+- **puzzles.html**: puzzles in levels. Level 1 (for beginners aged 6-8) has 3 sets of 9: checkmate in 1 👑, take a free piece 🎁, save your piece 🛡️. Each puzzle unlocks after the one before it; sets and levels give badges, stars, confetti and a 🔥 streak. The older, harder puzzles are in the Challenge level.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
 
@@ -22,6 +22,11 @@ Note: free Supabase projects pause after about a week with no visits. If that ha
 
 To remove a player: Supabase → Table Editor → `players` → delete the row.
 The PIN keeps classmates from using each other's names; it is not bank-level security, so don't use a PIN that matters elsewhere.
+
+**Adding puzzles**
+1. Add them to `puzzles-data.js` (new, never-used `id`; Level 2 uses ids 200+, Level 3 300+ …) and the level to `PUZZLE_LEVELS`.
+2. Run `node tools/check-puzzles.js --write`. It checks every position with the site's chess rules and fills in all accepted answers.
+3. Only commit when it says "All … puzzles check out."
 
 **Settings**
 - Online leaderboard: `supabase-config.js` (see above).
