@@ -147,6 +147,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 <script src="db.js"></script>
 <script src="engine.js"></script>
 <script src="puzzles-data.js"></script>
+<script src="fun.js"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -210,8 +211,8 @@ function renderPicker(){renderNav();const L=LEVELS.find(x=>x.level===level);
 let actx=null;
 function beep(notes){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime;
  for(const[f,d]of notes){const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
-const yay=()=>beep([[523,.12],[659,.12],[784,.22]]),oops=()=>beep([[220,.18],[180,.25]]),fanfare=()=>beep([[523,.12],[659,.12],[784,.12],[1047,.35]]);
-function confetti(n){const fx=document.createElement('div');fx.className='fx';const e=['🎉','⭐','♞','👑','✨','🏆','♛','🎊'];
+const yay=()=>{if(window.Kid)Kid.cheer();else beep([[523,.12],[659,.12],[784,.22]])},oops=()=>{if(window.Kid)Kid.tryAgain();else beep([[220,.18],[180,.25]])},fanfare=()=>{if(window.Kid)Kid.cheer();else beep([[523,.12],[659,.12],[784,.12],[1047,.35]])};
+function confetti(n){if(window.Kid){Kid.confetti(n);return}const fx=document.createElement('div');fx.className='fx';const e=['🎉','⭐','♞','👑','✨','🏆','♛','🎊'];
  for(let i=0;i<n;i++){const s=document.createElement('span');s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(20+Math.random()*22)+'px';fx.appendChild(s)}
  document.body.appendChild(fx);setTimeout(()=>fx.remove(),2800)}
 function showStreak(){$('streak').textContent=streak>=2?'🔥 '+streak+' in a row!':''}
@@ -256,7 +257,7 @@ function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
  const correct=P.ok?(P.ok.includes(uci(m))||(P.kind==='mate'&&isMate(after))):(uci(m)===expected||(P.mate&&isMate(after)));
  if(!correct){S.wrong=true;S.bad=m;S.last=null;S.mistakes++;if(student)CC.recordWrong(student);S.sans.push(s);renderMine();
   streak=0;store.set('cc_streak_'+(student||'guest'),'0');showStreak();oops();
-  setStatus('✗ '+s+' is not quite right. '+(P.kind==='save'?'Is that square safe? ':P.kind==='win'?'Is that piece protected? ':'')+'Press Take back and try again!','no');
+  setStatus('Almost! Try again. '+(P.kind==='save'?'Look for a safe square. ':P.kind==='win'?'Is that piece free? ':'')+'Tap Take back.','no');
   render();const b=$('board');b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return true}
  S.last=m;S.bad=null;S.sans.push(s);S.ply++;
  if(P.ok||isMate(after)||S.ply>=P.sol.length){finish();return true}
@@ -266,7 +267,8 @@ function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
   setStatus((S.side==='w'?'Black':'White')+' played '+rs+'. Your move: keep going!','ok');render()},650);
  return true}
 
-function finish(){const P=PUZZLES[cur],first=!solvedSet.has(P.id);S.solved=true;S.locked=true;solvedSet.add(P.id);store.set(SKEY,JSON.stringify([...solvedSet]));if(student&&window.CC)CC.push(student);
+function finish(){const P=PUZZLES[cur],first=!solvedSet.has(P.id);S.solved=true;S.locked=true;solvedSet.add(P.id);store.set(SKEY,JSON.stringify([...solvedSet]));
+ if(student&&window.CC){CC.awardPuzzleStars(student,P.id,S.mistakes===0?3:S.mistakes===1?2:1);CC.push(student)}
  if(S.mistakes===0){streak++;store.set('cc_streak_'+(student||'guest'),String(streak))}showStreak();
  const praise=PRAISE[Math.floor(Math.random()*PRAISE.length)];
  setStatus('🎉 '+praise+' '+(P.why||''),'win');render();renderLevels();renderPicker();yay();confetti(S.mistakes===0?28:14);

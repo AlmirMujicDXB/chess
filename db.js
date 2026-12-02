@@ -236,7 +236,14 @@
     base.solved.forEach(id => { if (tried.indexOf(id) === -1) tried.push(id); });
     let attempts = 0;
     Object.keys(tries).forEach(k => { attempts += tries[k]; });
-    return {
+    const pstars = readObj(name, 'pstars');
+    let puzzleStars = 0;
+    Object.keys(pstars).forEach(k => { const n = +pstars[k] || 0; if (n > 0) puzzleStars += Math.min(3, n); });
+    const rawPieces = readObj(name, 'pieces');
+    const pieceStars = { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 };
+    Object.keys(pieceStars).forEach(k => { pieceStars[k] = Math.max(0, Math.min(3, +rawPieces[k] || 0)); });
+    const st = streakOf(name);
+    const out = {
       ...base, tries, tried, attempts,
       hints: countOf('cc_' + name + '_hints'),
       wrong: countOf('cc_' + name + '_wrong'),
@@ -247,8 +254,11 @@
       coordLastMiss: countOf('cc_' + name + '_clastmiss'),
       notes: readNotes(name),
       writing: ls.get('cc_' + name + '_writing') || '',
-      tips: idList(name, 'tips', 40)
+      tips: idList(name, 'tips', 40),
+      puzzleStars, pieceStars, streak: st.n, trainedToday: st.today, week: weekCounts(name)
     };
+    out.badges = badgeList(out);
+    return out;
   }
   // notes are stored as string ids, not numbers. idList filters integers, so read notes separately.
   function readNotes(name) {
@@ -271,16 +281,96 @@
   }
   function recordHint(name) { if (name) bump('cc_' + name + '_hints'); }
   function recordWrong(name) { if (name) bump('cc_' + name + '_wrong'); }
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(iso, delta) {
+    const p = iso.split('-').map(Number);
+    const dt = new Date(p[0], p[1] - 1, p[2]);
+    dt.setDate(dt.getDate() + delta);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+  function readLog(name) {
+    try {
+      const v = JSON.parse(ls.get('cc_' + name + '_log') || '[]');
+      if (!Array.isArray(v)) return [];
+      return v.filter(x => x && typeof x.d === 'string' && typeof x.k === 'string').slice(-400);
+    } catch (e) { return []; }
+  }
+  function logAct(name, kind) {
+    if (!name || !kind) return;
+    const log = readLog(name);
+    log.push({ d: todayStr(), k: kind });
+    ls.set('cc_' + name + '_log', JSON.stringify(log.slice(-400)));
+  }
+  function streakOf(name) {
+    const set = new Set(readLog(name).map(x => x.d));
+    const today = todayStr(), yday = addDays(today, -1);
+    let cursor = set.has(today) ? today : set.has(yday) ? yday : null;
+    if (!cursor) return { n: 0, today: false };
+    let n = 0;
+    while (set.has(cursor)) { n++; cursor = addDays(cursor, -1); }
+    return { n, today: set.has(today) };
+  }
+  function weekCounts(name) {
+    const today = todayStr();
+    const monday = addDays(today, -((new Date().getDay() + 6) % 7));
+    const counts = { puzzle: 0, memory: 0, race: 0, piece: 0, note: 0 };
+    readLog(name).forEach(x => { if (x.d >= monday && counts[x.k] != null) counts[x.k]++; });
+    return counts;
+  }
+  function readObj(name, suffix) {
+    try {
+      const v = JSON.parse(ls.get('cc_' + name + '_' + suffix) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (e) { return {}; }
+  }
+  function awardPuzzleStars(name, id, stars) {
+    if (!name || !Number.isInteger(id)) return 0;
+    const map = readObj(name, 'pstars');
+    const next = Math.max(+map[id] || 0, Math.max(1, Math.min(3, stars | 0)));
+    map[id] = next;
+    ls.set('cc_' + name + '_pstars', JSON.stringify(map));
+    logAct(name, 'puzzle');
+    return next;
+  }
+  function awardPiece(name, piece, stars) {
+    if (!name || !'pnbrqk'.includes(piece)) return 0;
+    const map = readObj(name, 'pieces');
+    const next = Math.max(+map[piece] || 0, Math.max(0, Math.min(3, stars | 0)));
+    map[piece] = next;
+    ls.set('cc_' + name + '_pieces', JSON.stringify(map));
+    logAct(name, 'piece');
+    return next;
+  }
+  const MATE_IDS = [100, 101, 102, 109, 110, 111, 118, 119, 120, 0, 1, 2];
+  function badgeList(a) {
+    const solved = new Set(a.solved || []);
+    const pc = a.pieceStars || {};
+    return [
+      { id: 'mate', icon: '👑', name: 'First Checkmate', on: MATE_IDS.some(id => solved.has(id)) },
+      { id: 'knight', icon: '♞', name: 'Knight Master', on: (pc.n || 0) >= 3 },
+      { id: 'pawn', icon: '♟', name: 'Pawn Pal', on: (pc.p || 0) >= 3 },
+      { id: 'streak3', icon: '🔥', name: '3-day streak', on: a.streak >= 3 },
+      { id: 'streak7', icon: '🌟', name: '7-day streak', on: a.streak >= 7 },
+      { id: 'stars', icon: '⭐', name: 'Star Collector', on: a.puzzleStars >= 9 },
+      { id: 'memory', icon: '🧠', name: 'Memory Star', on: a.mem >= 2 },
+      { id: 'race', icon: '🏁', name: 'Square Finder', on: a.coord >= 10 }
+    ];
+  }
   function recordMemRound(name, perfect) {
     if (!name) return;
     bump('cc_' + name + '_mrounds');
     if (perfect) bump('cc_' + name + '_mperfect');
+    logAct(name, 'memory');
   }
   function recordRace(name, score, misses) {
     if (!name) return;
     bump('cc_' + name + '_craces');
     ls.set('cc_' + name + '_clast', String(Math.max(0, Math.min(1000000, Math.floor(+score || 0)))));
     ls.set('cc_' + name + '_clastmiss', String(Math.max(0, Math.min(1000000, Math.floor(+misses || 0)))));
+    logAct(name, 'race');
   }
   function markTip(name, index) {
     if (!name || !Number.isInteger(index) || index < 0 || index > 30) return;
@@ -295,7 +385,7 @@
   function markNoteRead(name, id) {
     if (!name || !NOTES.some(n => n.id === id)) return null;
     const cur = readNotes(name);
-    if (cur.indexOf(id) === -1) cur.push(id);
+    if (cur.indexOf(id) === -1) { cur.push(id); logAct(name, 'note'); }
     return writeNotes(name, cur);
   }
   function toggleNote(name, id) {
@@ -304,6 +394,25 @@
     return writeNotes(name, NOTES.map(n => n.id).filter(nid => nid === id ? cur.indexOf(nid) === -1 : cur.indexOf(nid) !== -1));
   }
 
+  function listLocalStudents() {
+    const names = new Set(BUILT_IN.map(s => s.name));
+    try {
+      const saved = JSON.parse(ls.get('cc_players') || '[]');
+      if (Array.isArray(saved)) saved.forEach(p => { if (p && p.name) names.add(p.name); });
+    } catch (e) {}
+    const cur = ls.get('cc_student');
+    if (cur) names.add(cur);
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const m = k.match(/^cc_(.+)_solved$/);
+        if (m && m[1] && m[1] !== 'guest') names.add(m[1]);
+      }
+    } catch (e) {}
+    return [...names].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  }
+
   window.CC = { gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, idOf, cleanName,
-    BUILT_IN, NOTES, isBuiltIn, activity, recordTry, recordHint, recordWrong, recordMemRound, recordRace, markTip, saveWriting, markNoteRead, toggleNote, readNotes };
+    BUILT_IN, NOTES, isBuiltIn, activity, recordTry, recordHint, recordWrong, recordMemRound, recordRace, markTip, saveWriting, markNoteRead, toggleNote, readNotes,
+    awardPuzzleStars, awardPiece, listLocalStudents, streakOf, weekCounts };
 })();

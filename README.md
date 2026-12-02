@@ -7,6 +7,8 @@ A small training site for my chess students.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **play.html**: Play a Friend. Shows who is in the game room (online), lets students challenge each other and play a live game on a shared board. Checkmate, stalemate and resigning are handled; if a player disappears for 2 minutes the other can claim the win. Games won show on the leaderboard. Players pick a 5, 10 or 30-minute clock, can offer a draw, resign, or claim the win if the other player left. Database setup: `supabase-games.sql`, then `supabase-update-2.sql`.
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
+- **pieces.html**: learn each piece by moving only that piece onto stars.
+- **family.html**: a parent page. This week's practice for every student saved on this device.
 
 ## Competition and leaderboard
 

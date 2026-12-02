@@ -90,6 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </div></div>
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
+<script src="fun.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -133,10 +134,10 @@ function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys
  for(const s in target)if(!result[s]||result[s].cls==='bad'){if(!result[s])result[s]={p:target[s],cls:'miss'}}
  rounds++;const win=ok===total&&bad===0;
  if(student&&window.CC)CC.recordMemRound(student,win);
- if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(window.CC)CC.push(student)}
+ if(win){perfect++;if(window.Kid){Kid.cheer();Kid.confetti(18)}const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(window.CC)CC.push(student)}
   setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Try the next level!':' You are a memory master!'),'win');
   const b=$('board');void b.offsetWidth;b.classList.add('win');if(lv<3)lv++}
- else setStatus(ok+' of '+total+' correct'+(bad?', '+bad+' wrong':'')+'. Green = right, red = wrong, dashed = missed. Try again!','no');
+ else{if(window.Kid)Kid.tryAgain();setStatus('Almost! '+ok+' of '+total+' right. Green is good. Try again!','no')}
  $('go').textContent='Next round';$('tray').hidden=true;render();renderLevels();score();wa()}
 function renderMine(){const el=$('mine');if(!el)return;const b=+(store.get(memKey)||0);const name=b?LEVELS[Math.min(b,4)-1].n:'not yet';
  if(!student){el.textContent='Pick your name on the home page to save your memory score.';return}
