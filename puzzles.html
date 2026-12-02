@@ -253,19 +253,20 @@ function line(){let out=[],n=1,w=S.side==='w';
 function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
  let ms=legal(S.pos).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;
  const m=ms.find(x=>!x.promo||x.promo==='q');
- const P=PUZZLES[cur],expected=P.sol?P.sol[S.ply]:null;
+ const P=PUZZLES[cur];if(S.ply===0)S.line=P.sol?(P.alt&&P.alt[uci(m)]?[uci(m)].concat(P.alt[uci(m)].sol):P.sol):null;
+ const L=S.line||P.sol,expected=L?L[S.ply]:null,LAST=(S.line&&P.alt&&P.alt[S.line[0]])?P.alt[S.line[0]].last:P.last;
  const before=S.pos,after=makeMove(before,m),s=san(before,m);
  S.hist.push({pos:before,last:S.last,sans:S.sans.slice(),ply:S.ply});
  S.pos=after;S.sel=-1;S.hint=-1;
- const correct=P.ok?(P.ok.includes(uci(m))||(P.kind==='mate'&&isMate(after))):(uci(m)===expected||(P.mate&&isMate(after))||(!!P.last&&S.ply===P.sol.length-1&&P.last.includes(uci(m))));
+ const correct=P.ok?(P.ok.includes(uci(m))||(P.kind==='mate'&&isMate(after))):(uci(m)===expected||(P.mate&&isMate(after))||(!!LAST&&S.ply===L.length-1&&LAST.includes(uci(m))));
  if(!correct){S.wrong=true;S.bad=m;S.last=null;S.mistakes++;S.sans.push(s);showWorth();
   streak=0;store.set('cc_streak_'+(student||'guest'),'0');showStreak();oops();
   setStatus('✗ '+s+' is not quite right. '+(P.kind==='save'?'Is that square safe? ':P.kind==='win'?'Is that piece protected? ':'')+'Press Take back and try again!','no');
   render();const b=$('board');b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return true}
  S.last=m;S.bad=null;S.sans.push(s);S.ply++;
- if(P.ok||isMate(after)||S.ply>=P.sol.length){finish();return true}
+ if(P.ok||isMate(after)||S.ply>=L.length){finish();return true}
  setStatus('✓ '+s+'! Correct. Wait for the reply…','ok');S.locked=true;render();
- setTimeout(()=>{const r=P.sol[S.ply];const rm=legal(S.pos).find(x=>uci(x)===r||uci(x)===r+'q');
+ setTimeout(()=>{const r=L[S.ply];const rm=legal(S.pos).find(x=>uci(x)===r||uci(x)===r+'q');
   const rs=san(S.pos,rm);S.pos=makeMove(S.pos,rm);S.last=rm;S.sans.push(rs);S.ply++;S.locked=false;
   setStatus((S.side==='w'?'Black':'White')+' played '+rs+'. Your move: keep going!','ok');render()},650);
  return true}
@@ -311,7 +312,7 @@ $('picker').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t&
 $('backBtn').onclick=()=>{const h=S.hist.pop();if(!h)return;S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.ply=h.ply;S.wrong=false;S.bad=null;
  setStatus('Try another move.','');render()};
 $('resetBtn').onclick=()=>load(cur);
-$('hintBtn').onclick=()=>{const P=PUZZLES[cur];if(!solvedSet.has(P.id)&&!S.solved){S.hints++;showWorth()}const exp=P.ok?P.ok[0]:P.sol[S.ply];S.hint=sqIdx(exp.slice(0,2));setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render()};
+$('hintBtn').onclick=()=>{const P=PUZZLES[cur];if(!solvedSet.has(P.id)&&!S.solved){S.hints++;showWorth()}const exp=P.ok?P.ok[0]:(S.line||P.sol)[S.ply];S.hint=sqIdx(exp.slice(0,2));setStatus('💡 '+(S.ply===0?P.hint:'Move the highlighted piece.'),'');render()};
 $('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
 $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
