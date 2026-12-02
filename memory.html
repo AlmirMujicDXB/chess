@@ -21,6 +21,7 @@ header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
 header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9}
 header h1{margin:4px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.05}
 header p{margin:4px 0 0;opacity:.85;font-size:15px}
+header p.mine{margin:10px 0 0;font-weight:700;font-size:14px;line-height:1.35;opacity:1;background:rgba(255,255,255,.16);display:block;width:fit-content;max-width:100%;padding:6px 12px;border-radius:12px}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
 .frame{background:#5b3a21;padding:clamp(10px,2.5vw,20px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:600px;margin:0 auto}
@@ -71,7 +72,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </style>
 </head>
 <body>
-<header><a href="index.html">← Home</a><h1>Memory Game</h1><p>Study the position, then rebuild it from memory.</p></header>
+<header><a href="index.html">← Home</a><h1>Memory Game</h1><p>Study the position, then rebuild it from memory.</p><p class="mine" id="mine"></p></header>
 <div class="wrap"><div class="main">
  <div>
   <div class="frame"><div class="board" id="board"></div></div>
@@ -89,6 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </div></div>
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
+<script src="fun.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -131,12 +133,19 @@ function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys
  for(const s in placed){if(target[s]===placed[s]){result[s]={p:placed[s],cls:'ok'};ok++}else{result[s]={p:placed[s],cls:'bad'};bad++}}
  for(const s in target)if(!result[s]||result[s].cls==='bad'){if(!result[s])result[s]={p:target[s],cls:'miss'}}
  rounds++;const win=ok===total&&bad===0;
- if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(student&&window.CC)CC.push(student)}
+ if(student&&window.CC)CC.recordMemRound(student,win);
+ if(win){perfect++;if(window.Kid){Kid.cheer();Kid.confetti(18)}const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(window.CC)CC.push(student)}
   setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Try the next level!':' You are a memory master!'),'win');
   const b=$('board');void b.offsetWidth;b.classList.add('win');if(lv<3)lv++}
- else setStatus(ok+' of '+total+' correct'+(bad?', '+bad+' wrong':'')+'. Green = right, red = wrong, dashed = missed. Try again!','no');
+ else{if(window.Kid)Kid.tryAgain();setStatus('Almost! '+ok+' of '+total+' right. Green is good. Try again!','no')}
  $('go').textContent='Next round';$('tray').hidden=true;render();renderLevels();score();wa()}
-function score(){$('sRounds').textContent=rounds;$('sPerfect').textContent=perfect;const b=+(store.get(memKey)||0);$('sBest').textContent=b?LEVELS[b-1].n:'–'}
+function renderMine(){const el=$('mine');if(!el)return;const b=+(store.get(memKey)||0);const name=b?LEVELS[Math.min(b,4)-1].n:'not yet';
+ if(!student){el.textContent='Pick your name on the home page to save your memory score.';return}
+ const a=CC.activity(student);el.textContent=student+' · best score '+name+(a.memRounds?' · '+a.memRounds+' round'+(a.memRounds===1?'':'s')+', '+a.memPerfect+' perfect':'')}
+function score(){const b=+(store.get(memKey)||0);$('sBest').textContent=b?LEVELS[Math.min(b,4)-1].n:'–';
+ if(student&&window.CC){const a=CC.activity(student);$('sRounds').textContent=a.memRounds;$('sPerfect').textContent=a.memPerfect}
+ else{$('sRounds').textContent=rounds;$('sPerfect').textContent=perfect}
+ renderMine()}
 function wa(){const a=$('wa');if(!rounds){a.className='wa off';return}
  const best=+(store.get(memKey)||0);
  const msg='🧠 Chess memory game\nStudent: '+(student||'(no name)')+'\nRounds played: '+rounds+'\nPerfect rounds: '+perfect+'\nBest level passed: '+(best?LEVELS[best-1].n:'none yet');
