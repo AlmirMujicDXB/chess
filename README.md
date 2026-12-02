@@ -2,8 +2,8 @@
 
 A small training site for my chess students.
 
-- **index.html**: homepage. Ahan and Kartik tap their name cards (their saved progress stays on this device). Other players register with a name, a secret 4-digit PIN and a parent's UAE mobile, or log in on another device. Everyone sees their own training stations, a progress summary, weekly homework, the **leaderboard** and the coaching corner.
-- **puzzles.html**: puzzles in levels. Level 1 (for beginners aged 6-8) has 3 sets of 9: checkmate in 1 👑, take a free piece 🎁, save your piece 🛡️. Each puzzle unlocks after the one before it; sets and levels give badges, stars, confetti and a 🔥 streak. The older, harder puzzles are in the Challenge level.
+- **index.html**: homepage. Ahan and Kartik tap their name cards (their saved progress stays on this device). Other players register with a name, a secret 4-digit PIN and a parent's UAE mobile, or log in on another device. Everyone sees their training stations, a progress summary, weekly homework, the **leaderboard** and the coaching corner.
+- **puzzles.html**: puzzles in levels. Level 1 (for beginners aged 6-8) has 3 sets of 9: checkmate in 1 👑, take a free piece 🎁, save your piece 🛡️. Each puzzle unlocks after the one before it; sets and levels give badges, stars, confetti and a 🔥 streak. Level 2 has 3 sets of 9 two-move puzzles (5 checkmates in 2 and 4 win-material-in-2 per set: you move, the computer answers, you finish), found by searching small positions and checked so that only one first move works. Level 3 (Tactics) has 3 sets of 9: checkmates in 2 (smothered mate, two bishops, back rank with a blocker, queen and knight), knight forks and skewers, and 3 puzzles per set where you play Black (the board turns around). The older, harder puzzles are in the Challenge level. A puzzle is worth up to 10 points, minus 2 per wrong move and 1 per hint.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **play.html**: Play a Friend. Shows who is in the game room (online), lets students challenge each other and play a live game on a shared board. Checkmate, stalemate and resigning are handled; if a player disappears for 2 minutes the other can claim the win. Games won show on the leaderboard. Players pick a 5, 10 or 30-minute clock, can offer a draw, resign, or claim the win if the other player left. Database setup: `supabase-games.sql`, then `supabase-update-2.sql`.
 - **coordinates.html**: 30-second coordinates race, from White's or Black's side.
@@ -28,7 +28,7 @@ Note: free Supabase projects pause after about a week with no visits. If that ha
 To remove a player: Supabase → Table Editor → `players` → delete the row.
 The PIN keeps classmates from using each other's names; it is not bank-level security, so don't use a PIN that matters elsewhere.
 
-**Points**: 10 per puzzle · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 25, draw 15, loss 5 (counted once both players have moved) · homework "play 3 games this week": +50.
+**Points**: up to 10 per puzzle (minus 2 per wrong move and 1 per hint, never below 0; the first solve counts, replays don't change it) · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 25, draw 15, loss 5 (counted once both players have moved) · homework "play 3 games this week": +50.
 
 **Registration** asks for a parent's UAE mobile number (05X XXX XXXX). It is stored in Supabase but cannot be read from the website: see it in Supabase → Table Editor → `players`. Set `COACH_EMAIL` in `supabase-config.js` to get an email for every new registration (sent via FormSubmit.co; the first one asks you to confirm the address).
 
@@ -37,7 +37,7 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 **Pieces**: the "cburnett" chess pieces by Colin M.L. Burnett, licensed GPLv2+ (as used on Lichess), in `pieces/`.
 
 **Adding puzzles**
-1. Add them to `puzzles-data.js` (new, never-used `id`; Level 2 uses ids 200+, Level 3 300+ …) and the level to `PUZZLE_LEVELS`.
+1. Add them to `puzzles-data.js` (new, never-used `id`; Level 2 uses ids 200+, Level 3 300+, Level 4 400+ …) and the level to `PUZZLE_LEVELS`.
 2. Run `node tools/check-puzzles.js --write`. It checks every position with the site's chess rules and fills in all accepted answers.
 3. Only commit when it says "All … puzzles check out."
 

@@ -27,7 +27,7 @@ begin
     return null;
   end if;
   return coalesce((select json_agg(json_build_object(
-      'name', name, 'phone', phone, 'icon', icon, 'color', color, 'solved', solved, 'mem', mem,
+      'name', name, 'phone', phone, 'icon', icon, 'color', color, 'solved', solved, 'pscores', pscores, 'mem', mem,
       'coord', coord, 'game', game, 'created', created, 'updated', updated, 'last_seen', last_seen)
     order by created) from players), '[]'::json);
 end $$;

@@ -36,14 +36,26 @@
       solved: solved.filter(i => Number.isInteger(i) && i >= 0 && i < 1000),
       mem: +(ls.get('cc_' + name + '_mem') || 0),
       coord: +(ls.get('cc_' + name + '_coord') || 0),
-      game: ls.get('cc_' + name + '_game') === '1'
+      game: ls.get('cc_' + name + '_game') === '1',
+      pscores: readScores(name)
     };
   }
+  // Points earned per puzzle id (10, minus 2 per wrong move and 1 per hint; fixed at the first solve)
+  function readScores(name) {
+    try { const o = JSON.parse(ls.get('cc_' + name + '_pscore') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function mergeScores(a, b) {
+    const out = { ...(a || {}) };
+    for (const [k, v] of Object.entries(b || {})) out[k] = k in out ? Math.min(out[k], v) : v;
+    return out;
+  }
+  const puzzlePoints = s => (s.solved || []).reduce((t, id) => t + (s.pscores && s.pscores[id] != null ? +s.pscores[id] : 10), 0);
   function writeLocal(name, s) {
     ls.set('cc_' + name + '_solved', JSON.stringify(s.solved || []));
     ls.set('cc_' + name + '_mem', String(s.mem || 0));
     ls.set('cc_' + name + '_coord', String(s.coord || 0));
     ls.set('cc_' + name + '_game', s.game ? '1' : '0');
+    ls.set('cc_' + name + '_pscore', JSON.stringify(s.pscores || {}));
   }
   // Best of two records (never lose progress when switching devices)
   function best(a, b) {
@@ -51,7 +63,8 @@
       solved: [...new Set([...(a.solved || []), ...(b.solved || [])])].sort((x, y) => x - y),
       mem: Math.max(a.mem || 0, b.mem || 0),
       coord: Math.max(a.coord || 0, b.coord || 0),
-      game: !!(a.game || b.game)
+      game: !!(a.game || b.game),
+      pscores: mergeScores(a.pscores, b.pscores)
     };
   }
 
@@ -75,12 +88,12 @@
       { t: 'Play 3 games in the game room this week (' + Math.min(s.weekGames || 0, 3) + '/3)', d: (s.weekGames || 0) >= 3, pts: 50 }
     ];
   }
-  // Points: puzzles 10 each, memory level 10 each, best race 1 per square, homework 5 per task (the weekly
+  // Points: puzzles up to 10 each (minus 2 per wrong move, 1 per hint), memory level 10 each, best race 1 per square, homework 5 per task (the weekly
   // games task is worth 50), and games in the game room: win 25, draw 15, loss 5.
   const GAME_PTS = { win: 25, draw: 15, loss: 5 };
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || 5), 0);
-    return s.solved.length * 10 + s.mem * 10 + s.coord + hw
+    return puzzlePoints(s) + s.mem * 10 + s.coord + hw
       + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss;
   }
   // Monday 00:00 of this week, on this device's clock
@@ -163,14 +176,14 @@
     if (!online || !name || !pinH) return;
     try {
       const s = localStats(name);
-      await api('rpc/cc_push', { p_name: name, p_pin: pinH, p_solved: s.solved, p_mem: s.mem, p_coord: s.coord, p_game: s.game });
+      await api('rpc/cc_push', { p_name: name, p_pin: pinH, p_solved: s.solved, p_mem: s.mem, p_coord: s.coord, p_game: s.game, p_pscores: s.pscores });
     } catch (e) { console.warn('Could not save to leaderboard', e) }
   }
 
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated');
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores');
       const me = ls.get('cc_student');
       list = list.map(p => p.name === me ? { ...p, ...best(p, localStats(p.name)), game: localStats(p.name).game } : p);
     } else {
@@ -178,7 +191,7 @@
     }
     const gst = await gameStats();
     return list.map(p => {
-      const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game,
+      const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {},
         wins: 0, draws: 0, losses: 0, weekGames: 0, ...(gst[idOf(p.name)] || {}) };
       return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
@@ -348,8 +361,11 @@
   function badgeList(a) {
     const solved = new Set(a.solved || []);
     const pc = a.pieceStars || {};
+    const mate = window.PUZZLES
+      ? window.PUZZLES.some(p => solved.has(p.id) && (p.kind === 'mate' || p.kind === 'mate2' || p.cat === 'Mate' || p.mate))
+      : MATE_IDS.some(id => solved.has(id));
     return [
-      { id: 'mate', icon: '👑', name: 'First Checkmate', on: MATE_IDS.some(id => solved.has(id)) },
+      { id: 'mate', icon: '👑', name: 'First Checkmate', on: mate },
       { id: 'knight', icon: '♞', name: 'Knight Master', on: (pc.n || 0) >= 3 },
       { id: 'pawn', icon: '♟', name: 'Pawn Pal', on: (pc.p || 0) >= 3 },
       { id: 'streak3', icon: '🔥', name: '3-day streak', on: a.streak >= 3 },
@@ -412,7 +428,7 @@
     return [...names].filter(Boolean).sort((a, b) => a.localeCompare(b));
   }
 
-  window.CC = { gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, idOf, cleanName,
+  window.CC = { puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, idOf, cleanName,
     BUILT_IN, NOTES, isBuiltIn, activity, recordTry, recordHint, recordWrong, recordMemRound, recordRace, markTip, saveWriting, markNoteRead, toggleNote, readNotes,
     awardPuzzleStars, awardPiece, listLocalStudents, streakOf, weekCounts };
 })();
