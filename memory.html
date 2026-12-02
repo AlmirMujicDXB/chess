@@ -83,6 +83,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Play a round to send</a>
  </div>
 </div></div>
+<script src="firebase-config.js"></script>
+<script src="db.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -125,7 +127,7 @@ function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys
  for(const s in placed){if(target[s]===placed[s]){result[s]={p:placed[s],cls:'ok'};ok++}else{result[s]={p:placed[s],cls:'bad'};bad++}}
  for(const s in target)if(!result[s]||result[s].cls==='bad'){if(!result[s])result[s]={p:target[s],cls:'miss'}}
  rounds++;const win=ok===total&&bad===0;
- if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best)store.set(memKey,lv+1);
+ if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(student&&window.CC)CC.push(student)}
   setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Try the next level!':' You are a memory master!'),'win');
   const b=$('board');void b.offsetWidth;b.classList.add('win');if(lv<3)lv++}
  else setStatus(ok+' of '+total+' correct'+(bad?', '+bad+' wrong':'')+'. Green = right, red = wrong, dashed = missed. Try again!','no');

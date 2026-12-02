@@ -107,6 +107,8 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
   </div>
  </div>
 </div>
+<script src="firebase-config.js"></script>
+<script src="db.js"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -260,7 +262,7 @@ function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
   setStatus((S.side==='w'?'Black':'White')+' played '+rs+'. Your move: keep going!','ok');render()},650);
  return true}
 
-function finish(){S.solved=true;S.locked=true;solvedSet.add(cur);store.set(SKEY,JSON.stringify([...solvedSet]));
+function finish(){S.solved=true;S.locked=true;solvedSet.add(cur);store.set(SKEY,JSON.stringify([...solvedSet]));if(student&&window.CC)CC.push(student);
  setStatus('🎉 Solved! '+PUZZLES[cur].why,'win');render();renderPicker();
  const b=$('board');b.classList.remove('solved');void b.offsetWidth;b.classList.add('solved');updateWA()}
 

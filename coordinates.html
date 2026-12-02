@@ -66,6 +66,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Finish a race to send</a>
  </div>
 </div></div>
+<script src="firebase-config.js"></script>
+<script src="db.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -87,7 +89,7 @@ function upd(){$('sc').textContent=score;$('mi').textContent=miss;$('be').textCo
 function start(){running=true;score=0;miss=0;left=30;flash={};pick();upd();render();$('go').textContent='Restart';
  $('status').className='status';$('status').textContent='Go! Tap '+target+'.';clearInterval(t);
  t=setInterval(()=>{left--;upd();if(left<=0)end()},1000)}
-function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);const rec=score>best;if(rec)store.set(key,score);upd();
+function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);const rec=score>best;if(rec){store.set(key,score);if(student&&window.CC)CC.push(student)}upd();
  $('target').textContent='Time!';$('go').textContent='Race again';
  $('status').className='status win';$('status').textContent=(rec?'🏆 New best! ':'Well done! ')+'You found '+score+' squares'+(miss?' with '+miss+' mistake'+(miss>1?'s':''):' with no mistakes')+'.';
  const msg='🏁 Chess coordinates race\nStudent: '+(student||'(no name)')+'\nScore: '+score+' squares in 30 seconds\nMistakes: '+miss+'\nBest score: '+Math.max(score,best)+'\nView: '+($('black').checked?'Black':'White')+(($('labels').checked)?'':' (no labels)');
