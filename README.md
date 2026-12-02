@@ -2,7 +2,7 @@
 
 A small training site for my chess students.
 
-- **index.html**: homepage. Players register with a name and a secret 4-digit PIN (or log in on another device), see their training stations, weekly homework, the **leaderboard** and the coaching corner.
+- **index.html**: homepage. Ahan and Kartik tap their name cards (their saved progress stays on this device). Other players register with a name, a secret 4-digit PIN and a parent's UAE mobile, or log in on another device. Everyone sees their own training stations, a progress summary, weekly homework, the **leaderboard** and the coaching corner.
 - **puzzles.html**: puzzles in levels. Level 1 (for beginners aged 6-8) has 3 sets of 9: checkmate in 1 👑, take a free piece 🎁, save your piece 🛡️. Each puzzle unlocks after the one before it; sets and levels give badges, stars, confetti and a 🔥 streak. The older, harder puzzles are in the Challenge level.
 - **memory.html**: memory game. Study a position, then rebuild it from memory (Easy to Master).
 - **play.html**: Play a Friend. Shows who is in the game room (online), lets students challenge each other and play a live game on a shared board. Checkmate, stalemate and resigning are handled; if a player disappears for 2 minutes the other can claim the win. Games won show on the leaderboard. Players pick a 5, 10 or 30-minute clock, can offer a draw, resign, or claim the win if the other player left. Database setup: `supabase-games.sql`, then `supabase-update-2.sql`.
@@ -18,6 +18,8 @@ The project URL and public (publishable) key are in `supabase-config.js`; the ta
 Nobody can read PINs, and scores can only be changed with the player's own PIN.
 
 If `supabase-config.js` is emptied, the site still works, but players and scores stay on each device only.
+
+Puzzle attempts, corrected moves, hints, memory rounds, every coordinates race, coaching notes read, tips read and notes a student writes are saved on this device for whoever is signed in (including Ahan and Kartik). The shared leaderboard still shows puzzles solved, memory level, best race, homework and games.
 
 Note: free Supabase projects pause after about a week with no visits. If that happens, open the Supabase dashboard and click **Restore**.
 

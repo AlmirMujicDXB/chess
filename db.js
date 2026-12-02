@@ -190,5 +190,120 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  // Ahan and Kartik keep the name cards and the progress keys they already have.
+  const BUILT_IN = [
+    { name: 'Ahan', color: '#d9822b', icon: '♞' },
+    { name: 'Kartik', color: '#2b6fd9', icon: '♜' }
+  ];
+  const NOTES = [
+    { id: 'checks', title: 'Before every move' },
+    { id: 'values', title: 'What the pieces are worth' },
+    { id: 'opening', title: 'Opening golden rules' }
+  ];
+  const isBuiltIn = name => BUILT_IN.some(s => s.name === name);
+
+  function countOf(k) {
+    const n = Math.floor(+(ls.get(k) || 0));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 1000000) : 0;
+  }
+  function bump(k) { ls.set(k, String(countOf(k) + 1)); }
+  function tryMap(name) {
+    try {
+      const v = JSON.parse(ls.get('cc_' + name + '_tries') || '{}');
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+      const out = {};
+      for (const k of Object.keys(v)) {
+        const id = +k, n = Math.floor(+v[k]);
+        if (Number.isInteger(id) && id >= 0 && id < 10000 && n > 0) out[id] = Math.min(n, 1000000);
+      }
+      return out;
+    } catch (e) { return {}; }
+  }
+  function idList(name, suffix, max) {
+    try {
+      const v = JSON.parse(ls.get('cc_' + name + '_' + suffix) || '[]');
+      if (!Array.isArray(v)) return [];
+      const out = [];
+      v.forEach(n => { if (Number.isInteger(n) && n >= 0 && n < max && out.indexOf(n) === -1) out.push(n); });
+      return out;
+    } catch (e) { return []; }
+  }
+  // Everything this device has saved for one student, including the original solved / memory / race / homework keys.
+  function activity(name) {
+    const base = localStats(name);
+    const tries = tryMap(name) || {};
+    const tried = Object.keys(tries).map(Number);
+    base.solved.forEach(id => { if (tried.indexOf(id) === -1) tried.push(id); });
+    let attempts = 0;
+    Object.keys(tries).forEach(k => { attempts += tries[k]; });
+    return {
+      ...base, tries, tried, attempts,
+      hints: countOf('cc_' + name + '_hints'),
+      wrong: countOf('cc_' + name + '_wrong'),
+      memRounds: countOf('cc_' + name + '_mrounds'),
+      memPerfect: countOf('cc_' + name + '_mperfect'),
+      coordRaces: countOf('cc_' + name + '_craces'),
+      coordLast: countOf('cc_' + name + '_clast'),
+      coordLastMiss: countOf('cc_' + name + '_clastmiss'),
+      notes: readNotes(name),
+      writing: ls.get('cc_' + name + '_writing') || '',
+      tips: idList(name, 'tips', 40)
+    };
+  }
+  // notes are stored as string ids, not numbers. idList filters integers, so read notes separately.
+  function readNotes(name) {
+    try {
+      const v = JSON.parse(ls.get('cc_' + name + '_notes') || '[]');
+      if (!Array.isArray(v)) return [];
+      return NOTES.map(n => n.id).filter(id => v.indexOf(id) !== -1);
+    } catch (e) { return []; }
+  }
+  function writeNotes(name, ids) {
+    const arr = NOTES.map(n => n.id).filter(id => ids.indexOf(id) !== -1);
+    ls.set('cc_' + name + '_notes', JSON.stringify(arr));
+    return arr;
+  }
+  function recordTry(name, id) {
+    if (!name || !Number.isInteger(id) || id < 0 || id >= 10000) return;
+    const map = tryMap(name);
+    map[id] = (map[id] || 0) + 1;
+    ls.set('cc_' + name + '_tries', JSON.stringify(map));
+  }
+  function recordHint(name) { if (name) bump('cc_' + name + '_hints'); }
+  function recordWrong(name) { if (name) bump('cc_' + name + '_wrong'); }
+  function recordMemRound(name, perfect) {
+    if (!name) return;
+    bump('cc_' + name + '_mrounds');
+    if (perfect) bump('cc_' + name + '_mperfect');
+  }
+  function recordRace(name, score, misses) {
+    if (!name) return;
+    bump('cc_' + name + '_craces');
+    ls.set('cc_' + name + '_clast', String(Math.max(0, Math.min(1000000, Math.floor(+score || 0)))));
+    ls.set('cc_' + name + '_clastmiss', String(Math.max(0, Math.min(1000000, Math.floor(+misses || 0)))));
+  }
+  function markTip(name, index) {
+    if (!name || !Number.isInteger(index) || index < 0 || index > 30) return;
+    const tips = idList(name, 'tips', 40);
+    if (tips.indexOf(index) === -1) { tips.push(index); ls.set('cc_' + name + '_tips', JSON.stringify(tips)); }
+  }
+  function saveWriting(name, text) {
+    if (!name) return false;
+    ls.set('cc_' + name + '_writing', String(text == null ? '' : text).slice(0, 8000));
+    return true;
+  }
+  function markNoteRead(name, id) {
+    if (!name || !NOTES.some(n => n.id === id)) return null;
+    const cur = readNotes(name);
+    if (cur.indexOf(id) === -1) cur.push(id);
+    return writeNotes(name, cur);
+  }
+  function toggleNote(name, id) {
+    if (!name || !NOTES.some(n => n.id === id)) return null;
+    const cur = readNotes(name);
+    return writeNotes(name, NOTES.map(n => n.id).filter(nid => nid === id ? cur.indexOf(nid) === -1 : cur.indexOf(nid) !== -1));
+  }
+
+  window.CC = { gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, idOf, cleanName,
+    BUILT_IN, NOTES, isBuiltIn, activity, recordTry, recordHint, recordWrong, recordMemRound, recordRace, markTip, saveWriting, markNoteRead, toggleNote, readNotes };
 })();
