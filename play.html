@@ -59,6 +59,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
 .boardbox{width:100%;max-width:600px;margin:0 auto}
 .side{display:flex;align-items:center;gap:10px;padding:8px 4px;font-weight:700}
+.clock{margin-left:8px;font:800 20px/1 ui-monospace,Menlo,Consolas,monospace;padding:6px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--ink);min-width:78px;text-align:center}
+.side.turn .clock{background:#14211a;color:#fff;border-color:#14211a}
+.clock.low{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.tc{display:flex;gap:6px;align-items:center}.tc .btn{min-height:40px;padding:0 12px}
+.pts{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:99px;background:var(--gold);color:#1b1300;font-weight:800}
 .side .cap{margin-left:auto;font-size:22px;letter-spacing:-2px;color:var(--mute);font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif}
 .side.turn b::after{content:" · to move";color:var(--gold)}
 .frame{background:#5b3a21;padding:clamp(10px,2.4vw,20px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -72,6 +77,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:4px solid rgba(20,60,35,.45);pointer-events:none}
 .pc{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:min(9vw,58px);line-height:1;
  font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans","Arial Unicode MS",serif;pointer-events:none}
+.board{grid-template-rows:repeat(8,minmax(0,1fr))}
+.sq{min-height:0;min-width:0;overflow:hidden}
+.pc img{width:90%;height:90%;max-height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .pc span{position:absolute}
 .pc .fill{color:#fff}.pc .edge{color:#111}.pc.b .fill{color:#1a1a1a}
 .coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
@@ -134,8 +142,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
    <div class="card" style="padding:14px"><div class="moves" id="moves"></div></div>
    <div class="btns">
     <button class="btn ghost" id="lobbyBtn">← Game room</button>
+    <button class="btn ghost" id="drawBtn">Offer draw 🤝</button>
     <button class="btn red" id="resignBtn">Resign</button>
    </div>
+   <div class="invite" id="drawBox" hidden></div>
    <button class="btn gold" id="claimBtn" hidden>Your friend left. Claim the win</button>
    <p class="muted" style="margin:0;font-size:14px">Tap a piece, then tap where it should go. Pawns that reach the end become a queen.</p>
   </div>
@@ -154,7 +164,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const me=store.get('cc_student')||'',myId=CC.idOf(me),pin=me?CC.pinOf(me):null;
-let players=[],games=[],view='lobby',G=null,sel=-1,sending=false,muted=store.get('cc_mute')==='1',seenInvites=new Set(),timers=[];
+let picking=null,offset=0,flagAsk=0,players=[],games=[],view='lobby',G=null,sel=-1,sending=false,muted=store.get('cc_mute')==='1',seenInvites=new Set(),timers=[];
 
 // ---------- helpers ----------
 const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE_MS;
@@ -198,27 +208,28 @@ function renderLobby(){
  $('meBox').innerHTML=av({...mine,last_seen:new Date().toISOString()})+'<div><b>'+esc(me)+'</b><div class="muted" style="font-size:14px">You are in the game room</div></div>';
  const open=games.filter(g=>g.status==='invited'||g.status==='active');
  const incoming=open.filter(g=>g.status==='invited'&&g.challenger!==myId);
- $('invites').innerHTML=incoming.map(g=>{const o=P(g.challenger);return '<div class="invite">'+av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> challenges you to a game! ⚔️<br><span class="muted" style="font-size:14px">You will play '+(myColor(g)==='w'?'White':'Black')+'.</span></div><button class="btn gold" data-acc="'+g.id+'">Play!</button><button class="btn ghost" data-dec="'+g.id+'">No thanks</button></div>'}).join('');
+ $('invites').innerHTML=incoming.map(g=>{const o=P(g.challenger);return '<div class="invite">'+av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> challenges you to a <b>'+(g.minutes||10)+'-minute</b> game! ⚔️<br><span class="muted" style="font-size:14px">You will play '+(myColor(g)==='w'?'White':'Black')+'.</span></div><button class="btn gold" data-acc="'+g.id+'">Play!</button><button class="btn ghost" data-dec="'+g.id+'">No thanks</button></div>'}).join('');
  for(const g of incoming)if(!seenInvites.has(g.id)){seenInvites.add(g.id);ding();if(document.hidden)document.title='⚔️ Challenge! · Play a Friend'}
  const busy=new Set(open.map(opp));
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||a.name.localeCompare(b.name));
  $('players').innerHTML=others.length?others.map(p=>{const id=CC.idOf(p.name),on=online(p);
   return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+'</b><small>'+(on?'In the game room now':'Not here right now')+'</small></div>'+
-   (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':on?'<button class="btn" data-ch="'+esc(id)+'">Challenge</button>':'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
+   (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':on?(picking===id?'<span class="tc"><span class="muted" style="font-size:14px">How long?</span><button class="btn" data-ch="'+esc(id)+'" data-min="5">5 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="10">10 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="30">30 min</button></span>':'<button class="btn" data-pick="'+esc(id)+'">Challenge</button>'):'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
  $('mine').innerHTML=open.length?open.map(g=>{const o=P(opp(g));
   if(g.status==='active')return '<div class="row">'+av(o)+'<div class="tx"><b>vs '+esc(o.name)+'</b><br><span class="muted" style="font-size:14px">'+((g.moves||[]).length%2===(myColor(g)==='w'?0:1)?'Your turn!':'Their turn')+'</span></div><button class="btn" data-go="'+g.id+'">Continue</button></div>';
-  if(g.challenger===myId)return '<div class="row">'+av(o)+'<div class="tx">Waiting for <b>'+esc(o.name)+'</b> to answer…</div><button class="btn ghost" data-can="'+g.id+'">Cancel</button></div>';
+  if(g.challenger===myId)return '<div class="row">'+av(o)+'<div class="tx">Waiting for <b>'+esc(o.name)+'</b> to answer… <span class="muted" style="font-size:14px">('+(g.minutes||10)+' min)</span></div><button class="btn ghost" data-can="'+g.id+'">Cancel</button></div>';
   return ''}).join('')||'<p class="empty">Answer the challenge above to start.</p>':'<p class="empty">No games yet. Challenge someone who is online!</p>';
  const done=games.filter(g=>g.status==='finished').slice(0,8);
  $('results').innerHTML=done.length?done.map(g=>{const o=P(opp(g)),r=outcome(g);return '<div class="res"><span>'+(r==='win'?'🏆':r==='draw'?'🤝':'💪')+'</span><span style="flex:1">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+' vs <b>'+esc(o.name)+'</b></span><span class="muted" style="font-size:13px">'+reasonText(g.reason)+'</span></div>'}).join(''):'<p class="empty">Your finished games will show here.</p>';
  if(!document.hidden)document.title='Play a Friend · Chess Coaching';
 }
 const outcome=g=>g.result==='1/2-1/2'?'draw':(g.result==='1-0')===(g.white===myId)?'win':'loss';
-const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resigned',left:'player left',draw:'draw'}[r]||'');
+const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resigned',left:'player left',draw:'draw',agreed:'draw agreed',time:'out of time ⏰'}[r]||'');
 
 $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;
  try{
-  if(b.dataset.ch){const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch});if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
+  if(b.dataset.pick){picking=picking===b.dataset.pick?null:b.dataset.pick;renderLobby();return}
+  if(b.dataset.ch){picking=null;const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch,p_minutes:+b.dataset.min});if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
   else if(b.dataset.acc){if(await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.acc,p_answer:'accept'})){await refresh();openGame(+b.dataset.acc);return}}
   else if(b.dataset.dec)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.dec,p_answer:'decline'});
   else if(b.dataset.can)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.can,p_answer:'cancel'});
@@ -253,11 +264,27 @@ async function loadGame(first){if(!G)return;let rows;try{rows=await CC.read('gam
 
 function myTurn(){return G&&G.data&&G.data.status==='active'&&G.pos.turn===G.color}
 function renderSides(){const g=G.data,o=P(opp(g)),mine=P(myId),oc=G.color==='w'?'b':'w';
- const side=(p,c,cls)=>'<div class="side'+(G.pos.turn===c&&g.status==='active'?' turn':'')+'">'+av(p)+'<b>'+esc(p.name)+'</b> <span class="muted" style="font-weight:600">'+(c==='w'?'White':'Black')+'</span><span class="cap">'+captured(G.pos,c==='w'?'b':'w')+'</span></div>';
+ const side=(p,c,cls)=>'<div class="side'+(G.pos.turn===c&&g.status==='active'?' turn':'')+'">'+av(p)+'<b>'+esc(p.name)+'</b> <span class="muted" style="font-weight:600">'+(c==='w'?'White':'Black')+'</span><span class="cap">'+captured(G.pos,c==='w'?'b':'w')+'</span>'+(g.white_ms!=null?'<span class="clock" data-c="'+c+'"></span>':'')+'</div>';
  $('topSide').outerHTML=side(o,oc).replace('class="side','id="topSide" class="side');
  $('botSide').outerHTML=side(mine,G.color).replace('class="side','id="botSide" class="side');
  const oppOnline=online(o),longGone=o.last_seen&&Date.now()-Date.parse(o.last_seen)>125000;
- $('claimBtn').hidden=!(g.status==='active'&&!oppOnline&&(longGone||!o.last_seen));}
+ $('claimBtn').hidden=!(g.status==='active'&&!oppOnline&&(longGone||!o.last_seen));
+ const act=g.status==='active',theirOffer=act&&g.draw_offer===opp(g),myOffer=act&&g.draw_offer===myId;
+ $('drawBtn').hidden=!act;$('drawBtn').disabled=myOffer;$('drawBtn').textContent=myOffer?'Draw offered…':'Offer draw 🤝';
+ const box=$('drawBox');box.hidden=!theirOffer;
+ if(theirOffer&&!box.dataset.on){box.dataset.on='1';ding();box.innerHTML=av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> offers a draw 🤝</div><button class="btn gold" id="drawYes">Accept draw</button><button class="btn ghost" id="drawNo">No, keep playing</button>';
+  $('drawYes').onclick=()=>endHow('accept_draw');$('drawNo').onclick=()=>endHow('decline_draw')}
+ if(!theirOffer)delete box.dataset.on;
+ updateClocks()}
+async function endHow(how){try{await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:how})}catch(e){}G.data=null;loadGame()}
+function timeLeft(c){const g=G&&G.data;if(!g||g.white_ms==null)return null;let ms=c==='w'?g.white_ms:g.black_ms;
+ if(g.status==='active'&&g.turn_started&&G.pos.turn===c)ms-=Date.now()+offset-Date.parse(g.turn_started);return Math.max(0,ms)}
+const fmt=ms=>{const t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0')};
+function updateClocks(){if(view!=='game'||!G||!G.data)return;
+ document.querySelectorAll('.clock').forEach(el=>{const ms=timeLeft(el.dataset.c);if(ms==null)return;el.textContent=fmt(ms);el.classList.toggle('low',ms<30000)});
+ const g=G.data;if(g.status==='active'&&g.white_ms!=null&&timeLeft(G.pos.turn)<=0&&Date.now()-flagAsk>3000){flagAsk=Date.now();
+  CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:g.id,p_how:'time'}).then(()=>loadGame()).catch(()=>{})}}
+setInterval(updateClocks,250);
 
 function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';
  const targets=sel>=0?legal(pos).filter(m=>m.from===sel):[];
@@ -268,7 +295,7 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';
   if(s===sel)cls+=' sel';if(s===chk)cls+=' chk';
   const tg=targets.find(m=>m.to===s);if(tg)cls+=pos.b[s]?' cap':' dot';
   let inner='';const p=pos.b[s];
-  if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+(c==='w'?'<span class="fill">'+GLYPH[t]+VS+'</span><span class="edge">'+OUT[t]+VS+'</span>':'<span class="fill">'+GLYPH[t]+VS+'</span>')+'</div>'}
+  if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+'<img src="pieces/'+c+t.toUpperCase()+'.svg" alt="" draggable="false">'+'</div>'}
   const col=(r+f)%2?'#f0d9b5':'#b58863';
   if(k%8===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+col+'">'+(8-r)+'</span>';
   if(k>=56)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+col+'">'+FILES[f]+'</span>';
@@ -300,6 +327,7 @@ async function play(m){const g=G.data,before=G.pos,ply=g.moves.length,u=uci(m),s
  if(!ok){toast('That move did not go through. Loading the game again…');G.data=null;await loadGame()}
  else if(result&&!G.shownEnd){G.shownEnd=true;showEnd(G.data)}}
 
+$('drawBtn').onclick=async()=>{$('drawBtn').disabled=true;await endHow('offer');toast('Draw offered. Waiting for an answer…')};
 $('resignBtn').onclick=async()=>{const b=$('resignBtn');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure? Tap again to resign';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Resign'}},4000);return}
  b.disabled=true;try{await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'resign'})}catch(e){}b.disabled=false;G.data=null;loadGame()};
 $('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'claim'})}catch(e){}
@@ -307,12 +335,13 @@ $('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_nam
 
 function showEnd(g){const r=outcome(g),o=P(opp(g));
  const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
- const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.'}[g.reason]||'';
+ const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';
+ const pts=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
- const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
  document.body.appendChild(d);
  d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
- d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g)});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
+ d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g),p_minutes:g.minutes||10});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
 
 // ---------- start ----------
 function gate(t,x){$('gate').hidden=false;$('gateTitle').textContent=t;$('gateText').textContent=x}
@@ -321,6 +350,7 @@ else if(!me)gate('Log in first','Go to the homepage, register or log in with you
 else if(!pin)gate('Log in again','For safety, please tap "Not you? Switch player" on the homepage and log in again with your PIN. Then come back here.');
 else{$('lobby').hidden=false;
  ping();refresh();
+ CC.rpc('cc_now',{}).then(t=>{offset=Date.parse(t)-Date.now()}).catch(()=>{});
  timers.push(setInterval(ping,PING));
  timers.push(setInterval(()=>{if(view==='lobby')refresh()},LOBBY_POLL));
  timers.push(setInterval(()=>{if(view==='game'){loadGame();if(Math.random()<.2)loadPlayers().then(()=>G&&G.data&&renderSides()).catch(()=>{})}},GAME_POLL));

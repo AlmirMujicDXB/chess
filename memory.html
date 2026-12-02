@@ -33,6 +33,10 @@ header p{margin:4px 0 0;opacity:.85;font-size:15px}
 .sq.miss .pc{opacity:.4}
 .pc,.tray button{font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans","Arial Unicode MS",serif;line-height:1}
 .pc{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:min(9vw,58px);pointer-events:none}
+.board{grid-template-rows:repeat(8,minmax(0,1fr))}
+.board .sq .pc{position:absolute;inset:0}
+.sq{min-height:0;min-width:0;overflow:hidden}
+.pc img{width:90%;height:90%;max-height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .pc span{position:absolute}.pc .fill{color:#fff}.pc .edge{color:#111}.pc.b .fill{color:#1a1a1a}
 .coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
 .board.win{animation:blink .45s 6 alternate;outline-color:#2fd57a}
@@ -96,7 +100,7 @@ const student=store.get('cc_student')||'';
 const memKey='cc_'+(student||'guest')+'_mem';
 let lv=Math.min(+(store.get(memKey)||0),3),phase='ready',target={},placed={},tool='Q',timer=null,rounds=0,perfect=0,result={};
 
-const pcHTML=p=>{const w=p===p.toUpperCase(),t=p.toLowerCase();return '<div class="pc '+(w?'w':'b')+'">'+(w?'<span class="fill">'+G[t]+VS+'</span><span class="edge">'+O[t]+VS+'</span>':'<span class="fill">'+G[t]+VS+'</span>')+'</div>'};
+const pcHTML=p=>{const c=p===p.toUpperCase()?'w':'b',t=p.toLowerCase();return '<div class="pc '+c+'">'+'<img src="pieces/'+c+t.toUpperCase()+'.svg" alt="" draggable="false">'+'</div>'};
 const FILES='abcdefgh',name=i=>FILES[i&7]+(8-(i>>3));
 
 function gen(k){const pos={},used=new Set();const put=(p)=>{let s;do{s=Math.floor(Math.random()*64)}while(used.has(s)||(p.toLowerCase()==='p'&&((s>>3)===0||(s>>3)===7)));used.add(s);pos[s]=p};

@@ -6,3 +6,6 @@ window.SUPABASE_CONFIG = {
   url: "https://yocfppfpbxhgftjckfvh.supabase.co",
   key: "sb_publishable_39F8wjElHwo4t_JcfB04Ug_VPCGusmG"
 };
+
+// Where new-registration emails go (name, parent's mobile, piece, time). Empty = no emails.
+window.COACH_EMAIL = "";
