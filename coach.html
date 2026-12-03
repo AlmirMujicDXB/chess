@@ -191,7 +191,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar((L.sets.length>1?L.name+' · ':'')+set,d,ids.length,d+'/'+ids.length))}
  const games=s.wins+s.draws+s.losses;
  const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
- const LC=window.COURSES||{},lessonBars=Object.values(LC).map(c=>{const ids=c.lessons.map(l=>l.id),d=ids.filter(i=>s.learned.includes(i)).length;return bar(c.title,d,ids.length,d+'/'+ids.length)}).join('+(()=>{const d=s.learned.filter(i=>/^g\d+$/.test(i)).length;return bar('Famous games',d,100,d+'/100')})();
+ const LC=window.COURSES||{},lessonBars=Object.values(LC).map(c=>{const ids=c.lessons.map(l=>l.id),d=ids.filter(i=>s.learned.includes(i)).length;return bar(c.title,d,ids.length,d+'/'+ids.length)}).join('')+(()=>{const d=s.learned.filter(i=>/^g\d+$/.test(i)).length;return bar('Famous games',d,100,d+'/100')})();
  return '<article class="card pc">'+
   '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
   '<div><h3>'+esc(p.name)+(isNew(p)?'<span class="newtag">NEW</span>':'')+'</h3><div class="sub">#'+rank+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
