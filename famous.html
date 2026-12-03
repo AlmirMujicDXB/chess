@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <header>
  <a class="home" href="index.html">← Home</a>
  <h1>Famous games</h1>
- <p>100 of the most famous chess games ever played, from 1620 to today. Pick a game, read its story, then play it move by move. Watch a game to the end to earn +5 points!</p>
+ <p>100 of the most famous chess games ever played, from 1620 to today. Pick a game, read its story, then play it move by move. Press ▶ and watch a whole game, from the first move to the last without skipping, to earn +5 points!</p>
 </header>
 <div class="wrap">
  <section class="main" id="viewer" aria-label="Game viewer">
@@ -153,15 +153,15 @@ const done=(()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){retur
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const G=window.FAMOUS_GAMES;
 const ERA={old:'Before 1900',golden:'1900–1945',soviet:'1946–1989',modern:'1990–today'};
-const SPEEDS=[['slow',2600],['normal',1500],['fast',700]];
-let gi=0,pos=[],sans=[],lasts=[],ply=0,flip=false,timer=null,speed=+(store.get('cc_fg_speed')||1),filter='all',query='';
+const SPEEDS=[['slow',2600],['normal',1600]];
+let gi=0,pos=[],sans=[],lasts=[],ply=0,seen=0,fair=false,earned=null,flip=false,timer=null,speed=Math.min(1,+(store.get('cc_fg_speed')||1)),filter='all',query='';
 const plies=g=>g.moves.split(' ').length, moveCount=g=>Math.ceil(plies(g)/2);
 const isShort=g=>moveCount(g)<=25;
 
 function load(i,scroll){stop();gi=Math.max(0,Math.min(G.length-1,i));const g=G[gi];
  sans=g.moves.split(' ');pos=[parseFEN(START)];lasts=[null];
  for(const s of sans){const p=pos[pos.length-1];const m=legal(p).find(x=>san(p,x)===s);if(!m)break;pos.push(makeMove(p,m));lasts.push(m)}
- ply=0;
+ ply=0;seen=0;fair=false;
  $('tag').textContent='Game '+(gi+1)+' of '+G.length+' · '+g.year+(g.wc?' · 🏆 World Championship':'');
  $('title').textContent=g.title;
  $('meta').textContent=g.white+' vs '+g.black+(g.place?' · '+g.place:'')+' · '+g.year+' · '+moveCount(g)+' moves';
@@ -199,21 +199,26 @@ function render(){const g=G[gi],p=pos[ply],last=lasts[ply];let chk=-1;
  document.querySelectorAll('#moves button').forEach(b=>b.classList.toggle('now',+b.dataset.k===ply));
  const now=document.querySelector('#moves button.now');if(now){const box=$('moves');const t=now.offsetTop-box.offsetTop;if(t<box.scrollTop||t>box.scrollTop+box.clientHeight-30)box.scrollTop=t-60}
  const st=$('status');st.classList.remove('ok');
- if(ply===0)st.textContent='Press ▶ to play the game, or step through it with the arrows.';
- else if(ply<sans.length)st.textContent='Move '+Math.ceil(ply/2)+(ply%2?' (White): ':' (Black): ')+sans[ply-1]+(inCheck(p)?'  Check!':'');
+ const prog=done[g.id]?'':fair?' · watching: '+seen+' of '+sans.length:' · not counting for points (you skipped)';
+ if(ply===0)st.textContent='Press ▶ and watch the whole game.'+(done[g.id]?'':' Watch it from the start to the end without skipping to earn +5 points!');
+ else if(ply<sans.length)st.textContent='Move '+Math.ceil(ply/2)+(ply%2?' (White): ':' (Black): ')+sans[ply-1]+(inCheck(p)?'  Check!':'')+prog;
  else{st.classList.add('ok');let msg='🏁 '+resultText(g);
-  if(!done[g.id]){done[g.id]=1;store.set(PKEY,JSON.stringify(done));if(student!=='guest'&&window.CC)CC.push(student);msg+=' +5 points!';renderList()}
+  if(!done[g.id]&&fair&&seen>=sans.length){done[g.id]=1;earned=g.id;store.set(PKEY,JSON.stringify(done));if(student!=='guest'&&window.CC)CC.push(student);renderList()}
+  if(earned===g.id)msg+=' +5 points! Well watched! 🎉';
+  else if(!done[g.id])msg+=' No points this time: you skipped. Press ▶ at the start and watch the whole game to earn +5 points.';
   st.textContent=msg}
  $('play').innerHTML=timer?'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h4v12H5zM11 4h4v12h-4z"/></svg>':'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4v12l10-6z"/></svg>';
  $('play').setAttribute('aria-label',timer?'Pause':'Play the game')}
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function go(n){ply=Math.max(0,Math.min(sans.length,n));render()}
+// Points only when the game is watched with ▶ from the very first move to the last, without any skipping.
+function go(n,auto){const to=Math.max(0,Math.min(sans.length,n));if(!auto&&to!==ply)fair=false;ply=to;if(auto&&fair&&ply===seen+1)seen=ply;render()}
 function stop(){if(timer){clearInterval(timer);timer=null}}
 function play(){if(timer){stop();render();return}
  if(ply>=sans.length)ply=0;
- timer=setInterval(()=>{if(ply>=sans.length){stop();render();return}go(ply+1)},SPEEDS[speed][1]);
- go(ply+1)}
+ if(ply===0){fair=true;seen=0}
+ timer=setInterval(()=>{if(ply>=sans.length){stop();render();return}go(ply+1,true)},SPEEDS[speed][1]);
+ render()}
 
 function match(g){const t=(g.title+' '+g.white+' '+g.black+' '+g.place+' '+g.year).toLowerCase();
  if(query&&!t.includes(query))return false;
@@ -229,6 +234,7 @@ $('next').onclick=()=>{stop();go(ply+1)};$('last').onclick=()=>{stop();go(sans.l
 $('play').onclick=play;
 $('seek').oninput=e=>{stop();go(+e.target.value)};
 $('moves').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.k)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();render()}}); // pause when the page is not visible
 $('flip').onclick=()=>{flip=!flip;render()};
 const showSpeed=()=>{$('speed').textContent='Speed: '+SPEEDS[speed][0]};showSpeed();
 $('speed').onclick=()=>{speed=(speed+1)%SPEEDS.length;store.set('cc_fg_speed',speed);showSpeed();if(timer){stop();play()}};
