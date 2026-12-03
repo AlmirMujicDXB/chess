@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Famous games · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a storyteller in a chess museum: who played, why it is famous, what to watch for
+   IDEA: a museum of 100 great games: pick a game card, read its story, replay it move by move
+   COLOUR and TYPE: same as the rest of the site: tournament green, walnut board, gold; Archivo */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
+ --light:#f0d9b5;--dark:#b58863;--soft:light-dark(#f2f6f2,#122019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px) 18px}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start;margin-bottom:26px;scroll-margin-top:10px}
+.boardbox{width:100%;max-width:600px;margin:0 auto}
+.frame{background:#5b3a21;padding:clamp(12px,2.6vw,22px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
+.pc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pc img{width:90%;height:90%;object-fit:contain;display:block}
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none;z-index:3}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:8px 2px}
+.who .dot{width:14px;height:14px;border-radius:50%;border:2px solid #5b3a21;flex:none}
+.who .dot.w{background:#fff}.who .dot.b{background:#222}
+.who.turn{color:var(--green)}
+.who.turn::after{content:"to move";font-size:12px;font-weight:700;background:var(--green);color:#fff;border-radius:99px;padding:1px 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.tag{align-self:flex-start;background:var(--gold);color:#1b1300;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px}
+.panel h2{margin:0;font-size:24px;line-height:1.15}
+.meta{font-size:14px;color:var(--mute);margin-top:-6px}
+.story{font-size:16px;line-height:1.55;background:var(--soft);border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px}
+.status{border-radius:12px;padding:12px 14px;font-weight:700;font-size:16px;background:var(--soft);border:1px solid var(--line)}
+.status.ok{background:#1f6b45;color:#fff;border-color:#1f6b45}
+.ctrl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Archivo,sans-serif;padding:0 10px;cursor:pointer}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ctrl .btn{font-size:20px;padding:0}
+.ctrl .btn svg{width:20px;height:20px;display:block;margin:auto}
+.seek{width:100%;accent-color:var(--green)}
+.moves{font-size:15px;line-height:1.8;max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.moves b{color:var(--mute);font-weight:700;margin-left:4px}
+.moves button{border:0;background:none;color:var(--ink);font:600 15px Archivo,sans-serif;padding:1px 5px;border-radius:5px;cursor:pointer}
+.moves button.now{background:var(--gold);color:#1b1300;font-weight:800}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+/* library */
+.libhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.libhead h2{margin:0;font-size:22px}
+.libhead span{font-weight:800;color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.search{flex:1 1 200px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 16px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.gc{position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;cursor:pointer;color:var(--ink);font:inherit}
+.gc:hover{border-color:var(--green)}
+.gc.on{border:2px solid var(--green);padding:13px 13px 11px}
+.gc .no{font-size:12px;font-weight:800;color:var(--mute)}
+.gc h3{margin:0;font-size:17px;line-height:1.2}
+.gc .pl{font-size:14px;color:var(--mute)}
+.gc .bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.gc .bd i{font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.gc .bd i.m{background:#fbe5e2;color:#7f1d14;border-color:#eba59d}
+.gc .bd i.c{background:light-dark(#fff6df,#2a2412);border-color:var(--gold)}
+.gc.done::after{content:"✓";position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1b1300;font-size:14px;font-weight:900;display:grid;place-items:center}
+.empty{color:var(--mute);padding:20px 0}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:-4px 0 14px}.bar i{display:block;height:100%;background:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <a class="home" href="index.html">← Home</a>
+ <h1>Famous games</h1>
+ <p>100 of the most famous chess games ever played, from 1620 to today. Pick a game, read its story, then play it move by move. Watch a game to the end to earn +5 points!</p>
+</header>
+<div class="wrap">
+ <section class="main" id="viewer" aria-label="Game viewer">
+  <div class="boardbox">
+   <div class="who" id="topName"></div>
+   <div class="frame"><div class="board" id="board" role="img" aria-label="Chess board"></div></div>
+   <div class="who" id="botName"></div>
+  </div>
+  <aside class="panel">
+   <span class="tag" id="tag"></span>
+   <h2 id="title"></h2>
+   <div class="meta" id="meta"></div>
+   <div class="story" id="story"></div>
+   <div class="status" id="status" role="status" aria-live="polite"></div>
+   <div class="ctrl">
+    <button class="btn" id="first" aria-label="Go to the start" title="Start (Home)"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button>
+    <button class="btn" id="prev" aria-label="Previous move" title="Back (←)"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M14 4v12L5 10z"/></svg></button>
+    <button class="btn pri" id="play" aria-label="Play the game"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4v12l10-6z"/></svg></button>
+    <button class="btn" id="next" aria-label="Next move" title="Next (→)"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4v12l9-6z"/></svg></button>
+    <button class="btn" id="last" aria-label="Go to the end" title="End (End)"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M14 4h2v12h-2zM4 4v12l9-6z"/></svg></button>
+   </div>
+   <input class="seek" id="seek" type="range" min="0" value="0" aria-label="Jump to a move">
+   <div class="moves" id="moves" aria-label="All moves"></div>
+   <div class="row2">
+    <button class="btn" id="flip">⇅ Turn the board</button>
+    <button class="btn" id="speed" aria-label="Playing speed">Speed: normal</button>
+   </div>
+   <div class="row2">
+    <button class="btn" id="prevGame">← Previous game</button>
+    <button class="btn" id="nextGame">Next game →</button>
+   </div>
+  </aside>
+ </section>
+
+ <section aria-label="All famous games">
+  <div class="libhead"><h2>All 100 games</h2><span id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="tools" id="tools">
+   <button class="chip on" data-f="all">All</button>
+   <button class="chip" data-f="short">⚡ Quick to watch</button>
+   <button class="chip" data-f="mate">♚ Ends in checkmate</button>
+   <button class="chip" data-f="wc">🏆 World Championship</button>
+   <button class="chip" data-f="old">Before 1900</button>
+   <button class="chip" data-f="golden">1900–1945</button>
+   <button class="chip" data-f="soviet">1946–1989</button>
+   <button class="chip" data-f="modern">1990–today</button>
+   <button class="chip" data-f="todo">Not watched yet</button>
+   <input class="search" id="search" type="search" placeholder="Search a player, e.g. Fischer" aria-label="Search games by player or name">
+  </div>
+  <div class="games" id="games"></div>
+ </section>
+</div>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
+<script src="engine.js"></script>
+<script src="famous-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const student=store.get('cc_student')||'guest',PKEY='cc_'+student+'_learn';
+const done=(()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}})();
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const G=window.FAMOUS_GAMES;
+const ERA={old:'Before 1900',golden:'1900–1945',soviet:'1946–1989',modern:'1990–today'};
+const SPEEDS=[['slow',2600],['normal',1500],['fast',700]];
+let gi=0,pos=[],sans=[],lasts=[],ply=0,flip=false,timer=null,speed=+(store.get('cc_fg_speed')||1),filter='all',query='';
+const plies=g=>g.moves.split(' ').length, moveCount=g=>Math.ceil(plies(g)/2);
+const isShort=g=>moveCount(g)<=25;
+
+function load(i,scroll){stop();gi=Math.max(0,Math.min(G.length-1,i));const g=G[gi];
+ sans=g.moves.split(' ');pos=[parseFEN(START)];lasts=[null];
+ for(const s of sans){const p=pos[pos.length-1];const m=legal(p).find(x=>san(p,x)===s);if(!m)break;pos.push(makeMove(p,m));lasts.push(m)}
+ ply=0;
+ $('tag').textContent='Game '+(gi+1)+' of '+G.length+' · '+g.year+(g.wc?' · 🏆 World Championship':'');
+ $('title').textContent=g.title;
+ $('meta').textContent=g.white+' vs '+g.black+(g.place?' · '+g.place:'')+' · '+g.year+' · '+moveCount(g)+' moves';
+ $('story').textContent=g.story;
+ $('seek').max=sans.length;
+ $('moves').innerHTML=sans.map((s,k)=>(k%2===0?'<b>'+(k/2+1)+'.</b>':'')+'<button data-k="'+(k+1)+'">'+s+'</button>').join(' ');
+ $('prevGame').disabled=gi===0;$('nextGame').disabled=gi===G.length-1;
+ history.replaceState(null,'','?g='+(gi+1));
+ render();renderList();
+ if(scroll)$('viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+
+function resultText(g){const p=pos[pos.length-1],mate=isMate(p);
+ if(g.result==='1-0')return mate?'Checkmate! White wins.':'White wins: Black gave up (resigned).';
+ if(g.result==='0-1')return mate?'Checkmate! Black wins.':'Black wins: White gave up (resigned).';
+ return 'The game ended in a draw.'}
+
+function render(){const g=G[gi],p=pos[ply],last=lasts[ply];let chk=-1;
+ if(ply>0&&inCheck(p)){const k=p.turn==='w'?'K':'k';chk=p.b.indexOf(k)}
+ let h='';
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
+  if(last&&(last.from===s||last.to===s))cls+=' last';if(s===chk)cls+=' chk';
+  let inner='';const pc=p.b[s];
+  if(pc){const c=pc===pc.toUpperCase()?'w':'b';inner+='<div class="pc"><img src="pieces/'+c+pc.toUpperCase()+'.svg" alt="" draggable="false"></div>'}
+  const col=(r+f)%2?'#f0d9b5':'#b58863';
+  if(k%8===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+col+'">'+(8-r)+'</span>';
+  if(k>=56)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+col+'">'+FILES[f]+'</span>';
+  h+='<div class="'+cls+'">'+inner+'</div>'}
+ $('board').innerHTML=h;
+ const W='<span class="dot w"></span>'+esc(g.white),B='<span class="dot b"></span>'+esc(g.black);
+ $('topName').innerHTML=flip?W:B;$('botName').innerHTML=flip?B:W;
+ const wt=p.turn==='w'&&ply<sans.length;
+ $(flip?'topName':'botName').classList.toggle('turn',wt);$(flip?'botName':'topName').classList.toggle('turn',!wt&&ply<sans.length);
+ $('seek').value=ply;
+ $('first').disabled=$('prev').disabled=ply===0;$('next').disabled=$('last').disabled=ply===sans.length;
+ document.querySelectorAll('#moves button').forEach(b=>b.classList.toggle('now',+b.dataset.k===ply));
+ const now=document.querySelector('#moves button.now');if(now){const box=$('moves');const t=now.offsetTop-box.offsetTop;if(t<box.scrollTop||t>box.scrollTop+box.clientHeight-30)box.scrollTop=t-60}
+ const st=$('status');st.classList.remove('ok');
+ if(ply===0)st.textContent='Press ▶ to play the game, or step through it with the arrows.';
+ else if(ply<sans.length)st.textContent='Move '+Math.ceil(ply/2)+(ply%2?' (White): ':' (Black): ')+sans[ply-1]+(inCheck(p)?'  Check!':'');
+ else{st.classList.add('ok');let msg='🏁 '+resultText(g);
+  if(!done[g.id]){done[g.id]=1;store.set(PKEY,JSON.stringify(done));if(student!=='guest'&&window.CC)CC.push(student);msg+=' +5 points!';renderList()}
+  st.textContent=msg}
+ $('play').innerHTML=timer?'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h4v12H5zM11 4h4v12h-4z"/></svg>':'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4v12l10-6z"/></svg>';
+ $('play').setAttribute('aria-label',timer?'Pause':'Play the game')}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function go(n){ply=Math.max(0,Math.min(sans.length,n));render()}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function play(){if(timer){stop();render();return}
+ if(ply>=sans.length)ply=0;
+ timer=setInterval(()=>{if(ply>=sans.length){stop();render();return}go(ply+1)},SPEEDS[speed][1]);
+ go(ply+1)}
+
+function match(g){const t=(g.title+' '+g.white+' '+g.black+' '+g.place+' '+g.year).toLowerCase();
+ if(query&&!t.includes(query))return false;
+ if(filter==='short')return isShort(g);if(filter==='mate')return g.mate;if(filter==='wc')return g.wc;if(filter==='todo')return !done[g.id];
+ if(ERA[filter])return g.era===filter;return true}
+function renderList(){const n=G.filter(g=>done[g.id]).length;
+ $('count').textContent=n+' of '+G.length+' watched';$('bar').style.width=n/G.length*100+'%';
+ const list=G.map((g,i)=>[g,i]).filter(([g])=>match(g));
+ $('games').innerHTML=list.length?list.map(([g,i])=>'<button class="gc'+(i===gi?' on':'')+(done[g.id]?' done':'')+'" data-i="'+i+'" aria-label="Game '+(i+1)+': '+esc(g.title)+(done[g.id]?', watched':'')+'"><span class="no">#'+(i+1)+' · '+g.year+'</span><h3>'+esc(g.title)+'</h3><span class="pl">'+esc(g.white)+' vs '+esc(g.black)+'</span><span class="bd"><i>'+moveCount(g)+' moves</i>'+(g.mate?'<i class="m">Checkmate</i>':'')+(g.wc?'<i class="c">🏆 Title match</i>':'')+'</span></button>').join(''):'<p class="empty">No games found. Try another name or filter.</p>'}
+
+$('first').onclick=()=>{stop();go(0)};$('prev').onclick=()=>{stop();go(ply-1)};
+$('next').onclick=()=>{stop();go(ply+1)};$('last').onclick=()=>{stop();go(sans.length)};
+$('play').onclick=play;
+$('seek').oninput=e=>{stop();go(+e.target.value)};
+$('moves').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.k)}};
+$('flip').onclick=()=>{flip=!flip;render()};
+const showSpeed=()=>{$('speed').textContent='Speed: '+SPEEDS[speed][0]};showSpeed();
+$('speed').onclick=()=>{speed=(speed+1)%SPEEDS.length;store.set('cc_fg_speed',speed);showSpeed();if(timer){stop();play()}};
+$('prevGame').onclick=()=>load(gi-1,true);$('nextGame').onclick=()=>load(gi+1,true);
+$('games').onclick=e=>{const b=e.target.closest('.gc');if(b)load(+b.dataset.i,true)};
+$('tools').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));renderList()};
+$('search').oninput=e=>{query=e.target.value.trim().toLowerCase();renderList()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'){stop();go(ply+1);e.preventDefault()}else if(e.key==='ArrowLeft'){stop();go(ply-1);e.preventDefault()}
+ else if(e.key==='Home'){stop();go(0)}else if(e.key==='End'){stop();go(sans.length)}});
+const q=+new URLSearchParams(location.search).get('g');
+load(q>=1&&q<=G.length?q-1:(G.findIndex(g=>!done[g.id])+1||1)-1,false);
+}
+</script>
+</body>
+</html>

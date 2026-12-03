@@ -42,7 +42,7 @@
     };
   }
   // Learning Corner lessons finished (ids like b1, t12, c3, m20)
-  const LESSON_ID = /^[btcm][0-9]{1,2}$/;
+  const LESSON_ID = /^([btcm][0-9]{1,2}|g([1-9][0-9]?|100))$/;
   function readLearned(name) {
     try { return Object.keys(JSON.parse(ls.get('cc_' + name + '_learn') || '{}') || {}).filter(k => LESSON_ID.test(k)); } catch (e) { return []; }
   }
@@ -50,7 +50,7 @@
   function lessonCount(ids) {
     const C = window.COURSES; if (!C) return (ids || []).length;
     const all = new Set(window.RETIRED_LESSONS || []); for (const c of Object.values(C)) for (const l of c.lessons) all.add(l.id);
-    return (ids || []).filter(id => all.has(id)).length;
+    return (ids || []).filter(id => all.has(id) || /^g([1-9]\d?|100)$/.test(id)).length; // g1-g100: Famous games
   }
   // Points earned per puzzle id (10, minus 2 per wrong move and 1 per hint; fixed at the first solve)
   function readScores(name) {

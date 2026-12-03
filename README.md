@@ -32,6 +32,8 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 
 **Leaderboard**: Today / This week / All time. Today and This week count points from the `events` log (`supabase-update-6.sql`): puzzles, lessons, training games and games with friends.
 
+**Famous games** (`famous.html`, `famous-data.js`): 100 famous games from 1620 to 2024 with a short story for kids, replayed move by move (play, step, jump, turn the board, speed). Filters: quick to watch, checkmate, World Championship, era, not watched, search. Watching a game to the end gives +5 points once (ids g1–g100, needs `supabase-update-8.sql`). Moves come from public game records; `node tools/check-games.js` replays every move.
+
 **Visits**: every time a logged-in student opens the site a visit is logged (`supabase-update-7.sql`; pages opened within 30 minutes count as one visit). The Coach's room shows visits today, a 7-day chart per student and a "most visits today" sort.
 
 **Tips slideshow**: 100 tips, facts and quotes in `tips-data.js`, sliding every 9 seconds next to the homework.
