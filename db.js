@@ -214,8 +214,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned')
-        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores'));
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned'));
       const me = ls.get('cc_student');
       list = list.map(p => p.name === me ? { ...p, ...best(p, localStats(p.name)), game: localStats(p.name).game } : p);
     } else {
@@ -225,7 +225,7 @@
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
         wins: 0, draws: 0, losses: 0, weekGames: 0, ...(gst[idOf(p.name)] || {}) };
-      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
+      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
   }
