@@ -145,7 +145,6 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .pod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px}
 .pod.r1{border:3px solid var(--gold)}
-.medal{flex:none;font-size:30px}
 .pod b{display:block;font-size:20px;line-height:1.1}
 .pod small{color:var(--mute);font-size:14px}
 .av.sm{width:44px;height:44px;font-size:24px}
@@ -169,22 +168,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 @media(prefers-reduced-motion:reduce){.st,.sta{transition:none}}
 
 /* player card with rank medal: gold, silver, bronze for the top three, emerald for everyone else */
-.meCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;max-width:470px;padding:14px 16px 14px 14px;border-radius:20px;background:#fff;color:#14211a;border:3px solid var(--gold);box-shadow:0 14px 30px -16px rgba(0,0,0,.55)}
-.meCard.silver{border-color:#b9c2c9}.meCard.bronze{border-color:#c98446}.meCard.green{border-color:rgba(255,255,255,.6)}
-.meCard .av{width:58px;height:58px;font-size:30px}
-.meTxt b{display:block;font-size:24px;line-height:1.1;font-weight:800}
-.meStats{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:14px;color:#3c4d42;font-weight:600}
-.medal{position:relative;width:74px;height:84px;flex:none}
-.medal .rib{position:absolute;left:50%;top:-2px;width:34px;height:30px;margin-left:-17px;background:linear-gradient(90deg,#1f6b45 0 50%,#c0392b 50% 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
-.medal .disc{position:absolute;left:4px;right:4px;bottom:0;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18),0 6px 14px -6px rgba(0,0,0,.5)}
-.medal .disc b{font:800 21px Archivo,sans-serif;letter-spacing:-.5px}
-.medal .disc small{display:block;font-size:10px;font-weight:700;margin-top:2px;opacity:.85}
-.medal.gold .disc{background:radial-gradient(circle at 35% 30%,#fff3c4 0,#f5cf55 35%,#d9a21b 70%,#b07f0c 100%);color:#4a3300}
-.medal.silver .disc{background:radial-gradient(circle at 35% 30%,#ffffff 0,#e3e8ec 35%,#b5bec6 70%,#8f99a2 100%);color:#2d3640}
-.medal.bronze .disc{background:radial-gradient(circle at 35% 30%,#ffe0c2 0,#e3a066 35%,#b8692c 70%,#8a4a1b 100%);color:#3a1e06}
-.medal.green .disc{background:radial-gradient(circle at 35% 30%,#4fb382 0,#2b8a5c 40%,#1a5d3c 100%);color:#fff;box-shadow:inset 0 0 0 3px var(--gold),0 6px 14px -6px rgba(0,0,0,.5)}
-.medal.green .rib{background:linear-gradient(90deg,#e3a72f 0 50%,#1a5d3c 50% 100%)}
-@media(max-width:420px){.meCard{gap:12px;padding:12px}.meCard .av{width:48px;height:48px;font-size:25px}.meTxt b{font-size:20px}.medal{width:62px;height:72px}.medal .disc b{font-size:18px}}
 
 /* "Online now" panel on the right of the header */
 .onl{position:absolute;right:max(5vw,16px);top:clamp(70px,8vw,96px);width:300px;z-index:1;border-radius:20px;padding:14px 14px 10px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
@@ -201,6 +184,43 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .onlEmpty{font-size:14px;opacity:.85;line-height:1.45;margin:2px 0 4px}
 @media(max-width:980px){.onl{position:relative;right:auto;top:auto;width:auto;max-width:470px;margin:16px 0 0}}
 .toastMsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;background:#14211a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+
+/* Player card as a round medal hanging from a ribbon */
+.mWrap{display:flex;flex-direction:column;align-items:center;width:270px}
+.mRib{position:relative;width:120px;height:58px;margin-bottom:-22px;z-index:0}
+.mRib i{position:absolute;top:0;width:52px;height:80px;box-shadow:inset 0 -10px 12px -8px rgba(0,0,0,.35)}
+.mRib i{background:linear-gradient(90deg,#9e2a1e 0 8%,#d6453a 8% 38%,#fff 38% 48%,#d6453a 48% 52%,#fff 52% 62%,#d6453a 62% 92%,#9e2a1e 92%)}
+.mRib i:first-child{left:6px;transform:skewX(18deg)}
+.mRib i:last-child{right:6px;transform:skewX(-18deg);filter:brightness(.85)}
+.mDisc{position:relative;z-index:1;width:250px;height:250px;border-radius:50%;padding:12px;box-shadow:0 22px 40px -18px rgba(0,0,0,.6),inset 0 -10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(255,255,255,.55)}
+.mInner{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed rgba(255,255,255,.65);box-shadow:inset 0 2px 8px rgba(0,0,0,.22),0 0 0 3px rgba(0,0,0,.08)}
+.mInner .av{width:46px;height:46px;font-size:25px;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+.mRank{font:900 34px/1 Archivo,sans-serif;letter-spacing:-1px;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.mRank small{font-size:14px;font-weight:800;letter-spacing:0;opacity:.8;margin-left:3px}
+.mName{position:relative;margin:2px -34px;padding:6px 30px;max-width:270px;background:#14492e;color:#fff;font:800 20px/1.15 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.mStats{display:flex;flex-direction:column;font:800 14px/1.35 Archivo,sans-serif}
+.mWrap.gold .mDisc{background:radial-gradient(circle at 32% 26%,#fff6d0 0,#f5cf55 30%,#d9a21b 65%,#a87608 100%);color:#4a3300}
+.mWrap.silver .mDisc{background:radial-gradient(circle at 32% 26%,#fff 0,#e5eaee 30%,#b8c1c9 65%,#87919b 100%);color:#26303a}
+.mWrap.bronze .mDisc{background:radial-gradient(circle at 32% 26%,#ffe3c6 0,#e3a066 30%,#b8692c 65%,#80431a 100%);color:#2e1704}
+.mWrap.green .mDisc{background:radial-gradient(circle at 32% 26%,#5cc08f 0,#2b8a5c 38%,#1a5d3c 75%,#0f3d27 100%);color:#fff;box-shadow:0 22px 40px -18px rgba(0,0,0,.6),inset 0 0 0 4px var(--gold)}
+.mWrap.green .mRank{text-shadow:none}.mWrap.green .mName{background:var(--gold);color:#1b1300}
+.mWrap.green .mRib i{background:linear-gradient(90deg,#a8761a 0 8%,#e3a72f 8% 38%,#fff 38% 48%,#e3a72f 48% 52%,#fff 52% 62%,#e3a72f 62% 92%,#a8761a 92%)}
+.mWrap .switch{margin-top:10px;color:#fff;font-size:15px}.mWrap .switch:hover{color:var(--gold)}
+@media(max-width:560px){.meRow{justify-content:center}.mWrap{width:240px}.mDisc{width:224px;height:224px}.mRank{font-size:30px}.mName{font-size:18px;max-width:240px}}
+
+.onlP .nm{display:flex;flex-direction:column;line-height:1.2}.onlP .nm b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.onlP .nm small{font-size:12px;font-weight:600;opacity:.85;white-space:nowrap}
+.onlP .rk{font-weight:800;padding:0 5px;border-radius:6px;background:rgba(255,255,255,.18)}
+.onlP .rk.r1{background:#f5cf55;color:#4a3300}.onlP .rk.r2{background:#d9dfe4;color:#26303a}.onlP .rk.r3{background:#e3a066;color:#2e1704}
+.onlP i{flex:none;background:var(--gold);color:#1b1300;padding:6px 10px;border-radius:99px;font-size:12px}
+.onlP.off{opacity:.88;border-style:dashed}.onlP.off .av{filter:grayscale(.35)}
+.onlT{flex-wrap:wrap}.onlT p{flex-basis:100%;margin:0 0 4px;font-size:12px;opacity:.85}
+.onlEmpty{font-size:14px!important}.onlSub{margin:6px 0 0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+
+.onl p.onlEmpty,.onl p.onlSub,.onl .onlT p{margin:0;max-width:none;font-family:Archivo,sans-serif}
+.onl p.onlEmpty{font-size:14px;line-height:1.4;font-weight:600}
+.onl p.onlSub{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.onl .onlT p{font-size:12px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -343,8 +363,11 @@ function renderHero(){const p=players.find(x=>x.name===me);
  if(me){const info=p||{icon:'♟',color:'#1f6b45',solved:[],coord:0,points:0};
   const rank=p?players.filter(x=>x.points>p.points).length+1:0,tier=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'green';
   const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-  $('meBox').innerHTML='<div class="meCard '+tier+'">'+av(info)+'<div class="meTxt"><b>'+esc(me)+'</b><span class="meStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div>'+
-   (rank?'<div class="medal '+tier+'" role="img" aria-label="Rank '+rank+' of '+players.length+' players"><span class="rib" aria-hidden="true"></span><span class="disc"><b>'+(rank<=3?ord(rank):'#'+rank)+'</b><small>of '+players.length+'</small></span></div>':'')+'</div>';
+  $('meBox').innerHTML='<div class="mWrap '+tier+'"><div class="mRib" aria-hidden="true"><i></i><i></i></div>'+
+   '<div class="mDisc" role="group" aria-label="'+esc(me)+(rank?', rank '+rank+' of '+players.length:'')+'"><div class="mInner">'+av(info)+
+   (rank?'<span class="mRank">'+ord(rank)+'<small>of '+players.length+'</small></span>':'')+
+   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span></div></div>'+
+   '<button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
@@ -426,11 +449,21 @@ function renderAll(){renderHero();renderDash();renderBoard();renderOnline()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
 function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now();
+ const rk=p=>players.filter(x=>x.points>p.points).length+1;
  const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me);
  $('onlN').textContent=on.length;
- if(!on.length){box.innerHTML='<p class="onlEmpty">Nobody else is online right now. Tell a friend to open the site, then challenge them here!</p>';return}
- box.innerHTML=on.map(p=>'<button type="button" class="onlP" data-onl="'+esc(p.name)+'" aria-expanded="'+(onlPick===p.name)+'">'+av(p)+'<span class="nm">'+esc(p.name)+'</span>'+(me?'<i>Challenge ⚔️</i>':'<span class="dot"></span>')+'</button>'+
-  (me&&onlPick===p.name?'<div class="onlT">'+[5,10,30].map(m=>'<button type="button" data-ch="'+esc(p.name)+'" data-min="'+m+'">'+m+' min</button>').join('')+'</div>':'')).join('')}
+ const row=(p,live)=>{const r=rk(p);return '<button type="button" class="onlP'+(live?'':' off')+'" data-onl="'+esc(p.name)+'" aria-expanded="'+(onlPick===p.name)+'">'+av(p)+
+  '<span class="nm"><b>'+esc(p.name)+'</b><small><span class="rk'+(r<=3?' r'+r:'')+'">#'+r+'</span> · ⭐ '+p.points+' pts'+'</small></span>'+
+  '<i>⚔️ Challenge</i></button>'+
+  (me&&onlPick===p.name?'<div class="onlT">'+(live?'':'<p>'+esc(p.name)+' will see it next time they open the site.</p>')+[5,10,30].map(m=>'<button type="button" data-ch="'+esc(p.name)+'" data-min="'+m+'">'+m+' min</button>').join('')+'</div>':'')};
+ let html=on.map(p=>row(p,true)).join('');
+ if(on.length<3){
+  const mine=players.find(p=>p.name===me),myPts=mine?mine.points:0;
+  const rivals=players.filter(p=>p.name!==me&&!on.includes(p)).sort((a,b)=>Math.abs(a.points-myPts)-Math.abs(b.points-myPts)).slice(0,3-on.length);
+  if(!on.length)html+='<p class="onlEmpty">Nobody else is online right now. Challenge a rival anyway:</p>';
+  if(rivals.length)html+=(on.length?'<p class="onlSub">Rivals near your rank</p>':'')+rivals.map(p=>row(p,false)).join('');
+ }
+ box.innerHTML=html||'<p class="onlEmpty">No other players yet. Invite a friend to join!</p>'}
 $('onl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.onl){if(!me){toast('Log in first, then you can challenge '+b.dataset.onl+'.');return}onlPick=onlPick===b.dataset.onl?null:b.dataset.onl;renderOnline();return}
  if(b.dataset.ch&&window.CCLive){b.disabled=true;b.textContent='Sending…';try{await CCLive.challenge(b.dataset.ch,+b.dataset.min);onlPick=null;renderOnline()}catch(x){toast('Could not send the challenge. Try again.');renderOnline()}}});
