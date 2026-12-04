@@ -261,6 +261,10 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
  .onlP .nm b{font-size:13px}.onlP .nm small{font-size:10px}.onlP i{padding:5px 7px;font-size:0}.onlP i::first-letter{font-size:14px}
  .onlT button{min-height:34px;font-size:12px}.onlNav button{width:26px;height:26px;font-size:15px}
  .hero .skyline svg{width:300%;margin-left:-100%}}
+
+.mInner .switch{margin-top:4px;padding:3px 12px;min-height:0;border:1px solid currentColor;border-radius:99px;background:rgba(255,255,255,.18);color:inherit;opacity:.75;font:700 10px/1.4 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.mInner .switch:hover,.mInner .switch:focus-visible{opacity:1;background:rgba(255,255,255,.35);color:inherit}
+@media(max-width:560px){.mInner .switch{margin-top:2px;padding:2px 9px;font-size:8px}}
 </style>
 </head>
 <body>
@@ -407,7 +411,7 @@ function renderHero(){const p=players.find(x=>x.name===me);
   $('meBox').innerHTML='<div class="mWrap '+tier+'"><div class="mRib" aria-hidden="true"><i></i><i></i></div>'+
    '<div class="mDisc" role="group" aria-label="'+esc(me)+(rank?', rank '+rank+' of '+players.length:'')+'"><div class="mInner">'+av(info)+
    (rank?'<span class="mRank">'+ord(rank)+'<small>of '+players.length+'</small></span>':'')+
-   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div></div></div>';
+   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span><button class="switch" id="switchBtn" type="button">Log out</button></div></div></div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
