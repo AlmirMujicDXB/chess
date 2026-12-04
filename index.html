@@ -127,7 +127,8 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px
 .joinBtn{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#1b1300;font:800 18px Archivo,sans-serif;cursor:pointer}
 .err{min-height:22px;margin:8px 0 0;font-weight:700;color:#ffe08a}
 .meRow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.switch{min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.switch{display:block;margin-top:2px;padding:6px 0;min-height:32px;border:0;background:none;color:var(--green);font:700 14px Archivo,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.switch:hover{color:#14492e}
 /* leaderboard */
 @media(max-width:400px){.lbBar .period button{padding:0 9px;font-size:14px}.lbBar{gap:6px}}
 @media(max-width:480px){.lbTxt{display:none}.lbBar .lbBtn{width:48px;justify-content:center;font-size:20px;padding:0}}
@@ -300,7 +301,7 @@ function renderHero(){const p=players.find(x=>x.name===me);
  $('join').hidden=!!me;$('meBox').hidden=!me;
  $('heroText').textContent=me?'Welcome back! Train hard and climb the leaderboard.':'Join the competition: register your name, train, and climb the leaderboard.';
  if(me){const info=p||{icon:'♟',color:'#1f6b45',solved:[],coord:0,points:0};
-  $('meBox').innerHTML='<div class="st on" style="cursor:default">'+av(info)+'<span><b>'+esc(me)+'</b><small>'+info.solved.length+' puzzles · '+info.points+' points</small></span></div><button class="switch" id="switchBtn">Not you? Switch player</button>';
+  $('meBox').innerHTML='<div class="st on" style="cursor:default">'+av(info)+'<span><b>'+esc(me)+'</b><small>'+info.solved.length+' puzzles · '+info.points+' points</small><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></span></div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
