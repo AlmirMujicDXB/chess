@@ -216,5 +216,20 @@ window.PUZZLES = [
   why:'Ne7+ clears f5 with check. After Qxe7, Qxh7+!! Kxh7 Rh5+ Kg8 Rh8# is checkmate: the queen sacrifice opens the h-file for the rook.'},
  {id:902, level:10, set:'Super Hard', cat:'Win material',fen:'r3r1k1/pppq1ppp/1bnp4/4pN2/4PP2/2PB4/PP2Q1PP/3R1R1K w - - 0 1',sol:['e2g4','d7f5','e4f5'],goal:'Win material in 3 moves',
   hint:'Your knight on f5 is hiding a line from g4 to the black queen on d7. Put your queen on that line!',hintSq:'e2',
-  why:'Qg4! threatens Nh6+, a discovered attack on the d7 queen (and Qxg7# ideas). Black has nothing better than giving up the queen: Qxf5 exf5, and White wins the queen for a knight.'}
+  why:'Qg4! threatens Nh6+, a discovered attack on the d7 queen (and Qxg7# ideas). Black has nothing better than giving up the queen: Qxf5 exf5, and White wins the queen for a knight.'},
+ {id:903, level:10, set:'Super Hard', cat:'Mate',fen:'6r1/6kp/1p2b1p1/8/2pR4/bq3Q1P/1B4P1/2K5 w - - 0 1',sol:['d4d7','g7h6','f3f4','g6g5','f4f6','g8g6','d7h7','h6h7','f6h8'],goal:'Checkmate! Keep giving check',mate:true,
+  hint:'Your own king is in danger, so you must attack with CHECKS. Start with the rook on the 7th row.',hintSq:'d4',
+  why:'Rd7+! starts a chain of checks. After Kh6, Qf4+ g5 Qf6+ Rg6, then Rxh7+! Kxh7 Qh8# is checkmate. Every Black answer loses to more checks.'},
+ {id:904, level:10, set:'Super Hard', cat:'Mate',fen:'1r1r2k1/p1p2pb1/2npb1p1/q7/4N2R/2PB1P2/PP1Q1P2/2K4R w - - 0 1',sol:['h4h8','g7h8','h1h8','g8h8','d2h6','h8g8','e4f6'],goal:'Checkmate in 4 moves',mate:true,
+  hint:'Your two rooks and queen are lined up on the h-file. Sacrifice to open it!',hintSq:'h4',
+  why:'Rh8+! Bxh8 Rxh8+! Kxh8 drags the king into the corner. Qh6+ Kg8 and Nf6# is checkmate: the queen covers h7 and the knight checks.'},
+ {id:905, level:10, set:'Super Hard', cat:'Win material',fen:'5bk1/1b1q1p2/p2p1Q1p/1ppPrP1N/3nP3/1P6/P2N1RPP/6K1 w - - 0 1',sol:['f6g5','h6g5','h5f6','g8h8','f6d7'],goal:'Win material in 3 moves',
+  hint:'Give your queen away with check! Then your knight can fork.',hintSq:'f6',
+  why:'Qg5+!! hxg5 Nf6+ forks the king and the d7 queen. After Kh8, Nxd7 wins the queen back, and the knight now attacks the e5 rook and the f8 bishop, so White wins more material.'},
+ {id:906, level:10, set:'Super Hard', cat:'Win material',fen:'3r1rk1/1p3pb1/p1p2n1p/q3N1p1/PnBPP3/1P3PB1/4Q2P/2R1R1K1 w - - 0 1',sol:['c4f7','f8f7','e5c4'],goal:'Win material in 3 moves',
+  hint:'Sacrifice your bishop with check on f7, then look at the black queen on a5. Where can it go?',hintSq:'c4',
+  why:'Bxf7+! Rxf7 and then Nc4! attacks the queen on a5. It has no safe square, so White wins the queen for a bishop.'},
+ {id:907, level:10, set:'Super Hard', cat:'Win material',fen:'6k1/pr1q2pp/3p1p2/Q2Nn3/4P3/1R5P/P4PP1/6K1 w - - 0 1',sol:['d5f6','g7f6','a5d5'],goal:'Win material in 3 moves',
+  hint:'Take on f6 with check to open the black king. Then find a queen check that also attacks the b7 rook.',hintSq:'d5',
+  why:'Nxf6+! gxf6 opens the king. Then Qd5+ is a fork: it checks the king and attacks the b7 rook, and White wins the rook.'}
 ];
