@@ -228,6 +228,7 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
  if(todo.length)lines.push('','Still to do this week:',...todo);
  lines.push('','Keep it up! 💪','Train here: '+location.origin+location.pathname.replace(/coach\.html$/,''));
+ lines.push('♟ Kids Chess Club: '+location.origin+location.pathname.replace(/[^/]*$/,''));
  return lines.join('\n')}
 
 const isNew=p=>p.created&&Date.now()-Date.parse(p.created)<7*864e5;

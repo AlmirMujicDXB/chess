@@ -139,7 +139,7 @@ function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys
 function score(){$('sRounds').textContent=rounds;$('sPerfect').textContent=perfect;const b=+(store.get(memKey)||0);$('sBest').textContent=b?LEVELS[b-1].n:'–'}
 function wa(){const a=$('wa');if(!rounds){a.className='wa off';return}
  const best=+(store.get(memKey)||0);
- const msg='🧠 Chess memory game\nStudent: '+(student||'(no name)')+'\nRounds played: '+rounds+'\nPerfect rounds: '+perfect+'\nBest level passed: '+(best?LEVELS[best-1].n:'none yet');
+ const msg='🧠 Chess memory game\nStudent: '+(student||'(no name)')+'\nRounds played: '+rounds+'\nPerfect rounds: '+perfect+'\nBest level passed: '+(best?LEVELS[best-1].n:'none yet')+'\nPlay the memory game: '+location.origin+location.pathname;
  a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp'}
 
 $('go').onclick=()=>{if(phase==='show')recall();else if(phase==='recall')check();else start()};

@@ -295,7 +295,7 @@ function shareWA(){const P=PUZZLES[cur],n=PUZZLES.filter(p=>p.level===P.level&&p
 function updateWA(){shareWA();const a=$('wa');
  if(!S.solved){a.className='wa off';a.textContent='Solve the puzzle to send';a.href='#';return}
  const name=$('name').value.trim()||'(no name)';const P=PUZZLES[cur];
- const msg='♟ Chess puzzle solved!\nStudent: '+name+'\n'+(P.kind?'Level '+P.level+' · '+P.set+' · ':'')+info(P).title+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes;
+ const msg='♟ Chess puzzle solved!\nStudent: '+name+'\n'+(P.kind?'Level '+P.level+' · '+P.set+' · ':'')+info(P).title+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes+'\nPuzzle: '+location.origin+location.pathname+'?p='+P.id;
  a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);
  a.className='wa pulse';a.textContent='Send solution on WhatsApp'}
 
