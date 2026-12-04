@@ -145,6 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script src="puzzles-data.js"></script>
 <script src="learn-data.js"></script>
 <script src="db.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -212,8 +213,8 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   '<div class="sec">Where the points come from</div>'+
    '<div class="stack" role="img" aria-label="'+esc(p.parts.map(x=>x[0]+' '+x[1]).join(', '))+'">'+p.parts.map((x,i)=>x[1]?'<i style="flex:'+x[1]+';background:'+cols[i]+'" title="'+x[0]+': '+x[1]+'"></i>':'').join('')+'</div>'+
    '<div class="leg">'+p.parts.map((x,i)=>'<span><i style="background:'+cols[i]+'"></i>'+x[0]+' <b>'+x[1]+'</b></span>').join('')+'</div>'+
-  '<div class="share">'+(ph?'<a class="wa" href="https://wa.me/'+wa+'?text='+encodeURIComponent(report(p,rank))+'" target="_blank" rel="noopener">Send to parent on WhatsApp</a>':'')+
-   '<button class="any" type="button" data-share="'+esc(p.name)+'">Share progress…</button></div>'+
+  '<div class="share"><button class="wa" type="button" data-photo="'+esc(p.name)+'">📷 Share as photo</button>'+
+   '<a class="any" href="https://wa.me/'+(ph?wa:'')+'?text='+encodeURIComponent(report(p,rank))+'" target="_blank" rel="noopener">💬 Share as text</a></div>'+
  '</article>'}
 
 // A short progress report for parents (no phone numbers in it)
@@ -228,7 +229,6 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
  if(todo.length)lines.push('','Still to do this week:',...todo);
  lines.push('','Keep it up! 💪','Train here: '+location.origin+location.pathname.replace(/coach\.html$/,''));
- lines.push('♟ Kids Chess Club: '+location.origin+location.pathname.replace(/[^/]*$/,''));
  return lines.join('\n')}
 
 const isNew=p=>p.created&&Date.now()-Date.parse(p.created)<7*864e5;
@@ -267,11 +267,25 @@ async function open(pw,fromForm){pass=pw;const err=$('err');if(fromForm){$('logi
 $('login').addEventListener('submit',e=>{e.preventDefault();const pw=$('pass').value.trim();if(pw)open(pw,true)});
 $('outBtn').onclick=()=>{ss.del('cc_coach');pass=null;rows=[];$('cards').innerHTML='';$('app').hidden=true;$('login').hidden=false;$('refreshBtn').hidden=true;$('outBtn').hidden=true;$('pass').value=''};
 $('refreshBtn').onclick=()=>pass&&load().catch(()=>{});
-$('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
- const p=rows.find(x=>x.name===b.dataset.share);if(!p)return;
- const byPts=[...rows].sort((a,c)=>c.points-a.points);const text=report(p,byPts.findIndex(x=>x.name===p.name)+1);
- if(navigator.share){try{await navigator.share({title:'Chess progress: '+p.name,text});return}catch(x){if(x&&x.name==='AbortError')return}}
- window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')});
+// Share as photo: a progress picture card. Phones open the share sheet (pick WhatsApp); computers download the picture and open WhatsApp to attach it.
+const photoCache={};
+async function progressPhoto(p){const byPts=[...rows].sort((a,c)=>c.points-a.points),rank=byPts.findIndex(x=>x.name===p.name)+1,s=p.s;
+ const blob=await CCShare.card({title:'Chess progress: '+p.name,big:p.points,bigLabel:'points · #'+rank+' of '+rows.length+' players',
+  sub:'🧩 '+s.solved.length+' puzzles · 📚 '+CC.lessonCount(s.learned)+' lessons · ⚔️ '+s.wins+'-'+s.draws+'-'+s.losses+' (won-drawn-lost)',
+  lines:['🧠 Memory game: '+MEM[s.mem]+' · ⚡ Coordinates best: '+s.coord,'📋 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done this week','Keep it up! 💪 Coach Almir'],
+  url:location.origin+location.pathname.replace(/[^/]*$/,'')});
+ return {file:new File([blob],'chess-progress-'+p.name.replace(/[^a-z0-9]+/gi,'-')+'.png',{type:'image/png'}),text:'♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')'}}
+$('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-photo]');if(!b)return;
+ const p=rows.find(x=>x.name===b.dataset.photo);if(!p)return;
+ const ph=(p.phone||'').replace(/\D/g,''),wa=ph.startsWith('0')?'971'+ph.slice(1):ph;
+ let got=photoCache[p.name];
+ if(!got){b.textContent='Preparing photo…';try{got=photoCache[p.name]=await progressPhoto(p)}catch(x){b.textContent='📷 Share as photo';toast('Could not make the photo.');return}b.textContent='📷 Share as photo'}
+ if(navigator.canShare&&navigator.canShare({files:[got.file]})){
+  try{await navigator.share({files:[got.file],text:got.text});return}
+  catch(x){if(x&&x.name==='AbortError')return;b.textContent='📷 Tap again to share';return}}  // some phones need a second tap after preparing
+ const a=document.createElement('a');a.href=URL.createObjectURL(got.file);a.download=got.file.name;document.body.appendChild(a);a.click();a.remove();
+ window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(got.text+' (photo attached)'),'_blank','noopener');
+ toast('The photo was downloaded. Attach it in the WhatsApp chat that just opened.')});
 $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
 if(!CC.online)$('err').textContent='The online database is not configured.';
 else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass)load().catch(()=>{})},30000)}
