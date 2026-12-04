@@ -11,7 +11,8 @@ window.PUZZLE_LEVELS = [
   { level: 2, name: 'Level 2', tag: 'Two-move puzzles', sets: ['Set A', 'Set B', 'Set C'] },
   { level: 3, name: 'Level 3', tag: 'Tactics', sets: ['Set A', 'Set B', 'Set C'] },
   { level: 4, name: 'Level 4', tag: 'Sharp tactics', sets: ['Set A', 'Set B', 'Set C'] },
-  { level: 9, name: 'Challenge', tag: 'Harder puzzles', sets: ['Challenge'] }
+  { level: 9, name: 'Challenge', tag: 'Harder puzzles', sets: ['Challenge'] },
+  { level: 10, name: 'Super Hard', tag: '100 points each', sets: ['Super Hard'] }
 ];
 window.PUZZLES = [
  // ---------- Level 1 · Set A ----------
@@ -205,5 +206,12 @@ window.PUZZLES = [
   why:'Rc2! pins the c5 bishop to the black king on c8, so it can\'t take your queen. Now the bishop is attacked by queen and rook, and White wins it.'},
  {id:24, level:9, set:'Challenge', cat:'Best move',fen:'3k4/8/4K3/3P4/8/8/8/8 w - - 0 1',sol:['e6d6'],goal:'Find the winning move',
   hint:'Don\'t rush the pawn. Use your king to take the opposition.',hintSq:'e6',
-  why:'Kd6! keeps the opposition. White\'s king walks to c7 or e7 and the pawn becomes a queen. A pawn move like d6? lets Black draw (often by stalemate).'}
+  why:'Kd6! keeps the opposition. White\'s king walks to c7 or e7 and the pawn becomes a queen. A pawn move like d6? lets Black draw (often by stalemate).'},
+ // ---------- Super Hard (100 points, -20 per hint or wrong move) ----------
+ {id:900, level:10, set:'Super Hard', cat:'Mate',fen:'2kr3r/pRp1b1p1/2n2n2/2N5/5q2/BQP2Pp1/P5P1/4R1K1 w - - 0 1',sol:['b7b8','c6b8','b3b7'],goal:'Checkmate in 2 moves',mate:true,
+  hint:'Give away your rook with check to pull a black piece onto b8. Then where can your queen land?',hintSq:'b7',
+  why:'Rb8+! The king can\'t take (your queen on b3 guards b8), so Black must play Nxb8. That opens b7, and Qb7# is checkmate: the c5 knight protects the queen.'},
+ {id:901, level:10, set:'Super Hard', cat:'Mate',fen:'3r1rk1/1bq2p1p/p3n1pQ/2pnRN2/1p4P1/1P1B3P/PBP5/2K3R1 w - - 0 1',sol:['f5e7','c7e7','h6h7','g8h7','e5h5','h7g8','h5h8'],goal:'Checkmate in 4 moves',mate:true,
+  hint:'First move your knight away WITH CHECK, so your rook can reach the h-file.',hintSq:'f5',
+  why:'Ne7+ clears f5 with check. After Qxe7, Qxh7+!! Kxh7 Rh5+ Kg8 Rh8# is checkmate: the queen sacrifice opens the h-file for the rook.'}
 ];

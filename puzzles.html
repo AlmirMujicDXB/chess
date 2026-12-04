@@ -190,14 +190,14 @@ function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.leve
  setStatus('Your move. '+f.ask,'');
  renderLevels();renderPicker();render();updateWA();showWorth();}
 
-// Points for a puzzle: 20 for a Challenge, 10 for the others, minus 2 per wrong move and 2 per hint (never below 0). The first solve counts.
+// Points for a puzzle: 100 for Super Hard (minus 20 per wrong move or hint), 20 for a Challenge and 10 for the others (minus 2 per wrong move or hint). Never below 0; the first solve counts.
 const PKEY='cc_'+(student||'guest')+'_pscore';
 const getScores=()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}};
-const maxPts=P=>P.level===9?20:10;
-const worthNow=()=>Math.max(0,maxPts(PUZZLES[cur])-2*S.mistakes-2*S.hints);
+const maxPts=P=>P.level===10?100:P.level===9?20:10, penalty=P=>P.level===10?20:2;
+const worthNow=()=>{const P=PUZZLES[cur];return Math.max(0,maxPts(P)-penalty(P)*(S.mistakes+S.hints))};
 function showWorth(){const P=PUZZLES[cur],sc=getScores();
  if(solvedSet.has(P.id)){$('worth').innerHTML='✅ You earned <b>'+(sc[P.id]!=null?sc[P.id]:10)+'</b> points here <small>(replays don\'t change it)</small>';return}
- const w=worthNow();$('worth').innerHTML='⭐ This puzzle: <b>'+w+'</b> points <small>· wrong move −2 · hint −2</small>'}
+ const w=worthNow();$('worth').innerHTML='⭐ This puzzle: <b>'+w+'</b> points <small>· wrong move −'+penalty(PUZZLES[cur])+' · hint −'+penalty(PUZZLES[cur])+'</small>'}
 function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'')}
 
 // A puzzle opens once the one before it (in the whole list) is solved; solved puzzles can always be replayed
@@ -288,7 +288,7 @@ function finish(){const P=PUZZLES[cur],first=!solvedSet.has(P.id),earned=worthNo
   else if(streak>0&&streak%5===0)setTimeout(()=>badge('🔥',streak+' in a row!','Five puzzles without a single mistake. Keep it up!'),900)}}
 
 function shareWA(){const P=PUZZLES[cur],n=PUZZLES.filter(p=>p.level===P.level&&p.set===P.set).indexOf(P)+1;
- const what=P.level===9?'Challenge puzzle #'+n+': '+(P.goal||info(P).title):'Level '+P.level+' · '+P.set+' · Puzzle '+n+': '+info(P).title;
+ const what=P.level>=9?(P.level===10?'Super Hard':'Challenge')+' puzzle #'+n+': '+(P.goal||info(P).title):'Level '+P.level+' · '+P.set+' · Puzzle '+n+': '+info(P).title;
  const url=location.origin+location.pathname+'?p='+P.id;
  const side=P.fen.split(' ')[1]==='b'?'Black':'White';
  const text='♟ Can you solve this chess puzzle?\n'+what+' ('+side+' to move)\n'+(S.solved?'I solved it! ':'')+'Try it on Kids Chess Club:';
@@ -300,7 +300,7 @@ function updateWA(){shareWA();const a=$('wa');
  const name=$('name').value.trim()||'(no name)';const P=PUZZLES[cur];
  const msg='♟ Chess puzzle solved!\nStudent: '+name+'\n'+(P.kind?'Level '+P.level+' · '+P.set+' · ':'')+info(P).title+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes+'\nPuzzle: '+location.origin+location.pathname+'?p='+P.id;
  a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);
- solveInfo={text:msg.replace(/\nPuzzle: .*$/,'\nPuzzle:'),url:location.origin+location.pathname+'?p='+P.id,card:{title:'Puzzle solved! ✓',sub:name+' · '+(P.level===9?'Challenge':'Level '+P.level)+' · '+info(P).title,lines:['My solution: '+line(),'Mistakes before solving: '+S.mistakes],board:S.pos.b,last:S.last?[S.last.from,S.last.to]:null,flip:S.side==='b'}};prepSolve&&prepSolve();
+ solveInfo={text:msg.replace(/\nPuzzle: .*$/,'\nPuzzle:'),url:location.origin+location.pathname+'?p='+P.id,card:{title:'Puzzle solved! ✓',sub:name+' · '+(P.level===10?'Super Hard':P.level===9?'Challenge':'Level '+P.level)+' · '+info(P).title,lines:['My solution: '+line(),'Mistakes before solving: '+S.mistakes],board:S.pos.b,last:S.last?[S.last.from,S.last.to]:null,flip:S.side==='b'}};prepSolve&&prepSolve();
  a.className='wa pulse';a.textContent='Send solution on WhatsApp'}
 
 // ---- input: click and drag ----
