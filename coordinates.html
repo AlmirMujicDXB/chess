@@ -46,10 +46,13 @@ header p{margin:4px 0 0;opacity:.85;font-size:15px}
 .wa.off{background:var(--line);color:var(--mute);pointer-events:none}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
-<header><a href="index.html">← Home</a><h1>Coordinates Race</h1><p>Every square has a name. Find as many as you can in 30 seconds!</p></header>
+<header><a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a><h1>Coordinates Race</h1><p>Every square has a name. Find as many as you can in 30 seconds!</p></header>
 <div class="wrap"><div class="main">
  <div>
   <div class="target" id="target">e4?</div>

@@ -117,10 +117,13 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fx{display:none}}
 @media(prefers-reduced-motion:reduce){.board.solved,.board.wrong,.wa.pulse{animation:none}}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html">← Home</a><h1>Chess Puzzles</h1><p>Solve a puzzle to unlock the next one. Can you finish every set? <span class="streak" id="streak"></span></p><button class="mute" id="muteBtn" aria-label="Sound on or off">🔊 Sound</button></header>
+<header><a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a><h1>Chess Puzzles</h1><p>Solve a puzzle to unlock the next one. Can you finish every set? <span class="streak" id="streak"></span></p><button class="mute" id="muteBtn" aria-label="Sound on or off">🔊 Sound</button></header>
 <div class="wrap">
  <div class="levels" id="levels"></div>
  <div class="legend"><span>👑 Checkmate in 1</span><span>🎁 Take a free piece</span><span>🛡️ Save your piece</span><span>👑👑 / 🎁🎁 Two-move puzzles</span></div>
