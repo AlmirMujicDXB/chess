@@ -213,5 +213,8 @@ window.PUZZLES = [
   why:'Rb8+! The king can\'t take (your queen on b3 guards b8), so Black must play Nxb8. That opens b7, and Qb7# is checkmate: the c5 knight protects the queen.'},
  {id:901, level:10, set:'Super Hard', cat:'Mate',fen:'3r1rk1/1bq2p1p/p3n1pQ/2pnRN2/1p4P1/1P1B3P/PBP5/2K3R1 w - - 0 1',sol:['f5e7','c7e7','h6h7','g8h7','e5h5','h7g8','h5h8'],goal:'Checkmate in 4 moves',mate:true,
   hint:'First move your knight away WITH CHECK, so your rook can reach the h-file.',hintSq:'f5',
-  why:'Ne7+ clears f5 with check. After Qxe7, Qxh7+!! Kxh7 Rh5+ Kg8 Rh8# is checkmate: the queen sacrifice opens the h-file for the rook.'}
+  why:'Ne7+ clears f5 with check. After Qxe7, Qxh7+!! Kxh7 Rh5+ Kg8 Rh8# is checkmate: the queen sacrifice opens the h-file for the rook.'},
+ {id:902, level:10, set:'Super Hard', cat:'Win material',fen:'r3r1k1/pppq1ppp/1bnp4/4pN2/4PP2/2PB4/PP2Q1PP/3R1R1K w - - 0 1',sol:['e2g4','d7f5','e4f5'],goal:'Win material in 3 moves',
+  hint:'Your knight on f5 is hiding a line from g4 to the black queen on d7. Put your queen on that line!',hintSq:'e2',
+  why:'Qg4! threatens Nh6+, a discovered attack on the d7 queen (and Qxg7# ideas). Black has nothing better than giving up the queen: Qxf5 exf5, and White wins the queen for a knight.'}
 ];

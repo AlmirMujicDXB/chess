@@ -103,8 +103,8 @@
     ];
   }
   // Points: puzzles up to 10 each (minus 2 per wrong move, 1 per hint), 5 per Learning Corner lesson, memory level 10 each, best race 1 per square, homework 5 per task (the weekly
-  // games task is worth 50), and games in the game room: win 25, draw 15, loss 5.
-  const GAME_PTS = { win: 25, draw: 15, loss: 5 };
+  // games task is worth 50), and games in the game room: win 200, draw 100, loss 50.
+  const GAME_PTS = { win: 200, draw: 100, loss: 50 };
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || 5), 0);
     return puzzlePoints(s) + lessonCount(s.learned) * 5 + s.mem * 10 + s.coord + hw
