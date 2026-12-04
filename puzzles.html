@@ -107,6 +107,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 label{font-size:14px;color:var(--mute);font-weight:600}
 input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px Archivo,sans-serif;padding:0 12px;margin-top:4px}
+.wa.share{background:var(--card);color:var(--ink);border:2px solid #25d366}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none;font-size:16px}
 .wa.off{background:var(--line);color:var(--mute);pointer-events:none}
 .wa.pulse{animation:pulse 1.2s infinite}
@@ -140,6 +141,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
    </div>
    <div><label for="name">Your name</label><input id="name" placeholder="Type your name" autocomplete="name"></div>
    <a class="wa off" id="wa" href="#" target="_blank" rel="noopener">Solve the puzzle to send</a>
+   <a class="wa share" id="waShare" href="#" target="_blank" rel="noopener">Share this puzzle on WhatsApp</a>
    <div class="nav"><button class="b" id="prevBtn">← Previous</button><button class="b" id="nextBtn">Next →</button></div>
   </div>
  </div>
@@ -187,13 +189,14 @@ function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.leve
  setStatus('Your move. '+f.ask,'');
  renderLevels();renderPicker();render();updateWA();showWorth();}
 
-// Points for a puzzle: 10, minus 2 per wrong move and 1 per hint (never below 0). The first solve counts.
+// Points for a puzzle: 20 for a Challenge, 10 for the others, minus 2 per wrong move and 2 per hint (never below 0). The first solve counts.
 const PKEY='cc_'+(student||'guest')+'_pscore';
 const getScores=()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}};
-const worthNow=()=>Math.max(0,10-2*S.mistakes-S.hints);
+const maxPts=P=>P.level===9?20:10;
+const worthNow=()=>Math.max(0,maxPts(PUZZLES[cur])-2*S.mistakes-2*S.hints);
 function showWorth(){const P=PUZZLES[cur],sc=getScores();
  if(solvedSet.has(P.id)){$('worth').innerHTML='✅ You earned <b>'+(sc[P.id]!=null?sc[P.id]:10)+'</b> points here <small>(replays don\'t change it)</small>';return}
- const w=worthNow();$('worth').innerHTML='⭐ This puzzle: <b>'+w+'</b> points <small>· wrong move −2 · hint −1</small>'}
+ const w=worthNow();$('worth').innerHTML='⭐ This puzzle: <b>'+w+'</b> points <small>· wrong move −2 · hint −2</small>'}
 function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'')}
 
 // A puzzle opens once the one before it (in the whole list) is solved; solved puzzles can always be replayed
@@ -283,7 +286,13 @@ function finish(){const P=PUZZLES[cur],first=!solvedSet.has(P.id),earned=worthNo
   else if(set.length>3&&set.every(p=>solvedSet.has(p.id)))setTimeout(()=>{fanfare();confetti(45);badge('🏅',P.set+' complete!','All '+set.length+' puzzles solved. ⭐⭐⭐ The next set is open!')},900);
   else if(streak>0&&streak%5===0)setTimeout(()=>badge('🔥',streak+' in a row!','Five puzzles without a single mistake. Keep it up!'),900)}}
 
-function updateWA(){const a=$('wa');
+function shareWA(){const P=PUZZLES[cur],n=PUZZLES.filter(p=>p.level===P.level&&p.set===P.set).indexOf(P)+1;
+ const what=P.level===9?'Challenge puzzle #'+n+': '+(P.goal||info(P).title):'Level '+P.level+' · '+P.set+' · Puzzle '+n+': '+info(P).title;
+ const url=location.origin+location.pathname+'?p='+P.id;
+ const side=P.fen.split(' ')[1]==='b'?'Black':'White';
+ const msg='♟ Can you solve this chess puzzle?\n'+what+' ('+side+' to move)\n'+(S.solved?'I solved it! ':'')+'Try it on Kids Chess Club: '+url;
+ $('waShare').href='https://wa.me/?text='+encodeURIComponent(msg)}
+function updateWA(){shareWA();const a=$('wa');
  if(!S.solved){a.className='wa off';a.textContent='Solve the puzzle to send';a.href='#';return}
  const name=$('name').value.trim()||'(no name)';const P=PUZZLES[cur];
  const msg='♟ Chess puzzle solved!\nStudent: '+name+'\n'+(P.kind?'Level '+P.level+' · '+P.set+' · ':'')+info(P).title+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes;
@@ -317,7 +326,9 @@ $('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
 $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-load(firstOpen());
+{const pid=new URLSearchParams(location.search).get('p'),pi=pid===null?-1:PUZZLES.findIndex(p=>String(p.id)===pid);
+ load(pi>=0&&unlocked(pi)?pi:firstOpen());
+ if(pi>=0&&!unlocked(pi))setStatus('🔒 The shared puzzle is still locked for you. Keep solving to reach it!','go')}
 }
 </script>
 </body>

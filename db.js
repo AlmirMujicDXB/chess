@@ -52,7 +52,7 @@
     const all = new Set(window.RETIRED_LESSONS || []); for (const c of Object.values(C)) for (const l of c.lessons) all.add(l.id);
     return (ids || []).filter(id => all.has(id) || /^g([1-9]\d?|100)$/.test(id)).length; // g1-g100: Famous games
   }
-  // Points earned per puzzle id (10, minus 2 per wrong move and 1 per hint; fixed at the first solve)
+  // Points earned per puzzle id (20 for Challenge ids 0-99, 10 for the others; minus 2 per wrong move and 2 per hint; fixed at the first solve)
   function readScores(name) {
     try { const o = JSON.parse(ls.get('cc_' + name + '_pscore') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }

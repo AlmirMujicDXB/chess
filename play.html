@@ -103,6 +103,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .gate{text-align:center;max-width:520px;margin:30px auto}
 @media(max-width:860px){.lobby,.game{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fx{display:none}.invite{animation:none}}
+.btn.wa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#25d366;border-color:#25d366;color:#06301a}
 </style>
 </head>
 <body>
@@ -146,6 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <button class="btn red" id="resignBtn">Resign</button>
    </div>
    <div class="invite" id="drawBox" hidden></div>
+   <a class="btn wa" id="waGame" href="#" target="_blank" rel="noopener">Share this game on WhatsApp</a>
    <button class="btn gold" id="claimBtn" hidden>Your friend left. Claim the win</button>
    <p class="muted" style="margin:0;font-size:14px">Tap a piece, then tap where it should go. Pawns that reach the end become a queen.</p>
   </div>
@@ -286,7 +288,7 @@ function updateClocks(){if(view!=='game'||!G||!G.data)return;
   CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:g.id,p_how:'time'}).then(()=>loadGame()).catch(()=>{})}}
 setInterval(updateClocks,250);
 
-function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';
+function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g)$('waGame').href=gameShare(g);
  const targets=sel>=0?legal(pos).filter(m=>m.from===sel):[];
  const chk=inCheck(pos)?kingSq(pos.b,pos.turn):-1;
  let h='';
@@ -333,12 +335,18 @@ $('resignBtn').onclick=async()=>{const b=$('resignBtn');if(!b.dataset.sure){b.da
 $('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'claim'})}catch(e){}
  if(!ok)toast('Your friend was here a moment ago. Give them a little more time.');G.data=null;loadGame()};
 
+// WhatsApp text for the current game: players, moves so far and the result
+function gameShare(g){const w=P(g.white).name,b=P(g.black).name,s=G.sans||[];
+ let pgn='';s.forEach((m,i)=>{pgn+=(i%2===0?(i/2+1)+'. ':'')+m+' '});
+ const res=g.status==='finished'?(g.result==='1/2-1/2'?'Result: draw 🤝':'Result: '+(g.result==='1-0'?w:b)+' won'+(g.reason==='checkmate'?' by checkmate! 🏆':g.reason==='resigned'?' (the other player resigned)':g.reason==='time'?' on time ⏰':' 🏆')):'We are playing right now! ♟';
+ const msg='♟ Chess game on Kids Chess Club\n⚪ '+w+' vs ⚫ '+b+(g.minutes?' · '+g.minutes+' min':'')+'\n'+res+'\n'+(pgn?'Moves: '+pgn.trim()+'\n':'')+'Play chess with us: '+location.origin+location.pathname.replace(/[^/]*$/,'')+'play.html';
+ return 'https://wa.me/?text='+encodeURIComponent(msg)}
 function showEnd(g){const r=outcome(g),o=P(opp(g));
  const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
  const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';
  const pts=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
- const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
  document.body.appendChild(d);
  d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
  d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g),p_minutes:g.minutes||10});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
