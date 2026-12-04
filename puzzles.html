@@ -149,6 +149,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
 <script src="engine.js"></script>
+<script src="share.js"></script>
 <script src="puzzles-data.js"></script>
 <script>
 {
@@ -290,13 +291,16 @@ function shareWA(){const P=PUZZLES[cur],n=PUZZLES.filter(p=>p.level===P.level&&p
  const what=P.level===9?'Challenge puzzle #'+n+': '+(P.goal||info(P).title):'Level '+P.level+' · '+P.set+' · Puzzle '+n+': '+info(P).title;
  const url=location.origin+location.pathname+'?p='+P.id;
  const side=P.fen.split(' ')[1]==='b'?'Black':'White';
- const msg='♟ Can you solve this chess puzzle?\n'+what+' ('+side+' to move)\n'+(S.solved?'I solved it! ':'')+'Try it on Kids Chess Club: '+url;
- $('waShare').href='https://wa.me/?text='+encodeURIComponent(msg)}
+ const text='♟ Can you solve this chess puzzle?\n'+what+' ('+side+' to move)\n'+(S.solved?'I solved it! ':'')+'Try it on Kids Chess Club:';
+ $('waShare').href='https://wa.me/?text='+encodeURIComponent(text+' '+url);
+ shareInfo={text,url,card:{title:S.solved?'I solved it! Can you? ✓':'Can you solve this puzzle?',sub:what+' · '+side+' to move',board:S.start.b,flip:side==='Black'}};prepShare&&prepShare()}
+let shareInfo=null,solveInfo=null,prepShare=null,prepSolve=null;
 function updateWA(){shareWA();const a=$('wa');
  if(!S.solved){a.className='wa off';a.textContent='Solve the puzzle to send';a.href='#';return}
  const name=$('name').value.trim()||'(no name)';const P=PUZZLES[cur];
  const msg='♟ Chess puzzle solved!\nStudent: '+name+'\n'+(P.kind?'Level '+P.level+' · '+P.set+' · ':'')+info(P).title+'\nMy solution: '+line()+'\nMistakes before solving: '+S.mistakes+'\nPuzzle: '+location.origin+location.pathname+'?p='+P.id;
  a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);
+ solveInfo={text:msg.replace(/\nPuzzle: .*$/,'\nPuzzle:'),url:location.origin+location.pathname+'?p='+P.id,card:{title:'Puzzle solved! ✓',sub:name+' · '+(P.level===9?'Challenge':'Level '+P.level)+' · '+info(P).title,lines:['My solution: '+line(),'Mistakes before solving: '+S.mistakes],board:S.pos.b,last:S.last?[S.last.from,S.last.to]:null,flip:S.side==='b'}};prepSolve&&prepSolve();
  a.className='wa pulse';a.textContent='Send solution on WhatsApp'}
 
 // ---- input: click and drag ----
@@ -326,6 +330,7 @@ $('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
 $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+if(window.CCShare){prepShare=CCShare.attach($('waShare'),()=>shareInfo);prepSolve=CCShare.attach($('wa'),()=>S&&S.solved?solveInfo:null)}
 {const pid=new URLSearchParams(location.search).get('p'),pi=pid===null?-1:PUZZLES.findIndex(p=>String(p.id)===pid);
  load(pi>=0&&unlocked(pi)?pi:firstOpen());
  if(pi>=0&&!unlocked(pi))setStatus('🔒 The shared puzzle is still locked for you. Keep solving to reach it!','go')}

@@ -68,6 +68,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </div></div>
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -93,7 +94,8 @@ function end(){clearInterval(t);running=false;const best=+(store.get(key)||0);co
  $('target').textContent='Time!';$('go').textContent='Race again';
  $('status').className='status win';$('status').textContent=(rec?'🏆 New best! ':'Well done! ')+'You found '+score+' squares'+(miss?' with '+miss+' mistake'+(miss>1?'s':''):' with no mistakes')+'.';
  const msg='🏁 Chess coordinates race\nStudent: '+(student||'(no name)')+'\nScore: '+score+' squares in 30 seconds\nMistakes: '+miss+'\nBest score: '+Math.max(score,best)+'\nView: '+($('black').checked?'Black':'White')+(($('labels').checked)?'':' (no labels)')+'\nPlay the coordinates race: '+location.origin+location.pathname;
- const a=$('wa');a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp'}
+ const a=$('wa');a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp';
+ if(window.CCShare){const info={text:msg.replace(/\nPlay the coordinates race: .*$/,'\nPlay the coordinates race:'),url:location.origin+location.pathname,card:{title:'Coordinates race 🏁',big:score,bigLabel:'squares found in 30 seconds',sub:(student||'')+(miss?' · '+miss+' mistake'+(miss>1?'s':''):' · no mistakes'),lines:['Best score: '+Math.max(score,best)]}};if(!a._prep)a._prep=CCShare.attach(a,()=>a._info);a._info=info;a._prep()}}
 $('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||!running)return;const n=q.dataset.n;
  if(n===target){score++;flash={[n]:'ok'};pick()}else{miss++;flash={[n]:'bad',[target]:'show'}}
  upd();render();setTimeout(()=>{flash={};render()},350)});

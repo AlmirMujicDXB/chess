@@ -89,6 +89,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </div></div>
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const COACH_PHONE=""; // your WhatsApp number, digits only with country code
@@ -140,7 +141,8 @@ function score(){$('sRounds').textContent=rounds;$('sPerfect').textContent=perfe
 function wa(){const a=$('wa');if(!rounds){a.className='wa off';return}
  const best=+(store.get(memKey)||0);
  const msg='🧠 Chess memory game\nStudent: '+(student||'(no name)')+'\nRounds played: '+rounds+'\nPerfect rounds: '+perfect+'\nBest level passed: '+(best?LEVELS[best-1].n:'none yet')+'\nPlay the memory game: '+location.origin+location.pathname;
- a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp'}
+ a.href='https://wa.me/'+COACH_PHONE+'?text='+encodeURIComponent(msg);a.className='wa';a.textContent='Send my score on WhatsApp';
+ if(window.CCShare){a._info={text:msg.replace(/\nPlay the memory game: .*$/,'\nPlay the memory game:'),url:location.origin+location.pathname,card:{title:'Chess memory game 🧠',big:perfect,bigLabel:'perfect rounds out of '+rounds,sub:(student||''),lines:['Best level passed: '+(best?LEVELS[best-1].n:'none yet')]}};if(!a._prep)a._prep=CCShare.attach(a,()=>a._info);a._prep()}}
 
 $('go').onclick=()=>{if(phase==='show')recall();else if(phase==='recall')check();else start()};
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;lv=+b.dataset.i;renderLevels()});

@@ -157,6 +157,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
 <script src="engine.js"></script>
+<script src="share.js"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -288,7 +289,7 @@ function updateClocks(){if(view!=='game'||!G||!G.data)return;
   CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:g.id,p_how:'time'}).then(()=>loadGame()).catch(()=>{})}}
 setInterval(updateClocks,250);
 
-function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g)$('waGame').href=gameShare(g);
+function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGame').href=gameShare(g);if(!prepGame&&window.CCShare)prepGame=CCShare.attach($('waGame'),()=>gameInfo);prepGame&&prepGame()}
  const targets=sel>=0?legal(pos).filter(m=>m.from===sel):[];
  const chk=inCheck(pos)?kingSq(pos.b,pos.turn):-1;
  let h='';
@@ -339,8 +340,11 @@ $('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_nam
 function gameShare(g){const w=P(g.white).name,b=P(g.black).name,s=G.sans||[];
  let pgn='';s.forEach((m,i)=>{pgn+=(i%2===0?(i/2+1)+'. ':'')+m+' '});
  const res=g.status==='finished'?(g.result==='1/2-1/2'?'Result: draw 🤝':'Result: '+(g.result==='1-0'?w:b)+' won'+(g.reason==='checkmate'?' by checkmate! 🏆':g.reason==='resigned'?' (the other player resigned)':g.reason==='time'?' on time ⏰':' 🏆')):'We are playing right now! ♟';
- const msg='♟ Chess game on Kids Chess Club\n⚪ '+w+' vs ⚫ '+b+(g.minutes?' · '+g.minutes+' min':'')+'\n'+res+'\n'+(pgn?'Moves: '+pgn.trim()+'\n':'')+'Play chess with us: '+location.origin+location.pathname.replace(/[^/]*$/,'')+'play.html';
- return 'https://wa.me/?text='+encodeURIComponent(msg)}
+ const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'play.html';
+ const text='♟ Chess game on Kids Chess Club\n⚪ '+w+' vs ⚫ '+b+(g.minutes?' · '+g.minutes+' min':'')+'\n'+res+'\n'+(pgn?'Moves: '+pgn.trim()+'\n':'')+'Play chess with us:';
+ gameInfo={text,url,card:{title:res.replace(/^Result: /,''),sub:'⚪ '+w+' vs ⚫ '+b,lines:pgn?['Moves: '+pgn.trim()]:[],board:G.pos?G.pos.b:null,fen:G.pos?null:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',last:G.last?[G.last.from,G.last.to]:null,flip:G.color==='b'}};
+ return 'https://wa.me/?text='+encodeURIComponent(text+' '+url)}
+let gameInfo=null,prepGame=null;
 function showEnd(g){const r=outcome(g),o=P(opp(g));
  const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
  const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';
@@ -348,6 +352,7 @@ function showEnd(g){const r=outcome(g),o=P(opp(g));
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
  const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
  document.body.appendChild(d);
+ {const wa=d.querySelector('a.wa');if(wa&&window.CCShare){gameShare(g);const info=gameInfo;CCShare.attach(wa,()=>info)()}}
  d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
  d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g),p_minutes:g.minutes||10});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
 

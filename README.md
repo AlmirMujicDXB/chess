@@ -34,6 +34,8 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 
 **Famous games** (`famous.html`, `famous-data.js`): 100 famous games from 1620 to 2024 with a short story for kids, replayed move by move (play, step, jump, turn the board, speed). Filters: quick to watch, checkmate, World Championship, era, not watched, search. Watching a whole game with Play, from the first move to the last without skipping (no fast speed, pauses when the page is hidden), gives +5 points once (ids g1–g100, needs `supabase-update-8.sql`). Moves come from public game records; `node tools/check-games.js` replays every move.
 
+**Sharing** (`share.js`): every WhatsApp share ends with a link to its station. On phones that can share pictures, the share sheet also attaches a picture card (the board position, game result or score) to pick WhatsApp; elsewhere the WhatsApp link sends the text and link.
+
 **Visits**: every time a logged-in student opens the site a visit is logged (`supabase-update-7.sql`; pages opened within 30 minutes count as one visit). The Coach's room shows visits today, a 7-day chart per student and a "most visits today" sort.
 
 **Tips slideshow**: 100 tips, facts and quotes in `tips-data.js`, sliding every 9 seconds next to the homework.
