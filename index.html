@@ -229,7 +229,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 
  <section class="board-sec" id="lbSec">
   <div class="lbHead"><h2>Leaderboard</h2></div>
-  <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson in the Learning Corner · up to 10 per puzzle, 20 per Challenge and 100 per Super Hard puzzle (Super Hard: −20 per wrong move or hint; others −2) · 10 per memory level · 1 per square in your best race · 5 per homework task · Games: win 200, draw 100, loss 50 · Play 3 games this week: +50!</p>
+  <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson · 10 per famous game watched · 10 per puzzle, 50 per Challenge and 100 per Super Hard puzzle (Super Hard: −20 per wrong move or hint; others −2) · 10 per memory level · 2 per square in your best race · 50 per homework task · Play 3 games this week: +200! · Games: win 200, draw 100, loss 50</p>
   <div class="lbBar"><div class="period" id="period" role="tablist" aria-label="Leaderboard period"><button data-p="today" role="tab">Today</button><button data-p="week" role="tab">This week</button><button data-p="all" role="tab">All time</button></div><button class="lbBtn" id="lbRefresh" aria-label="Refresh leaderboard"><span aria-hidden="true">↻</span><span class="lbTxt">Refresh</span></button></div>
   <div class="podium" id="podium"></div>
   <div class="card" id="lbEmpty" style="text-align:center;color:var(--mute)">No players yet. Be the first to register!</div>
@@ -346,7 +346,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
    return {href:'learn.html?c='+k,ico:{basics:'♙',tactics:'♘',castle:'♚',mates:'♛'}[k],t:c.title,p:{basics:'Every piece step by step: alone in the middle, then exercises. Then the king\'s safety rules, check and checkmate.',tactics:'Forks, pins, skewers and discovered attacks: 25 examples to try.',castle:'Stalemate, draws, castling, promotion, en passant and the other rules of a real game.',mates:'Fool\'s mate, Scholar\'s mate and other famous traps: 25 short games.'}[k],prog:n+' of '+c.lessons.length+' lessons · +5 points each',pc:n/c.lessons.length*100,cls:'learn'}})];
  st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Learning Corner first
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
-  st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+' of 100 games watched · +5 points each',pc:n,cls:'famous'})} // always the last station
+  st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+' of 100 games watched · +10 points each',pc:n,cls:'famous'})} // always the last station
  $('stations').innerHTML=st.map(s=>'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p><span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="go">Start →</span></a>').join('');
  const mine=players.find(p=>p.name===me)||{};const goals=CC.homework({...t,weekGames:mine.weekGames||0});
  $('hw').innerHTML=goals.map(g=>'<li class="'+(g.d?'done':'')+'">'+(g.manual?'<button class="ck" id="gameCk" aria-label="Mark as done">'+(g.d?'✓':'')+'</button>':'<span class="ck">'+(g.d?'✓':'')+'</span>')+'<span>'+g.t+'</span></li>').join('');
@@ -424,7 +424,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- header: how to earn points (slides every 3.5 s) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+20','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+50','Weekly homework','Play 3 games this week'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+5','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+1','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+200','Weekly homework','Play 3 games this week'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+50','Homework task','Every other weekly homework task'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const view=document.getElementById('ptsView'),dots=document.getElementById('ptsDots');let k=0,hover=false;
  view.innerHTML=P.map((x,i)=>'<div class="sl'+(i?'':' on')+'" role="group" aria-label="'+x[1]+': '+x[0]+' points"><span class="num"><small>'+x[0][0]+'</small>'+x[0].slice(1)+'</span><span class="txt"><b>'+x[1]+'</b><i>'+x[2]+'</i></span></div>').join('');
  dots.innerHTML=P.map((x,i)=>'<i'+(i?'':' class="on"')+'></i>').join('');

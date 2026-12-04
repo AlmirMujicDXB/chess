@@ -40,7 +40,7 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 
 **Tips slideshow**: 100 tips, facts and quotes in `tips-data.js`, sliding every 9 seconds next to the homework.
 
-**Points**: 5 per Learning Corner lesson · up to 10 per puzzle, 20 per Challenge puzzle and 100 per Super Hard puzzle (ids 900-999, supabase-update-10.sql) (minus 2 per wrong move or hint, 20 for Super Hard; never below 0; the first solve counts, replays don't change it) · 10 per memory level · 1 per square in the best coordinates race · 5 per homework task · games in the game room: win 200, draw 100, loss 50 (counted once both players have moved) · homework "play 3 games this week": +50.
+**Points** (one table, `PTS` in db.js): 5 per lesson · 10 per famous game watched · 10 per puzzle, 50 per Challenge, 100 per Super Hard (minus 2 per wrong move or hint, 20 for Super Hard; never below 0; the first solve counts) · 10 per memory level · 2 per square in the best coordinates race · 50 per homework task, 200 for playing 3 games in a week · games: win 200, draw 100, loss 50 (counted once both players have moved).
 
 **Registration** asks for a parent's UAE mobile number (05X XXX XXXX). It is stored in Supabase but cannot be read from the website: see it in Supabase → Table Editor → `players`. Every new registration emails the coach (`COACH_EMAIL` in `supabase-config.js`, sent via FormSubmit.co; the very first email asks you to click Activate once).
 

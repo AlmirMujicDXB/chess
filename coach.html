@@ -177,12 +177,12 @@ async function load(){
  visitStart=since;
  rows=data.map(p=>{
   const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
-  const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||5),0);
-  const parts=[['Lessons',CC.lessonCount(s.learned)*5],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
+  const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||CC.PTS.homeworkTask),0);
+  const parts=[['Lessons',CC.lessonCount(s.learned)*CC.PTS.lesson+CC.famousCount(s.learned)*CC.PTS.famous],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord*CC.PTS.raceSquare],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
   const v=V[CC.idOf(p.name)]||{days:[0,0,0,0,0,0,0],lastV:null};
   const last=[p.updated,p.last_seen,v.lastV].filter(Boolean).sort().pop();
   return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0)}});
- render()}
+ render();for(const k in photoCache)delete photoCache[k];prepPhotos()}
 
 function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
  return '<div class="pb"><span>'+esc(label)+'</span><span class="tr" role="img" aria-label="'+esc(label+': '+txt)+'"><i style="width:'+pc+'%"></i></span><span class="v">'+esc(txt)+'</span></div>'}
@@ -275,17 +275,28 @@ async function progressPhoto(p){const byPts=[...rows].sort((a,c)=>c.points-a.poi
   lines:['🧠 Memory game: '+MEM[s.mem]+' · ⚡ Coordinates best: '+s.coord,'📋 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done this week','Keep it up! 💪 Coach Almir'],
   url:location.origin+location.pathname.replace(/[^/]*$/,'')});
  return {file:new File([blob],'chess-progress-'+p.name.replace(/[^a-z0-9]+/gi,'-')+'.png',{type:'image/png'}),text:'♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')'}}
-$('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-photo]');if(!b)return;
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;
  const p=rows.find(x=>x.name===b.dataset.photo);if(!p)return;
- const ph=(p.phone||'').replace(/\D/g,''),wa=ph.startsWith('0')?'971'+ph.slice(1):ph;
- let got=photoCache[p.name];
- if(!got){b.textContent='Preparing photo…';try{got=photoCache[p.name]=await progressPhoto(p)}catch(x){b.textContent='📷 Share as photo';toast('Could not make the photo.');return}b.textContent='📷 Share as photo'}
- if(navigator.canShare&&navigator.canShare({files:[got.file]})){
-  try{await navigator.share({files:[got.file],text:got.text});return}
-  catch(x){if(x&&x.name==='AbortError')return;b.textContent='📷 Tap again to share';return}}  // some phones need a second tap after preparing
- const a=document.createElement('a');a.href=URL.createObjectURL(got.file);a.download=got.file.name;document.body.appendChild(a);a.click();a.remove();
- window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(got.text+' (photo attached)'),'_blank','noopener');
- toast('The photo was downloaded. Attach it in the WhatsApp chat that just opened.')});
+ const ph=(p.phone||'').replace(/\D/g,''),wa=ph?(ph.startsWith('0')?'971'+ph.slice(1):ph):'';
+ const byPts=[...rows].sort((a,c)=>c.points-a.points),rank=byPts.findIndex(x=>x.name===p.name)+1;
+ const text='♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')';
+ const ready=photoCache[p.name]?Promise.resolve(photoCache[p.name]):progressPhoto(p).then(g=>(photoCache[p.name]=g));
+ const phone=matchMedia('(pointer:coarse)').matches;
+ // Phones: the share menu is the only way to attach a photo (WhatsApp is in that menu)
+ if(phone&&navigator.canShare){
+  if(photoCache[p.name]){const g=photoCache[p.name];if(navigator.canShare({files:[g.file]})){navigator.share({files:[g.file],text:g.text}).catch(x=>{if(!x||x.name!=='AbortError')toast('Sharing did not work. Try again.')});return}}
+  b.textContent='Preparing photo…';ready.then(()=>{b.textContent='📷 Tap again to share'}).catch(()=>{b.textContent='📷 Share as photo';toast('Could not make the photo.')});return}
+ // Computers: copy the photo first (the page must still be in front), then open the WhatsApp chat like "Share as text" and paste it
+ const openWA=()=>{if(!window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(text),'_blank','noopener'))location.href='https://wa.me/'+wa+'?text='+encodeURIComponent(text)};
+ const save=()=>ready.then(g=>{const a=document.createElement('a');a.href=URL.createObjectURL(g.file);a.download=g.file.name;document.body.appendChild(a);a.click();a.remove();toast('📷 Photo downloaded. Drag it into the WhatsApp chat, then send.')});
+ let job;
+ try{job=navigator.clipboard&&window.ClipboardItem?navigator.clipboard.write([new ClipboardItem({'image/png':photoCache[p.name]?photoCache[p.name].file:ready.then(g=>g.file)})])
+   .then(()=>toast('📷 Photo copied! In the WhatsApp chat, paste it (Ctrl+V or ⌘V) and send.')):Promise.reject()}catch(x){job=Promise.reject(x)}
+ job.catch(()=>save()).finally(openWA);
+});
+// Prepare each student's photo in the background so "Share as photo" is instant
+function prepPhotos(){let i=0;const next=()=>{const p=rows[i++];if(!p||!window.CCShare)return;if(photoCache[p.name])return next();
+ progressPhoto(p).then(g=>{photoCache[p.name]=g}).catch(()=>{}).finally(()=>setTimeout(next,150))};setTimeout(next,800)}
 $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
 if(!CC.online)$('err').textContent='The online database is not configured.';
 else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass)load().catch(()=>{})},30000)}

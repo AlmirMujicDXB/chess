@@ -196,7 +196,7 @@ function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.leve
 // Points for a puzzle: 100 for Super Hard (minus 20 per wrong move or hint), 20 for a Challenge and 10 for the others (minus 2 per wrong move or hint). Never below 0; the first solve counts.
 const PKEY='cc_'+(student||'guest')+'_pscore';
 const getScores=()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}};
-const maxPts=P=>P.level===10?100:P.level===9?20:10, penalty=P=>P.level===10?20:2;
+const maxPts=P=>P.level===10?100:P.level===9?50:10, penalty=P=>P.level===10?20:2;
 const worthNow=()=>{const P=PUZZLES[cur];return Math.max(0,maxPts(P)-penalty(P)*(S.mistakes+S.hints))};
 function showWorth(){const P=PUZZLES[cur],sc=getScores();
  if(solvedSet.has(P.id)){$('worth').innerHTML='✅ You earned <b>'+(sc[P.id]!=null?sc[P.id]:10)+'</b> points here <small>(replays don\'t change it)</small>';return}

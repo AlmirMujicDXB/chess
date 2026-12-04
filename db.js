@@ -50,9 +50,13 @@
   function lessonCount(ids) {
     const C = window.COURSES; if (!C) return (ids || []).length;
     const all = new Set(window.RETIRED_LESSONS || []); for (const c of Object.values(C)) for (const l of c.lessons) all.add(l.id);
-    return (ids || []).filter(id => all.has(id) || /^g([1-9]\d?|100)$/.test(id)).length; // g1-g100: Famous games
+    return (ids || []).filter(id => all.has(id)).length;
   }
-  // Points earned per puzzle id (20 for Challenge ids 0-99, 10 for the others; minus 2 per wrong move and 2 per hint; fixed at the first solve)
+  // Famous games watched to the end (ids g1-g100)
+  const famousCount = ids => (ids || []).filter(id => /^g([1-9]\d?|100)$/.test(id)).length;
+  // ===== POINTS TABLE (change the numbers here) =====
+  const PTS = { lesson: 5, famous: 10, puzzle: 10, challenge: 50, superHard: 100, memoryLevel: 10, raceSquare: 2, homeworkTask: 50, homeworkGames: 200 };
+  // Points earned per puzzle id (100 Super Hard, 50 Challenge, 10 others; minus 20 / 2 per wrong move or hint; fixed at the first solve)
   function readScores(name) {
     try { const o = JSON.parse(ls.get('cc_' + name + '_pscore') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }
@@ -99,15 +103,14 @@
       { t: 'Pass the Medium level of the memory game', d: s.mem >= 2 },
       { t: 'Score 15 or more in the coordinates race', d: s.coord >= 15 },
       { t: 'Play one full game and write down all the moves', d: s.game, manual: true },
-      { t: 'Play 3 games in the game room this week (' + Math.min(s.weekGames || 0, 3) + '/3)', d: (s.weekGames || 0) >= 3, pts: 50 }
+      { t: 'Play 3 games in the game room this week (' + Math.min(s.weekGames || 0, 3) + '/3)', d: (s.weekGames || 0) >= 3, pts: PTS.homeworkGames }
     ];
   }
-  // Points: puzzles up to 10 each (minus 2 per wrong move, 1 per hint), 5 per Learning Corner lesson, memory level 10 each, best race 1 per square, homework 5 per task (the weekly
-  // games task is worth 50), and games in the game room: win 200, draw 100, loss 50.
+  // Points: see PTS above. Games in the game room: win 200, draw 100, loss 50.
   const GAME_PTS = { win: 200, draw: 100, loss: 50 };
   function points(s) {
-    const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || 5), 0);
-    return puzzlePoints(s) + lessonCount(s.learned) * 5 + s.mem * 10 + s.coord + hw
+    const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || PTS.homeworkTask), 0);
+    return puzzlePoints(s) + lessonCount(s.learned) * PTS.lesson + famousCount(s.learned) * PTS.famous + s.mem * PTS.memoryLevel + s.coord * PTS.raceSquare + hw
       + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss;
   }
   // Monday 00:00 of this week, on this device's clock
@@ -232,5 +235,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

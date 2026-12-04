@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a>
  <h1>Famous games</h1>
- <p>100 of the most famous chess games ever played, from 1620 to today. Pick a game, read its story, then play it move by move. Press ▶ and watch a whole game, from the first move to the last without skipping, to earn +5 points!</p>
+ <p>100 of the most famous chess games ever played, from 1620 to today. Pick a game, read its story, then play it move by move. Press ▶ and watch a whole game, from the first move to the last without skipping, to earn +10 points!</p>
 </header>
 <div class="wrap">
  <section class="main" id="viewer" aria-label="Game viewer">
@@ -216,12 +216,12 @@ function render(){const g=G[gi],p=pos[ply],last=lasts[ply];let chk=-1;
  const now=document.querySelector('#moves button.now');if(now){const box=$('moves');const t=now.offsetTop-box.offsetTop;if(t<box.scrollTop||t>box.scrollTop+box.clientHeight-30)box.scrollTop=t-60}
  const st=$('status');st.classList.remove('ok');
  const prog=done[g.id]?'':fair?' · watching: '+seen+' of '+sans.length:' · not counting for points (you skipped)';
- if(ply===0)st.textContent='Press ▶ and watch the whole game.'+(done[g.id]?'':' Watch it from the start to the end without skipping to earn +5 points!');
+ if(ply===0)st.textContent='Press ▶ and watch the whole game.'+(done[g.id]?'':' Watch it from the start to the end without skipping to earn +10 points!');
  else if(ply<sans.length)st.textContent='Move '+Math.ceil(ply/2)+(ply%2?' (White): ':' (Black): ')+sans[ply-1]+(inCheck(p)?'  Check!':'')+prog;
  else{st.classList.add('ok');let msg='🏁 '+resultText(g);
   if(!done[g.id]&&fair&&seen>=sans.length){done[g.id]=1;earned=g.id;store.set(PKEY,JSON.stringify(done));if(student!=='guest'&&window.CC)CC.push(student);renderList()}
-  if(earned===g.id)msg+=' +5 points! Well watched! 🎉';
-  else if(!done[g.id])msg+=' No points this time: you skipped. Press ▶ at the start and watch the whole game to earn +5 points.';
+  if(earned===g.id)msg+=' +10 points! Well watched! 🎉';
+  else if(!done[g.id])msg+=' No points this time: you skipped. Press ▶ at the start and watch the whole game to earn +10 points.';
   st.textContent=msg}
  $('play').innerHTML=timer?'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h4v12H5zM11 4h4v12h-4z"/></svg>':'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4v12l10-6z"/></svg>';
  $('play').setAttribute('aria-label',timer?'Pause':'Play the game');
