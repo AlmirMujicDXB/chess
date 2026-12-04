@@ -300,6 +300,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 
 @media(min-width:1001px){.hero>.in{grid-template-columns:230px minmax(0,1fr) 230px}}
 @media(max-width:1000px){.hero #meBox{grid-column:1 / -1;justify-self:center}}
+
+.sta[data-href]{cursor:pointer}
+.psItem{width:100%}.psNm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.psNm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psNm small{white-space:nowrap}
+.psCh{flex:none;border:0;border-radius:99px;background:var(--gold);color:#1b1300;font:800 12px Archivo,sans-serif;padding:7px 11px;min-height:32px;cursor:pointer}
+.psCh:hover,.psCh[aria-expanded="true"]{background:#d4951c}
+.psT{display:flex;gap:6px}.psT button{flex:1;min-height:36px;border:0;border-radius:10px;background:var(--green);color:#fff;font:800 13px Archivo,sans-serif;cursor:pointer}
+.psT button:hover{background:#14492e}
+.sta a.go{text-decoration:none}
 </style>
 </head>
 <body>
@@ -479,7 +488,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  st.sort((a,b)=>(b.href==='play.html')-(a.href==='play.html')); // Play a friend: first, top left
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
   st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+' of 100 games watched · +10 points each',pc:n,cls:'famous'})} // always the last station
- $('stations').innerHTML=st.map(s=>'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p>'+(s.href==='play.html'?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+'<span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="go">Start →</span></a>').join('');
+ $('stations').innerHTML=st.map(s=>(s.href==='play.html'?'<div class="sta'+(s.cls?' '+s.cls:'')+'" data-href="'+s.href+'">':'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'">')+'<span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p>'+(s.href==='play.html'?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+'<span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span>'+(s.href==='play.html'?'<a class="go" href="play.html">Start →</a></div>':'<span class="go">Start →</span></a>')).join('');
  const mine=players.find(p=>p.name===me)||{};const goals=CC.homework({...t,weekGames:mine.weekGames||0});
  $('hw').innerHTML=goals.map(g=>'<li class="'+(g.d?'done':'')+'">'+(g.manual?'<button class="ck" id="gameCk" aria-label="Mark as done">'+(g.d?'✓':'')+'</button>':'<span class="ck">'+(g.d?'✓':'')+'</span>')+'<span>'+g.t+'</span></li>').join('');
  const n=goals.filter(g=>g.d).length;$('stars').textContent=n+' of '+goals.length+' done '+'★'.repeat(n)+'☆'.repeat(goals.length-n);
@@ -528,7 +537,7 @@ function renderPeriod(){const list=periodRows;
 function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
-var onlIdx=0,onlHover=false,liveGames=[],plIdx=0;
+var onlIdx=0,onlHover=false,liveGames=[],plIdx=0,plPick=null;
 const inGame=p=>liveGames.some(g=>g.w===p||g.b===p);
 const rankOf=p=>players.filter(x=>x.points>p.points).length+1;
 function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now();
@@ -553,11 +562,19 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p));
  const items=liveGames.map(g=>({g})).concat(on.map(p=>({p})));
  if(!items.length){box.innerHTML='<span class="psEmpty">Nobody online right now. Open the lobby to challenge a friend.</span>';return}
+ if(plPick){const k=items.findIndex(x=>x.p&&x.p.name===plPick);if(k>=0)plIdx=k;else plPick=null}
  plIdx%=items.length;const it=items[plIdx];
  box.innerHTML=(it.g?'<span class="psItem game"><span class="lv">● LIVE</span>'+av(it.g.w,'sm')+'<b>'+esc(it.g.w.name)+'</b><i>vs</i>'+av(it.g.b,'sm')+'<b>'+esc(it.g.b.name)+'</b></span>'
-  :'<span class="psItem"><span class="dot"></span>'+av(it.p,'sm')+'<b>'+esc(it.p.name)+'</b><small>#'+rankOf(it.p)+' · ⭐ '+it.p.points+' pts · online</small></span>')+
+  :'<span class="psItem"><span class="dot"></span>'+av(it.p,'sm')+'<span class="psNm"><b>'+esc(it.p.name)+'</b><small>#'+rankOf(it.p)+' · ⭐ '+it.p.points+' pts</small></span>'+
+   '<button type="button" class="psCh" data-ch2="'+esc(it.p.name)+'" aria-expanded="'+(plPick===it.p.name)+'">⚔️ Challenge</button></span>'+
+   (plPick===it.p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(it.p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':''))+
   (items.length>1?'<span class="psDots">'+items.map((x,i)=>'<i class="'+(i===plIdx?'on':'')+(x.g?' game':'')+'"></i>').join('')+'</span>':'')}
-setInterval(()=>{if(document.visibilityState==='visible'){plIdx++;renderPlaySlide()}},3000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!plPick){plIdx++;renderPlaySlide()}},3000);
+$('stations').addEventListener('click',async e=>{const b=e.target.closest('button');
+ if(b&&b.dataset.ch2){e.preventDefault();plPick=plPick===b.dataset.ch2?null:b.dataset.ch2;renderPlaySlide();return}
+ if(b&&b.dataset.pm){e.preventDefault();if(!window.CCLive)return;b.disabled=true;b.textContent='Sending…';
+  try{await CCLive.challenge(b.dataset.pn,+b.dataset.pm);toast('Challenge sent to '+b.dataset.pn+'!')}catch(x){toast('Could not send the challenge. Try again.')}plPick=null;renderPlaySlide();return}
+ if(b||e.target.closest('a'))return;const c=e.target.closest('.sta[data-href]');if(c)location.href=c.dataset.href});
 setInterval(()=>{if(!onlPick&&!onlHover&&document.visibilityState==='visible'){onlIdx++;renderOnline()}},5000);
 $('onl')&&$('onl').addEventListener('mouseenter',()=>onlHover=true);$('onl')&&$('onl').addEventListener('mouseleave',()=>onlHover=false);
 $('onl')&&$('onl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
