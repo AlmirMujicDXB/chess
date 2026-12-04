@@ -107,6 +107,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* game history */
+.hsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.hsum span{border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;font-weight:700;background:var(--bg)}
+.hsum b{display:block;font:800 20px Archivo,sans-serif}
+.hsum .w b{color:#1f6b45}.hsum .d b{color:#b07f0c}.hsum .l b{color:#7a8a80}.hsum .p b{color:var(--ink)}
+.hrow{display:grid;grid-template-columns:56px auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hres{border-radius:8px;padding:5px 0;text-align:center;font-size:13px;font-weight:800;color:#fff}
+.hres.win{background:#1f6b45}.hres.draw{background:#d9a21b;color:#2a1d00}.hres.loss{background:#8a978f}
+.hrow .av{width:36px;height:36px;font-size:20px}
+.htx b{display:block;font-size:15px}.htx small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}
+.hdot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #5b3a21;margin-right:5px;vertical-align:-1px}.hdot.w{background:#fff}.hdot.b{background:#222}
+.hpts{font:800 15px Archivo,sans-serif;color:#1f6b45;min-width:38px;text-align:right}
+.hview{min-height:36px;padding:0 12px;font-size:14px}
+@media(max-width:480px){.hrow{grid-template-columns:50px minmax(0,1fr) auto;gap:8px}.hrow .av,.hpts{display:none}.hsum b{font-size:17px}}
 </style>
 </head>
 <body>
@@ -131,7 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </div>
   <div class="stack">
    <div class="card"><h2>Your games</h2><div id="mine"></div></div>
-   <div class="card"><h2>Recent results</h2><div id="results"></div></div>
+   <div class="card"><h2>Your last 10 games</h2><div id="results"></div></div>
   </div>
  </section>
 
@@ -225,8 +241,16 @@ function renderLobby(){
   if(g.status==='active')return '<div class="row">'+av(o)+'<div class="tx"><b>vs '+esc(o.name)+'</b><br><span class="muted" style="font-size:14px">'+((g.moves||[]).length%2===(myColor(g)==='w'?0:1)?'Your turn!':'Their turn')+'</span></div><button class="btn" data-go="'+g.id+'">Continue</button></div>';
   if(g.challenger===myId)return '<div class="row">'+av(o)+'<div class="tx">Waiting for <b>'+esc(o.name)+'</b> to answer… <span class="muted" style="font-size:14px">('+(g.minutes||10)+' min)</span></div><button class="btn ghost" data-can="'+g.id+'">Cancel</button></div>';
   return ''}).join('')||'<p class="empty">Answer the challenge above to start.</p>':'<p class="empty">No games yet. Challenge someone who is online!</p>';
- const done=games.filter(g=>g.status==='finished').slice(0,8);
- $('results').innerHTML=done.length?done.map(g=>{const o=P(opp(g)),r=outcome(g);return '<div class="res"><span>'+(r==='win'?'🏆':r==='draw'?'🤝':'💪')+'</span><span style="flex:1">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+' vs <b>'+esc(o.name)+'</b></span><span class="muted" style="font-size:13px">'+reasonText(g.reason)+'</span></div>'}).join(''):'<p class="empty">Your finished games will show here.</p>';
+ const done=games.filter(g=>g.status==='finished').slice(0,10);
+ if(!done.length){$('results').innerHTML='<p class="empty">Your finished games will show here.</p>'}
+ else{const cnt={win:0,draw:0,loss:0};let pts=0;done.forEach(g=>{const r=outcome(g);cnt[r]++;if((g.moves||[]).length>=2)pts+=CC.GAME_PTS[r]});
+  const when=t=>{if(!t)return '';const d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+   return d.toDateString()===n.toDateString()?'Today '+hm:d.toDateString()===y.toDateString()?'Yesterday '+hm:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  $('results').innerHTML='<div class="hsum"><span class="w"><b>'+cnt.win+'</b> won</span><span class="d"><b>'+cnt.draw+'</b> drawn</span><span class="l"><b>'+cnt.loss+'</b> lost</span><span class="p"><b>+'+pts+'</b> points</span></div>'+
+   done.map(g=>{const o=P(opp(g)),r=outcome(g),mv=Math.ceil((g.moves||[]).length/2),white=g.white===myId,p=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
+    return '<div class="hrow"><span class="hres '+r+'">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+'</span>'+av(o)+
+     '<div class="htx"><b>vs '+esc(o.name)+'</b><small><span class="hdot '+(white?'w':'b')+'" title="'+(white?'You played White':'You played Black')+'"></span>'+(white?'White':'Black')+' · '+(reasonText(g.reason)||'finished')+' · '+mv+' move'+(mv===1?'':'s')+(g.minutes?' · '+g.minutes+' min':'')+'</small><small>'+when(g.updated)+'</small></div>'+
+     '<span class="hpts">'+(p?'+'+p:'0')+'</span><button class="btn ghost hview" data-view="'+g.id+'" aria-label="View the game against '+esc(o.name)+'">View</button></div>'}).join('')}
  if(!document.hidden)document.title='Play a Friend · Kids Chess Club';
 }
 const outcome=g=>g.result==='1/2-1/2'?'draw':(g.result==='1-0')===(g.white===myId)?'win':'loss';
@@ -240,6 +264,7 @@ $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button')
   else if(b.dataset.dec)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.dec,p_answer:'decline'});
   else if(b.dataset.can)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.can,p_answer:'cancel'});
   else if(b.dataset.go){openGame(+b.dataset.go);return}
+  else if(b.dataset.view){openGame(+b.dataset.view,true);return}
   await refresh()}catch(x){console.warn(x);toast('Something went wrong. Check your internet.')}
  finally{b.disabled=false}});
 
@@ -253,7 +278,7 @@ async function refresh(){try{await Promise.all([loadPlayers(),loadGames()])}catc
  if(view==='lobby')renderLobby()}
 
 // ---------- game ----------
-function openGame(id){view='game';G={id,data:null,pos:null,sans:[],last:null,color:'w',shownEnd:false};sel=-1;
+function openGame(id,review){view='game';G={id,data:null,pos:null,sans:[],last:null,color:'w',shownEnd:!!review};sel=-1;
  $('lobby').hidden=true;$('game').hidden=false;window.scrollTo(0,0);loadGame(true)}
 function backToLobby(){view='lobby';G=null;$('game').hidden=true;$('lobby').hidden=false;document.querySelectorAll('.over').forEach(o=>o.remove());refresh()}
 $('lobbyBtn').onclick=backToLobby;
