@@ -201,7 +201,9 @@ function showWorth(){const P=PUZZLES[cur],sc=getScores();
 function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'')}
 
 // A puzzle opens once the one before it (in the whole list) is solved; solved puzzles can always be replayed
-const unlocked=i=>i===0||solvedSet.has(PUZZLES[i].id)||solvedSet.has(PUZZLES[i-1].id);
+// The coach's own account (Almir) can open every puzzle; everyone else unlocks them one at a time.
+const ALL_OPEN=student.trim().toLowerCase()==='almir';
+const unlocked=i=>ALL_OPEN||i===0||solvedSet.has(PUZZLES[i].id)||solvedSet.has(PUZZLES[i-1].id);
 const firstOpen=()=>{let i=0;while(i<PUZZLES.length-1&&solvedSet.has(PUZZLES[i].id))i++;return i};
 function renderNav(){$('prevBtn').disabled=cur===0;const nx=$('nextBtn'),last=cur===PUZZLES.length-1;nx.disabled=last||!unlocked(cur+1);
  nx.textContent=last?'Last puzzle':unlocked(cur+1)?'Next →':'🔒 Solve to unlock next'}
