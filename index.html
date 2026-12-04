@@ -167,6 +167,24 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:820px){.stations{gap:10px}.sta{padding:14px}}
 @media(max-width:600px){.stations{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.st,.sta{transition:none}}
+
+/* player card with rank medal: gold, silver, bronze for the top three, emerald for everyone else */
+.meCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;max-width:470px;padding:14px 16px 14px 14px;border-radius:20px;background:#fff;color:#14211a;border:3px solid var(--gold);box-shadow:0 14px 30px -16px rgba(0,0,0,.55)}
+.meCard.silver{border-color:#b9c2c9}.meCard.bronze{border-color:#c98446}.meCard.green{border-color:rgba(255,255,255,.6)}
+.meCard .av{width:58px;height:58px;font-size:30px}
+.meTxt b{display:block;font-size:24px;line-height:1.1;font-weight:800}
+.meStats{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:14px;color:#3c4d42;font-weight:600}
+.medal{position:relative;width:74px;height:84px;flex:none}
+.medal .rib{position:absolute;left:50%;top:-2px;width:34px;height:30px;margin-left:-17px;background:linear-gradient(90deg,#1f6b45 0 50%,#c0392b 50% 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.medal .disc{position:absolute;left:4px;right:4px;bottom:0;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18),0 6px 14px -6px rgba(0,0,0,.5)}
+.medal .disc b{font:800 21px Archivo,sans-serif;letter-spacing:-.5px}
+.medal .disc small{display:block;font-size:10px;font-weight:700;margin-top:2px;opacity:.85}
+.medal.gold .disc{background:radial-gradient(circle at 35% 30%,#fff3c4 0,#f5cf55 35%,#d9a21b 70%,#b07f0c 100%);color:#4a3300}
+.medal.silver .disc{background:radial-gradient(circle at 35% 30%,#ffffff 0,#e3e8ec 35%,#b5bec6 70%,#8f99a2 100%);color:#2d3640}
+.medal.bronze .disc{background:radial-gradient(circle at 35% 30%,#ffe0c2 0,#e3a066 35%,#b8692c 70%,#8a4a1b 100%);color:#3a1e06}
+.medal.green .disc{background:radial-gradient(circle at 35% 30%,#4fb382 0,#2b8a5c 40%,#1a5d3c 100%);color:#fff;box-shadow:inset 0 0 0 3px var(--gold),0 6px 14px -6px rgba(0,0,0,.5)}
+.medal.green .rib{background:linear-gradient(90deg,#e3a72f 0 50%,#1a5d3c 50% 100%)}
+@media(max-width:420px){.meCard{gap:12px;padding:12px}.meCard .av{width:48px;height:48px;font-size:25px}.meTxt b{font-size:20px}.medal{width:62px;height:72px}.medal .disc b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -305,7 +323,10 @@ function renderHero(){const p=players.find(x=>x.name===me);
  $('join').hidden=!!me;$('meBox').hidden=!me;
  $('heroText').textContent=me?'Welcome back! Train hard and climb the leaderboard.':'Join the competition: register your name, train, and climb the leaderboard.';
  if(me){const info=p||{icon:'♟',color:'#1f6b45',solved:[],coord:0,points:0};
-  $('meBox').innerHTML='<div class="st on" style="cursor:default">'+av(info)+'<span><b>'+esc(me)+'</b><small>'+info.solved.length+' puzzles · '+info.points+' points</small><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></span></div>';
+  const rank=p?players.filter(x=>x.points>p.points).length+1:0,tier=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'green';
+  const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+  $('meBox').innerHTML='<div class="meCard '+tier+'">'+av(info)+'<div class="meTxt"><b>'+esc(me)+'</b><span class="meStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div>'+
+   (rank?'<div class="medal '+tier+'" role="img" aria-label="Rank '+rank+' of '+players.length+' players"><span class="rib" aria-hidden="true"></span><span class="disc"><b>'+(rank<=3?ord(rank):'#'+rank)+'</b><small>of '+players.length+'</small></span></div>':'')+'</div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
