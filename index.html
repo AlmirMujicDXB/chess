@@ -205,8 +205,9 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .mWrap.green .mDisc{background:radial-gradient(circle at 32% 26%,#5cc08f 0,#2b8a5c 38%,#1a5d3c 75%,#0f3d27 100%);color:#fff;box-shadow:0 22px 40px -18px rgba(0,0,0,.6),inset 0 0 0 4px var(--gold)}
 .mWrap.green .mRank{text-shadow:none}.mWrap.green .mName{background:var(--gold);color:#1b1300}
 .mWrap.green .mRib i{background:linear-gradient(90deg,#a8761a 0 8%,#e3a72f 8% 38%,#fff 38% 48%,#e3a72f 48% 52%,#fff 52% 62%,#e3a72f 62% 92%,#a8761a 92%)}
-.mWrap .switch{margin-top:10px;color:#fff;font-size:15px}.mWrap .switch:hover{color:var(--gold)}
-@media(max-width:560px){.meRow{justify-content:center}.mWrap{width:240px}.mDisc{width:224px;height:224px}.mRank{font-size:30px}.mName{font-size:18px;max-width:240px}}
+.mInner .switch{margin:2px 0 0;padding:4px 8px;min-height:24px;color:inherit;font-size:11px;font-weight:700;opacity:.8;text-underline-offset:2px}.mInner .switch:hover{opacity:1;color:inherit}
+.mInner{gap:3px}.mInner .av{width:42px;height:42px;font-size:23px}.mStats{line-height:1.3}
+@media(max-width:560px){.meRow{justify-content:center}.mWrap{width:240px}.mDisc{width:240px;height:240px}.mRank{font-size:28px}.mInner .av{width:38px;height:38px;font-size:21px}.mName{font-size:17px;padding:5px 28px}.mStats{font-size:13px}.mName{font-size:18px;max-width:240px}}
 
 .onlP .nm{display:flex;flex-direction:column;line-height:1.2}.onlP .nm b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .onlP .nm small{font-size:12px;font-weight:600;opacity:.85;white-space:nowrap}
@@ -366,8 +367,7 @@ function renderHero(){const p=players.find(x=>x.name===me);
   $('meBox').innerHTML='<div class="mWrap '+tier+'"><div class="mRib" aria-hidden="true"><i></i><i></i></div>'+
    '<div class="mDisc" role="group" aria-label="'+esc(me)+(rank?', rank '+rank+' of '+players.length:'')+'"><div class="mInner">'+av(info)+
    (rank?'<span class="mRank">'+ord(rank)+'<small>of '+players.length+'</small></span>':'')+
-   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span></div></div>'+
-   '<button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div>';
+   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span></span><button class="switch" id="switchBtn" type="button">Not you? Switch player</button></div></div></div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
