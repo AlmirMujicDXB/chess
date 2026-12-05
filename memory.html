@@ -103,7 +103,8 @@ const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const student=store.get('cc_student')||'';
 const memKey='cc_'+(student||'guest')+'_mem';
-let lv=Math.min(+(store.get(memKey)||0),3),phase='ready',target={},placed={},tool='Q',timer=null,rounds=0,perfect=0,result={};
+const lvKey=memKey+'_lv',saved=store.get(lvKey);
+let lv=saved!=null&&!isNaN(+saved)?Math.min(+saved,3):Math.min(+(store.get(memKey)||0),3),phase='ready',target={},placed={},tool='Q',timer=null,rounds=0,perfect=0,result={};
 
 const pcHTML=p=>{const c=p===p.toUpperCase()?'w':'b',t=p.toLowerCase();return '<div class="pc '+c+'">'+'<img src="pieces/'+c+t.toUpperCase()+'.svg" alt="" draggable="false">'+'</div>'};
 const FILES='abcdefgh',name=i=>FILES[i&7]+(8-(i>>3));
@@ -121,7 +122,7 @@ function render(){let h='';const show=phase==='show'?target:phase==='result'?nul
  $('board').innerHTML=h}
 
 function renderLevels(){$('levels').innerHTML=LEVELS.map((L,i)=>'<button class="'+(i===lv?'on':'')+'" data-i="'+i+'">'+L.n+'<small>'+L.k+' pieces · '+L.s+'s</small></button>').join('');
- $('levels').querySelectorAll('button').forEach(b=>b.disabled=phase==='show'||phase==='recall')}
+ }
 function renderTray(){const ps='KQRBNPkqrbnp'.split('');
  $('tray').innerHTML=ps.map(p=>'<button data-p="'+p+'" class="'+(tool===p?'on':'')+'" aria-label="'+p+'">'+pcHTML(p)+'</button>').join('')+'<button data-p="x" class="'+(tool==='x'?'on':'')+'"><span class="er">Erase</span></button>'}
 function setStatus(t,c){$('status').textContent=t;$('status').className='status'+(c?' '+c:'')}
@@ -137,8 +138,8 @@ function check(){phase='result';result={};let ok=0,bad=0;const total=Object.keys
  for(const s in target)if(!result[s]||result[s].cls==='bad'){if(!result[s])result[s]={p:target[s],cls:'miss'}}
  rounds++;const win=ok===total&&bad===0;
  if(win){perfect++;const best=+(store.get(memKey)||0);if(lv+1>best){store.set(memKey,lv+1);if(student&&window.CC)CC.push(student)}
-  setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Try the next level!':' You are a memory master!'),'win');
-  const b=$('board');void b.offsetWidth;b.classList.add('win');if(lv<3)lv++}
+  setStatus('🎉 Perfect! You remembered all '+total+' pieces.'+(lv<3?' Ready for '+LEVELS[lv+1].n+'? Tap it above, or keep practising here.':' You are a memory master!'),'win');
+  const b=$('board');void b.offsetWidth;b.classList.add('win')}
  else setStatus(ok+' of '+total+' correct'+(bad?', '+bad+' wrong':'')+'. Green = right, red = wrong, dashed = missed. Try again!','no');
  $('go').textContent='Next round';$('tray').hidden=true;render();renderLevels();score();wa()}
 function score(){$('sRounds').textContent=rounds;$('sPerfect').textContent=perfect;const b=+(store.get(memKey)||0);$('sBest').textContent=b?LEVELS[b-1].n:'–'}
@@ -149,7 +150,10 @@ function wa(){const a=$('wa');if(!rounds){a.className='wa off';return}
  if(window.CCShare){a._info={text:msg.replace(/\nPlay the memory game: .*$/,'\nPlay the memory game:'),url:location.origin+location.pathname,card:{title:'Chess memory game 🧠',big:perfect,bigLabel:'perfect rounds out of '+rounds,sub:(student||''),lines:['Best level passed: '+(best?LEVELS[best-1].n:'none yet')]}};if(!a._prep)a._prep=CCShare.attach(a,()=>a._info);a._prep()}}
 
 $('go').onclick=()=>{if(phase==='show')recall();else if(phase==='recall')check();else start()};
-$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;lv=+b.dataset.i;renderLevels()});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;store.set(lvKey,lv);
+ if(phase==='show'||phase==='recall'){clearInterval(timer);phase='ready';placed={};target={};$('timer').hidden=true;$('tray').hidden=true;$('go').textContent='Start';render();
+  setStatus(LEVELS[lv].n+' level chosen. Press Start when you are ready.','')}
+ renderLevels()});
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.p;renderTray()});
 $('board').addEventListener('click',e=>{if(phase!=='recall')return;const q=e.target.closest('.sq');if(!q)return;const s=+q.dataset.s;
  if(tool==='x'||placed[s]===tool)delete placed[s];else placed[s]=tool;render()});
