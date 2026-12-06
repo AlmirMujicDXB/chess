@@ -412,7 +412,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
    <div class="card tour" id="tour">
     <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 3:00 pm · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
     <div id="tourBody"><p class="tMute">Loading…</p></div>
-    <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://wa.me/" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
+    <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
    </div>
    <div class="card tip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
     <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
@@ -687,10 +687,11 @@ function tourShare(cur,last,myId,day){const url=location.origin+location.pathnam
   card={title:'Sunday tournament 🏆',sub:day(cur.starts)+' · 3:00 pm',big:n+'/'+cur.max_players,bigLabel:'players signed up',lines:[(inIt&&me?me+' is playing!':'Join the tournament!'),'Swiss · 4 rounds · 15 min per player','🥇 +500 · 🥈 +300 · 🥉 +200 points'].concat(lw?[lw]:[])}}
  const a=$('tShare');if(!a)return;if(!cur){a.hidden=true;return}a.hidden=false;
  const when=t=>day(t)+' at 3:00 pm (Dubai time)',n=T.tp.length;let inv;
+ // plain text on purpose: WhatsApp's share page turns emojis into question marks
  if(cur.status==='running'){const nextT=new Date(Date.parse(cur.starts)+7*864e5).toISOString();
-  inv='🏆 The Kids Chess Club Sunday Tournament is LIVE now (Round '+cur.round+' of '+cur.rounds+')!\nFollow the live table here: '+url+'\n\n📅 Next tournament: '+when(nextT)+'\n♟️ Swiss system · 4 rounds · 15 min per player · max 20 players\n🎁 1st +500 · 2nd +300 · 3rd +200 points\n\nLog in and tap "Join Sunday\'s tournament" on the homepage to play next time!'}
- else inv='🏆 You are invited to the Kids Chess Club Sunday Tournament!\n\n📅 '+when(cur.starts)+'\n♟️ Swiss system · 4 rounds · 15 min per player · max 20 players\n🎁 1st +500 · 2nd +300 · 3rd +200 points\n✅ '+n+' of '+cur.max_players+' places taken'+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n👉 '+url;
- tShareInfo={text:inv,url};$('tWa').href='https://wa.me/?text='+encodeURIComponent(inv);
+  inv='Kids Chess Club - Sunday Tournament is LIVE now (Round '+cur.round+' of '+cur.rounds+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join Sunday\'s tournament".'}
+ else inv='You are invited to the Kids Chess Club Sunday Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n'+url;
+ tShareInfo={text:inv,url};$('tWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}
 $('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
  let r='';try{r=await CC.rpc('cc_tourney_join',{p_name:me,p_pin:CC.pinOf(me),p_join:b.dataset.t!=='leave'})}catch(x){}
