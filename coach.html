@@ -206,6 +206,8 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .tcBtn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;padding:12px 16px;min-height:56px;border-radius:12px;background:#3a6b47;color:#fff!important;text-decoration:none!important;font:800 18px Archivo,sans-serif;transition:transform .15s}
 .tcBtn:hover{transform:translateY(-1px)}.tcBtn:focus-visible{outline:3px solid #e3a72f;outline-offset:2px}
 .tcBtn small{display:block;font:600 14px Inter,Archivo,sans-serif;opacity:.85;margin-top:2px}.tcBtn .ar{font:400 26px Archivo,sans-serif;line-height:1}
+.focus{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.focus li{padding:9px 12px;border-radius:10px;background:light-dark(#f3f6f3,#1c2a22);font-size:14px;line-height:1.45}.focus li.hot{background:light-dark(#fdecea,#3a1f1c);border-left:4px solid #c0392b}.focus li.mid{background:light-dark(#fff4e0,#33291a);border-left:4px solid #e08e0b}.focus li.ok{border-left:4px solid #1f6b45}
+.cvb{font-size:12px;font-weight:800;white-space:nowrap}.cvw{display:flex;align-items:center;gap:8px;min-width:200px}.cvt{flex:0 0 90px;height:8px;border-radius:99px;background:light-dark(#e6ece7,#2a3a30);overflow:hidden}.cvt i{display:block;height:100%;background:#1f6b45;border-radius:99px}.cvt i.mid{background:#e08e0b}.cvt i.hot{background:#c0392b}.cov small{font-size:12px}
 </style>
 </head>
 <body>
@@ -231,6 +233,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="ov">
   <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
   <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
+  <div class="card ovc"><div class="ovh"><h2>🧭 What to build next</h2><span class="muted small">how far the furthest students got in each part of the site</span></div><div id="ovFocus"></div><div class="otw" id="ovCov"></div></div>
   <div class="ovgrid">
    <div class="card ovc"><div class="ovh"><h2>Club activity · last 14 days</h2></div><div class="otw" id="ovAct"></div></div>
    <div class="ovcol">
@@ -283,13 +286,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612062133"></script>
-<script src="puzzles-data.js?v=202612062133"></script>
-<script src="learn-data.js?v=202612062133"></script>
-<script src="db.js?v=202612062133"></script>
-<script src="share.js?v=202612062133"></script>
-<script src="engine.js?v=202612062133"></script>
-<script src="bot.js?v=202612062133"></script>
+<script src="supabase-config.js?v=202612062148"></script>
+<script src="puzzles-data.js?v=202612062148"></script>
+<script src="learn-data.js?v=202612062148"></script>
+<script src="db.js?v=202612062148"></script>
+<script src="share.js?v=202612062148"></script>
+<script src="engine.js?v=202612062148"></script>
+<script src="bot.js?v=202612062148"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -487,7 +490,43 @@ async function loadExtra(){
  renderOverview();renderGames();renderTours()}
 
 // ---------- overview ----------
-function renderOverview(){if(!rows.length)return;
+
+// ===== What to build next: for every part of the site, how close the furthest students are to the end =====
+function renderCoverage(){
+ const P=window.PUZZLES||[],C=window.COURSES||{},n=rows.length,wk0=Date.now()-7*864e5;
+ const A=[];
+ const add=(icon,area,section,total,done,where)=>{const per=rows.map(p=>({p,d:Math.min(total,done(p))})).sort((a,b)=>b.d-a.d);
+  A.push({icon,area,section,total,where,per,best:per[0]||{d:0},near:per.filter(x=>x.d>=total*.8).length,fin:per.filter(x=>x.d>=total).length,started:per.filter(x=>x.d>0).length})};
+ const groups=[];P.forEach(q=>{const k=q.level+'|'+q.set;let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,level:q.level,set:q.set,ids:[]});g.ids.push(q.id)});
+ const lv=[...new Set(groups.map(g=>g.level))];
+ lv.forEach(l=>{const ids=groups.filter(g=>g.level===l).flatMap(g=>g.ids),set=new Set(ids),nm=groups.find(g=>g.level===l).set;
+  add('🧩','Puzzles',l>=9?nm:'Level '+l+' · '+groups.filter(g=>g.level===l).length+' sets',ids.length,p=>p.s.solved.filter(i=>set.has(i)).length,'puzzles-data.js · level '+l)});
+ Object.entries(C).forEach(([k,c])=>{const set=new Set(c.lessons.map(l=>l.id));add('📘','Lessons',c.title||k,set.size,p=>p.s.learned.filter(i=>set.has(i)).length,'learn-data.js · '+k)});
+ add('🏛️','Famous games','All games',100,p=>CC.famousCount(p.s.learned),'famous-data.js');
+ add('🧠','Memory game','Levels (Easy → Master)',4,p=>+p.s.mem||0,'memory.html · LEVELS');
+ const pc=x=>x.total?x.best.d/x.total:0;
+ const lvl=x=>x.fin>0||pc(x)>=.9?3:pc(x)>=.7||x.near>0?2:1;
+ A.sort((a,b)=>lvl(b)-lvl(a)||pc(b)-pc(a));
+ const badge=x=>['','<span class="cvb ok">🟢 Plenty left</span>','<span class="cvb mid">🟠 Add more soon</span>','<span class="cvb hot">🔴 Add more now</span>'][lvl(x)];
+ const who=x=>x.best.d?esc(x.best.p.name)+(x.per[1]&&x.per[1].d===x.best.d?' +'+(x.per.filter(y=>y.d===x.best.d).length-1)+' more':''):'–';
+ const urgent=A.filter(x=>lvl(x)>=2);
+ // the coordinates race has no end: show the record
+ const rec=rows.slice().sort((a,b)=>(b.s.coord||0)-(a.s.coord||0))[0];
+ const ev7=EVW.filter(e=>Date.parse(e.at)>=wk0),pz7=ev7.filter(e=>e.kind==='puzzle').length,ls7=ev7.filter(e=>e.kind==='lesson').length;
+ const g7=GAMES.filter(g=>g.status==='finished'&&Date.parse(g.updated)>=wk0&&!(window.CCBot&&(CCBot.isBot(g.white)&&CCBot.isBot(g.black)))).length;
+ const quiet=A.filter(x=>x.started===0);
+ let f='<ul class="focus">';
+ urgent.slice(0,4).forEach(x=>{f+='<li class="'+(lvl(x)===3?'hot':'mid')+'"><b>'+x.icon+' '+esc(x.area)+' · '+esc(x.section)+':</b> '+(x.fin?x.fin+' student'+(x.fin>1?'s have':' has')+' finished all '+x.total:esc(x.best.p.name)+' has done '+x.best.d+' of '+x.total)+(x.near>1?' · '+x.near+' students are past 80%':'')+'. Add new ones <span class="muted">('+esc(x.where)+')</span>.</li>'});
+ if(!urgent.length)f+='<li class="ok"><b>🟢 No part of the site is running out.</b> The furthest student is at most 70% through any section.</li>';
+ f+='<li><b>📈 Last 7 days:</b> '+pz7+' puzzles solved · '+ls7+' lessons done · '+g7+' games played. '+(pz7>=ls7*2?'Puzzles are the favourite right now.':ls7>pz7*2?'Lessons are the favourite right now.':'Puzzles and lessons are both used.')+'</li>';
+ if(quiet.length)f+='<li><b>💤 Nobody has started:</b> '+quiet.map(x=>esc(x.area+' · '+x.section)).join(', ')+'. Mention it in the parents\' group or set it as a task.</li>';
+ if(rec&&rec.s.coord)f+='<li><b>🎯 Coordinates race record:</b> '+esc(rec.name)+' with '+rec.s.coord+' squares.</li>';
+ f+='</ul>';
+ $('ovFocus').innerHTML=f;
+ $('ovCov').innerHTML='<table class="otb cov"><thead><tr><th>Part of the site</th><th class="num">Available</th><th>Furthest student</th><th class="num">Past 80%</th><th class="num">Finished</th><th class="num">Started</th><th>Status</th></tr></thead><tbody>'+
+  A.map(x=>{const v=Math.round(pc(x)*100);return '<tr><td>'+x.icon+' <b>'+esc(x.area)+'</b><br><small class="muted">'+esc(x.section)+'</small></td><td class="num">'+x.total+'</td><td><span class="cvw"><span class="cvt"><i style="width:'+v+'%" class="'+(lvl(x)===3?'hot':lvl(x)===2?'mid':'')+'"></i></span><span>'+x.best.d+'/'+x.total+' · '+who(x)+'</span></span></td><td class="num">'+x.near+'</td><td class="num">'+x.fin+'</td><td class="num">'+x.started+' of '+n+'</td><td>'+badge(x)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+function renderOverview(){if(!rows.length)return;try{renderCoverage()}catch(e){console.warn('coverage',e)}
  const now=Date.now(),D=864e5,today0=Date.parse(dubaiDay(now)+'T00:00:00+04:00'),wk0=now-7*D;
  const days7=[];for(let i=6;i>=0;i--)days7.push(dubaiDay(now-i*D));
  const ids=new Set(rows.map(p=>CC.idOf(p.name)));
