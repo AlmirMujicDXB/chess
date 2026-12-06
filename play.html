@@ -177,11 +177,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612061434"></script>
-<script src="db.js?v=202612061434"></script>
-<script src="engine.js?v=202612061434"></script>
-<script src="bot.js?v=202612061434"></script>
-<script src="share.js?v=202612061434"></script>
+<script src="supabase-config.js?v=202612061857"></script>
+<script src="db.js?v=202612061857"></script>
+<script src="engine.js?v=202612061857"></script>
+<script src="bot.js?v=202612061857"></script>
+<script src="share.js?v=202612061857"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -276,6 +276,9 @@ $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button')
 
 let lastStatus={};
 async function refresh(){tourneyTick();try{await Promise.all([loadPlayers(),loadGames()])}catch(e){console.warn(e);return}
+ // a tournament round has started: take the child from the game room straight to their board
+ {const tg=games.find(g=>g.status==='active'&&g.tid&&(g.white===myId||g.black===myId));
+  if(tg&&!$('lobby').hidden){const k='cc_topen_'+tg.id;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');try{ding()}catch(e){}toast('🏆 Your tournament game is ready!');setTimeout(()=>{location.href='play.html?game='+tg.id},1200);return}}}
  // a challenge I sent was accepted / declined
  for(const g of games){const before=lastStatus[g.id];
   if(before==='invited'&&g.status==='active'&&g.challenger===myId&&view==='lobby'){ding();toast(P(opp(g)).name+' said yes! Let\'s play!');openGame(g.id)}
