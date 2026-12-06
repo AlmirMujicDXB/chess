@@ -1,16 +1,17 @@
-// Kevin (about 1300–1600 Elo), Ranjith (about 1000–1300 Elo) and Eric (about 800–1000 Elo): move choice, a different level each day.
+// Practice players Eric, Ranjith and Kevin: move choice. Each one adapts its level to each child (see bot_elo).
 // Uses engine.js (legal, makeMove, inCheck): a small alpha-beta search with piece-square tables. Runs on the page of the child who plays against them.
 (function () {
   const BOTS = ['ranjith', 'eric', 'kevin'];
   const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
   const isBot = id => BOTS.includes(String(id || '').toLowerCase());
-  // today's playing strength, the same all day for everyone
-  function elo(id) {
-    const day = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
-    let h = 7;
-    for (const c of id + '|' + day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const n = String(id).toLowerCase();
-    return n === 'kevin' ? 1300 + (h % 301) : n === 'ranjith' ? 1000 + (h % 301) : 800 + (h % 201);
+  // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
+  // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
+  const START = { eric: 900, ranjith: 1150, kevin: 1450 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200 };
+  const REL = {};
+  const setElo = (bot, player, v) => { REL[String(bot).toLowerCase() + '|' + String(player).toLowerCase()] = +v; };
+  function elo(id, opp) {
+    const b = String(id).toLowerCase(), v = opp != null ? REL[b + '|' + String(opp).toLowerCase()] : undefined;
+    return Math.max(FLOOR[b] || 800, v || START[b] || 900);
   }
   // alpha-beta search used by bot.js (needs engine.js: legal, makeMove, inCheck)
   const SV = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
@@ -89,7 +90,7 @@
   // How each level plays (Elo of the day; tournament games are 30% weaker):
   //   depth = how many moves ahead it looks · noise = random score wobble · slip = chance of a weaker move · blunder = chance of a random move
   function style(e) {
-    if (e >= 1300) return { depth: 3, noise: 8 + (1600 - e) / 30, slip: 0.04, win: 60, blunder: 0 };
+    if (e >= 1300) return { depth: 3, noise: Math.max(4, 8 + (1600 - e) / 30), slip: 0.04, win: 60, blunder: 0 };
     if (e >= 1000) return { depth: 2, noise: 20 + (1300 - e) / 15, slip: 0.10, win: 90, blunder: 0.01 };
     if (e >= 800) return { depth: 2, noise: 40, slip: 0.16, win: 150, blunder: 0.03 };
     return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
@@ -100,7 +101,7 @@
     const moves = legal(pos);
     if (!moves.length) return null;
     if (moves.length === 1) return moves[0];
-    const e = elo(id) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), st = style(e);
+    const e = elo(id, opts && opts.opp) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), st = style(e);
     const sc = rootScores(pos, st.depth, st.depth >= 3 ? 18000 : 12000)
       .map(x => ({ m: x.m, s: x.s + (Math.abs(x.s) > MATE / 2 ? 0 : (Math.random() * 2 - 1) * st.noise) }))
       .sort((a, b) => b.s - a.s);
@@ -120,40 +121,56 @@
     if (sf || typeof Worker === 'undefined') return;
     try {
       sf = new Worker(URL.createObjectURL(new Blob(['importScripts("' + SF_URL + '")'], { type: 'application/javascript' })));
-      sf.onmessage = e => { const l = String(e.data); if (l === 'readyok') sfReady = true; if (l.startsWith('bestmove') && sfWait) { const w = sfWait; sfWait = null; w(l.split(' ')[1]); } };
+      sf.onmessage = e => { const l = String(e.data); if (l === 'readyok') sfReady = true; else if (l.startsWith('info') && sfWait) sfInfo(l); else if (l.startsWith('bestmove') && sfWait) { const w = sfWait; sfWait = null; w(); } };
       sf.onerror = () => { sfReady = false; };
       sf.postMessage('uci'); sf.postMessage('isready');
     } catch (e) { sf = null; }
   }
-  function sfMove(fen, skill, depth, ms) {
+  // full-strength Stockfish, 6 best moves with scores; the level is chosen below (more reliable than Stockfish's own Skill Level)
+  let sfLines = {};
+  function sfMove(fen, depth, ms) {
     return new Promise(res => {
       if (!sfReady || sfWait) return res(null);
+      sfLines = {};
       const t = setTimeout(() => { if (sfWait) { sfWait = null; try { sf.postMessage('stop'); } catch (e) {} } res(null); }, ms + 4000);
-      sfWait = u => { clearTimeout(t); res(u); };
-      sf.postMessage('setoption name Skill Level value ' + skill);
+      sfWait = () => { clearTimeout(t); res(Object.values(sfLines)); };
+      sf.postMessage('setoption name Skill Level value 20');
+      sf.postMessage('setoption name MultiPV value 6');
       sf.postMessage('position fen ' + fen);
       sf.postMessage('go depth ' + depth + ' movetime ' + ms);
     });
   }
+  function sfInfo(l) {   // "info depth 5 ... multipv 2 score cp -31 ... pv e2e4 e7e5"
+    const k = / multipv (\d+)/.exec(l), sc = / score (cp|mate) (-?\d+)/.exec(l), pv = / pv (\S+)/.exec(l), d = / depth (\d+)/.exec(l);
+    if (!k || !sc || !pv || / (lowerbound|upperbound)/.test(l)) return;
+    const v = sc[1] === 'mate' ? (+sc[2] > 0 ? MATE - +sc[2] : -MATE - +sc[2]) : +sc[2];
+    sfLines[k[1]] = { u: pv[1], s: v, d: +d[1] };
+  }
   const uciOf = m => { const f = s => 'abcdefgh'[s & 7] + (8 - (s >> 3)); return f(m.from) + f(m.to) + (m.promo ? String(m.promo).toLowerCase() : ''); };
-  // Every practice player uses Stockfish once it has loaded. Strength from the Elo of the day (tournament games: 30% lower):
-  //   Eric 800–1000 → skill 4–6 · Ranjith 1000–1300 → skill 6–10 · Kevin 1300–1600 → skill 10–13 · tournament levels skill 1–7
+  // Every practice player uses Stockfish once it has loaded. The Elo sets how deep it looks and how often it slips:
+  //   800 → looks 3 moves deep, small slips now and then · 1300 → 5 deep · 1600 → 8 deep, almost no slips · 2000+ → 10–12 deep
   function sfLevel(e) {
-    const skill = Math.max(0, Math.min(20, Math.round(e < 1000 ? (e - 500) / 100 : e < 1300 ? 6 + (e - 1000) / 75 : 10 + (e - 1300) / 100)));
-    const depth = e < 700 ? 1 : e < 900 ? 2 : e < 1150 ? 3 : e < 1450 ? 4 : 5;
-    return { skill, depth };
+    const depth = e < 700 ? 2 : e < 900 ? 3 : e < 1100 ? 4 : e < 1300 ? 5 : e < 1500 ? 6 : e < 1700 ? 8 : e < 2000 ? 10 : 12;
+    return { depth, noise: Math.max(4, 120 - e / 15), slip: Math.max(0.01, 0.35 - e / 5000), win: Math.max(30, 300 - e / 7), blunder: Math.max(0, 0.12 - e / 10000) };
   }
   async function pickAsync(pos, id, opts, fen) {
     if (isBot(id) && fen) {
       warm();
-      const L = sfLevel(elo(id) * (opts && opts.tournament ? TOURNEY_FACTOR : 1));
-      const u = await sfMove(fen, L.skill, L.depth, 400);
-      const m = u && legal(pos).find(x => uciOf(x) === u);
-      if (m) return m;
+      const e = elo(id, opts && opts.opp) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), L = sfLevel(e);
+      const lines = await sfMove(fen, L.depth, e >= 1700 ? 900 : 450);
+      const all = legal(pos);
+      const sc = (lines || []).map(x => ({ m: all.find(m => uciOf(m) === x.u), s: x.s + (Math.abs(x.s) > MATE / 2 ? 0 : (Math.random() * 2 - 1) * L.noise) })).filter(x => x.m).sort((a, b) => b.s - a.s);
+      if (sc.length) {
+        const best = sc[0], r = Math.random();
+        if (best.s > MATE / 2) return best.m;                                                 // always takes a mate it sees
+        if (r < L.blunder) { const ok = sc.filter(x => x.s > best.s - 400); return ok[ok.length - 1].m; }   // an outright weaker move
+        if (r < L.blunder + L.slip) { const near = sc.filter(x => x.s >= best.s - L.win); return near[Math.floor(Math.random() * near.length)].m; }
+        return best.m;
+      }
     }
     return pick(pos, id, opts);   // built-in engine while Stockfish loads, or if it fails
   }
   // a short "thinking" pause so it feels like a person
   const thinkMs = pos => 600 + Math.random() * 1800 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
-  window.CCBot = { BOTS, isBot, elo, pick, pickAsync, warm, thinkMs, sfState: () => (sfReady ? 'ready' : sf ? 'loading' : 'off') };
+  window.CCBot = { BOTS, isBot, elo, setElo, START, FLOOR, pick, pickAsync, warm, thinkMs, sfState: () => (sfReady ? 'ready' : sf ? 'loading' : 'off') };
 })();
