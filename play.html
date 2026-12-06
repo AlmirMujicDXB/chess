@@ -179,11 +179,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612062329"></script>
-<script src="db.js?v=202612062329"></script>
-<script src="engine.js?v=202612062329"></script>
-<script src="bot.js?v=202612062329"></script>
-<script src="share.js?v=202612062329"></script>
+<script src="supabase-config.js?v=202612062342"></script>
+<script src="db.js?v=202612062342"></script>
+<script src="engine.js?v=202612062342"></script>
+<script src="bot.js?v=202612062342"></script>
+<script src="share.js?v=202612062342"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -370,11 +370,13 @@ $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if
 
 // Practice players (Ranjith, Eric, Kevin): when it is their turn, this page picks their move and sends it
 var botBusy=false;
+setInterval(()=>{try{if(G&&G.data&&window.CCBot&&CCBot.warm&&[G.data.white,G.data.black].includes('kevin')&&!G.data.tid)CCBot.warm()}catch(e){}},2000);
 function botToMove(){if(!G||!G.data||!G.pos||G.data.status!=='active'||!window.CCBot)return null;const g=G.data,id=G.pos.turn==='w'?g.white:g.black;return CCBot.isBot(id)&&id!==myId?id:null}
 function maybeBot(){const id=botToMove();if(!id||botBusy||sending)return;botBusy=true;const gid=G.data.id,ply=G.data.moves.length;
  setTimeout(async()=>{try{
   if(!G||!G.data||G.data.id!==gid||G.data.moves.length!==ply||G.data.status!=='active')return;
-  const before=G.pos,m=CCBot.pick(before,id,{tournament:!!(G.data&&G.data.tid)});if(!m)return;const u=uci(m),s=san(before,m),after=makeMove(before,m);
+  const before=G.pos,m=await CCBot.pickAsync(before,id,{tournament:!!(G.data&&G.data.tid)},toFEN(before,ply));if(!m)return;
+  if(!G||!G.data||G.data.id!==gid||G.data.moves.length!==ply||G.data.status!=='active'||G.pos!==before)return;const u=uci(m),s=san(before,m),after=makeMove(before,m);
   let result=null,reason=null;
   if(isMate(after)){result=before.turn==='w'?'1-0':'0-1';reason='checkmate'}
   else if(legal(after).length===0){result='1/2-1/2';reason='stalemate'}

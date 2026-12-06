@@ -111,7 +111,44 @@
     if (r < st.blunder + st.slip) { const near = sc.filter(x => x.s >= best.s - st.win); return near[Math.floor(Math.random() * near.length)].m; }
     return best.m;
   }
+  // ===== Kevin: Stockfish (free, open-source chess engine, GPL v3: https://github.com/official-stockfish/Stockfish ;
+  // browser build stockfish.js 10.0.2 by nmrugg: https://github.com/nmrugg/stockfish.js), loaded from cdnjs in a web worker.
+  // While it loads (first time can take ~15 s on a slow phone) or if it fails, Kevin uses the engine above.
+  const SF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.min.js';
+  let sf = null, sfReady = false, sfWait = null;
+  function warm() {
+    if (sf || typeof Worker === 'undefined') return;
+    try {
+      sf = new Worker(URL.createObjectURL(new Blob(['importScripts("' + SF_URL + '")'], { type: 'application/javascript' })));
+      sf.onmessage = e => { const l = String(e.data); if (l === 'readyok') sfReady = true; if (l.startsWith('bestmove') && sfWait) { const w = sfWait; sfWait = null; w(l.split(' ')[1]); } };
+      sf.onerror = () => { sfReady = false; };
+      sf.postMessage('uci'); sf.postMessage('isready');
+    } catch (e) { sf = null; }
+  }
+  function sfMove(fen, skill, depth, ms) {
+    return new Promise(res => {
+      if (!sfReady || sfWait) return res(null);
+      const t = setTimeout(() => { if (sfWait) { sfWait = null; try { sf.postMessage('stop'); } catch (e) {} } res(null); }, ms + 4000);
+      sfWait = u => { clearTimeout(t); res(u); };
+      sf.postMessage('setoption name Skill Level value ' + skill);
+      sf.postMessage('position fen ' + fen);
+      sf.postMessage('go depth ' + depth + ' movetime ' + ms);
+    });
+  }
+  const uciOf = m => { const f = s => 'abcdefgh'[s & 7] + (8 - (s >> 3)); return f(m.from) + f(m.to) + (m.promo ? String(m.promo).toLowerCase() : ''); };
+  // Kevin 1300–1600: Stockfish skill 3–8, looks 2–3 moves ahead. Tournament games stay on the weaker engine above.
+  async function pickAsync(pos, id, opts, fen) {
+    const tour = !!(opts && opts.tournament);
+    if (String(id).toLowerCase() === 'kevin' && !tour && fen) {
+      warm();
+      const e = elo(id), skill = Math.max(0, Math.min(20, Math.round(3 + (e - 1300) / 60))), depth = e < 1400 ? 2 : 3;
+      const u = await sfMove(fen, skill, depth, 400);
+      const m = u && legal(pos).find(x => uciOf(x) === u);
+      if (m) return m;
+    }
+    return pick(pos, id, opts);
+  }
   // a short "thinking" pause so it feels like a person
   const thinkMs = pos => 600 + Math.random() * 1800 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
-  window.CCBot = { BOTS, isBot, elo, pick, thinkMs };
+  window.CCBot = { BOTS, isBot, elo, pick, pickAsync, warm, thinkMs };
 })();
