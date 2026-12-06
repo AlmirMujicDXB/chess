@@ -179,11 +179,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612062120"></script>
-<script src="db.js?v=202612062120"></script>
-<script src="engine.js?v=202612062120"></script>
-<script src="bot.js?v=202612062120"></script>
-<script src="share.js?v=202612062120"></script>
+<script src="supabase-config.js?v=202612062129"></script>
+<script src="db.js?v=202612062129"></script>
+<script src="engine.js?v=202612062129"></script>
+<script src="bot.js?v=202612062129"></script>
+<script src="share.js?v=202612062129"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -241,7 +241,7 @@ function renderLobby(){
  $('invites').innerHTML=incoming.map(g=>{const o=P(g.challenger);return '<div class="invite">'+av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> challenges you to a <b>'+(g.minutes||10)+'-minute</b> game! ⚔️<br><span class="muted" style="font-size:14px">You will play '+(myColor(g)==='w'?'White':'Black')+'.</span></div><button class="btn gold" data-acc="'+g.id+'">Play!</button><button class="btn ghost" data-dec="'+g.id+'">No thanks</button></div>'}).join('');
  for(const g of incoming)if(!seenInvites.has(g.id)){seenInvites.add(g.id);ding();if(document.hidden)document.title='⚔️ Challenge! · Play a Friend'}
  const busy=new Set(open.map(opp)),meBusy=BUSY[myId];
- if(meBusy==='tournament')$('invites').insertAdjacentHTML('afterbegin','<div class="tnote">🏆 <b>The Sunday tournament is on.</b> Until it ends you can only play your tournament games, and they open here by themselves. When your game is finished you can watch the others. <a href="tournament.html">See the tournament</a></div>');
+ if(meBusy==='tournament')$('invites').insertAdjacentHTML('afterbegin','<div class="tnote">🏆 <b>The tournament is on.</b> Until it ends you can only play your tournament games, and they open here by themselves. When your game is finished you can watch the others. <a href="tournament.html">See the tournament</a></div>');
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||a.name.localeCompare(b.name));
  $('players').innerHTML=others.length?others.map(p=>{const id=CC.idOf(p.name),on=online(p);
   return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+'</b><small>'+(on?'In the game room now':'Not here right now')+'</small></div>'+

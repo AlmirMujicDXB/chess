@@ -40,7 +40,7 @@
     const o = await who(g.white === myId ? g.black : g.white);
     close(); showing = 'tg' + g.id; ding();
     box = document.createElement('div'); box.className = 'ccl'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Tournament game ready');
-    box.innerHTML = '<div class="top"><span class="av" style="background:' + esc(o.color) + '">' + esc(o.icon) + '&#xFE0E;</span><div><b>🏆 Round ' + (g.round || 1) + ': you play ' + esc(o.name) + '!</b><small>Sunday tournament · your clock is already running</small></div></div>' +
+    box.innerHTML = '<div class="top"><span class="av" style="background:' + esc(o.color) + '">' + esc(o.icon) + '&#xFE0E;</span><div><b>🏆 Round ' + (g.round || 1) + ': you play ' + esc(o.name) + '!</b><small>Club tournament · your clock is already running</small></div></div>' +
       '<div class="row"><button class="yes">Play now</button></div>';
     document.body.appendChild(box);
     box.querySelector('.yes').onclick = () => { location.href = 'play.html?game=' + g.id; };

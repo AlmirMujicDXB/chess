@@ -129,7 +129,18 @@
     } catch (e) {}
     return out;
   }
-  const tourneyWindow = () => { const d = new Date(Date.now() + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCDay() === 0 && m >= 595 && m <= 1260; }; // Sunday 9:55–21:00 Dubai
+  // extra tournaments (any day): start times of open/running ones, refreshed every 5 minutes
+  let extraT = [], extraAt = 0;
+  async function loadExtraT() {
+    if (!online || Date.now() - extraAt < 3e5) return; extraAt = Date.now();
+    try { extraT = (await api('tournaments?select=starts,status&status=in.(open,running)')).map(t => ({ s: Date.parse(t.starts), run: t.status === 'running' })); } catch (e) {}
+  }
+  const tourneyWindow = () => {
+    loadExtraT();
+    const now = Date.now(), d = new Date(now + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (d.getUTCDay() === 0 && m >= 595 && m <= 1260) return true;   // Sunday 9:55–21:00 Dubai
+    return extraT.some(t => t.run || (now >= t.s - 5 * 6e4 && now <= t.s + 4 * 36e5));
+  };
   const GAME_PTS = { win: 200, draw: 100, loss: 50, shortDraw: -500 };
   // A draw agreed before move 5 (fewer than 10 half-moves) is treated as trying to farm points: -500 for both players
   const isShortDraw = g => g.result === '1/2-1/2' && g.reason === 'agreed' && (g.moves || []).length < 10;
