@@ -522,15 +522,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612062116"></script>
-<script src="puzzles-data.js?v=202612062116"></script>
-<script src="learn-data.js?v=202612062116"></script>
-<script src="tips-data.js?v=202612062116"></script>
-<script src="db.js?v=202612062116"></script>
-<script src="live.js?v=202612062116"></script>
-<script src="share.js?v=202612062116"></script>
-<script src="engine.js?v=202612062116"></script>
-<script src="bot.js?v=202612062116"></script>
+<script src="supabase-config.js?v=202612062120"></script>
+<script src="puzzles-data.js?v=202612062120"></script>
+<script src="learn-data.js?v=202612062120"></script>
+<script src="tips-data.js?v=202612062120"></script>
+<script src="db.js?v=202612062120"></script>
+<script src="live.js?v=202612062120"></script>
+<script src="share.js?v=202612062120"></script>
+<script src="engine.js?v=202612062120"></script>
+<script src="bot.js?v=202612062120"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -650,7 +650,7 @@ const inGame=p=>liveGames.some(g=>g.w===p||g.b===p);
 const rankOf=p=>players.filter(x=>x.points>p.points).length+1;
 function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now();
  const rk=p=>players.filter(x=>x.points>p.points).length+1;
- const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]),meBusy=me&&BUSY[CC.idOf(me)];
+ const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]);
  $('onlN').textContent=on.length+liveGames.reduce((n,g)=>n+(g.w.name!==me)+(g.b.name!==me),0);
  let items=liveGames.map(g=>({g})).concat(on.map(p=>({p,live:true})));
  if(on.length<3){const mine=players.find(p=>p.name===me),myPts=mine?mine.points:0;
@@ -666,8 +666,8 @@ function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now
 function nav(items){const n=items.length;return (n>1?'<div class="onlNav"><button type="button" data-nav="-1" aria-label="Previous player">‹</button><span>'+items.map((x,i)=>'<i class="'+(i===onlIdx?'on':'')+(x.live?' live':'')+(x.g?' game':'')+'"></i>').join('')+'</span><button type="button" data-nav="1" aria-label="Next player">›</button></div>':'')}
 function gameSide(p){return '<span class="sd">'+av(p)+'<b>'+esc(p.name)+'</b><small>#'+rankOf(p)+' · ⭐ '+p.points+'</small></span>'}
 // Play a friend card: who is online and who is playing, swaps every 3 seconds
-function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.now();
- const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p));
+function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.now();const meBusy=me&&BUSY[CC.idOf(me)];
+ const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]);
  const items=liveGames.map(g=>({g})).concat(on.map(p=>({p})));
  if(!items.length){box.innerHTML='<span class="psEmpty">Nobody online right now. Open the lobby to challenge a friend.</span>';return}
  if(plPick){const k=items.findIndex(x=>x.p&&x.p.name===plPick);if(k>=0)plIdx=k;else plPick=null}
