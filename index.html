@@ -387,6 +387,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .livebar .it{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;white-space:nowrap;font:600 15px Inter,sans-serif;color:#fff;background:transparent;border:0;border-right:1px solid rgba(255,255,255,.14);cursor:pointer}
 .livebar span.it{cursor:default;color:rgba(255,255,255,.85)}.livebar .it a{color:var(--gold)}
 .livebar .it .av{width:26px;height:26px;font-size:15px}.livebar .it i{font-style:normal;opacity:.7;font-size:13px}
+.livebar .ondot{width:8px;height:8px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.25);flex:none}
 .livebar .it .go{margin-left:4px;padding:5px 11px;border-radius:99px;background:var(--gold);color:#1b1300;font:800 12px Archivo,sans-serif}
 .livebar button.it:hover .go{background:#fff}
 @media(prefers-reduced-motion:reduce){.livebar .run{animation:none}.livebar .track{overflow-x:auto}}
@@ -767,13 +768,21 @@ setInterval(loadLive,15000);setTimeout(loadLive,1200);
 // ---- Live games strip + watch a game live ----
 var liveKey=null,liveW=0,W=null,wPoll=null,wClock=null;
 function renderLiveBar(){const run=$('liveRun');if(!run)return;
- const key=liveGames.map(g=>g.id+':'+Math.floor(g.n/2)).join(',')+'|'+innerWidth;if(key===liveKey)return;liveKey=key;
- if(!liveGames.length){run.className='run still';run.innerHTML='<span class="it">No games right now. <a href="play.html">Challenge a friend</a> and your game shows up here!</span>';return}
- const items=liveGames.map(g=>'<button type="button" class="it" data-watch="'+g.id+'">'+av(g.w)+'<b>'+esc(g.w.name)+'</b><i>vs</i>'+av(g.b)+'<b>'+esc(g.b.name)+'</b><i>'+(g.tid?'🏆 Round '+g.round+' · ':'')+'move '+(Math.floor(g.n/2)+1)+' · '+g.minutes+' min</i><span class="go">Watch ▶</span></button>').join('');
+ // practice players who are free right now (not in a game): always ready to play
+ const bots=window.CCBot?players.filter(p=>CCBot.isBot(CC.idOf(p.name))&&!liveGames.some(g=>g.w===p||g.b===p)):[];
+ const key=liveGames.map(g=>g.id+':'+Math.floor(g.n/2)).join(',')+'|'+bots.map(p=>p.name).join(',')+'|'+innerWidth;if(key===liveKey)return;liveKey=key;
+ const botItems=bots.map(p=>'<button type="button" class="it" data-bot="'+esc(p.name)+'"><span class="ondot" aria-hidden="true"></span>'+av(p)+'<b>'+esc(p.name)+'</b><i>online · ready to play</i><span class="go">Play ▶</span></button>').join('');
+ if(!liveGames.length&&!bots.length){run.className='run still';run.innerHTML='<span class="it">No games right now. <a href="play.html">Challenge a friend</a> and your game shows up here!</span>';return}
+ const items=liveGames.map(g=>'<button type="button" class="it" data-watch="'+g.id+'">'+av(g.w)+'<b>'+esc(g.w.name)+'</b><i>vs</i>'+av(g.b)+'<b>'+esc(g.b.name)+'</b><i>'+(g.tid?'🏆 Round '+g.round+' · ':'')+'move '+(Math.floor(g.n/2)+1)+' · '+g.minutes+' min</i><span class="go">Watch ▶</span></button>').join('')+botItems;
+ const count=liveGames.length+bots.length;
  run.className='run still';run.innerHTML='<span style="display:flex">'+items+'</span>';
- const roll=liveGames.length>1||run.scrollWidth>run.parentNode.clientWidth;
- if(roll){run.innerHTML+='<span style="display:flex" aria-hidden="true">'+items+'</span>';run.className='run';run.style.animationDuration=Math.max(14,liveGames.length*9)+'s'}}
-$('livebar').addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(b)openWatch(+b.dataset.watch)});
+ const roll=count>1&&run.scrollWidth>run.parentNode.clientWidth||count>2;
+ if(roll){run.innerHTML+='<span style="display:flex" aria-hidden="true">'+items+'</span>';run.className='run';run.style.animationDuration=Math.max(14,count*9)+'s'}}
+$('livebar').addEventListener('click',async e=>{const b=e.target.closest('[data-watch]');if(b){openWatch(+b.dataset.watch);return}
+ const bt=e.target.closest('[data-bot]');if(!bt)return;if(!me){toast('Log in first, then you can play '+bt.dataset.bot+'.');return}
+ bt.disabled=true;bt.querySelector('.go').textContent='Starting…';
+ try{const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:CC.pinOf(me),p_opp:bt.dataset.bot,p_minutes:10});if(id){location.href='play.html?game='+id;return}}catch(x){}
+ toast('Could not start the game. Please try again.');bt.disabled=false;bt.querySelector('.go').textContent='Play ▶'});
 const wName=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
 async function openWatch(id){W={id,g:null};$('wBoard').innerHTML='';$('wStat').textContent='Loading…';$('watch').showModal();
  await pollWatch();clearInterval(wPoll);clearInterval(wClock);wPoll=setInterval(pollWatch,2000);wClock=setInterval(drawClocks,500)}
