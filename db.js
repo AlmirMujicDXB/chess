@@ -17,7 +17,7 @@
     const h = { apikey: cfg.key, 'Content-Type': 'application/json' };
     if (cfg.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.key; // older "anon" keys
     const r = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/' + path,
-      body === undefined ? { headers: h } : { method: 'POST', headers: h, body: JSON.stringify(body) });
+      body === undefined ? { headers: h, cache: 'no-store' } : { method: 'POST', headers: h, body: JSON.stringify(body), cache: 'no-store' });
     if (!r.ok) throw new Error('server ' + r.status + ' ' + await r.text());
     return r.json();
   }

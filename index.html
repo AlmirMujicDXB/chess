@@ -406,6 +406,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .wstat{font-weight:800;font-size:16px;padding:10px 12px;border-radius:12px;background:light-dark(#fff6df,#2b2414)}
 .wmoves{margin-top:10px;max-height:320px;overflow:auto;font-size:14px;line-height:1.8}.wmoves b{color:var(--mute)}
 .wnote{font-size:12px;color:var(--mute);margin-top:10px}
+.lbBtn.spin span[aria-hidden]{display:inline-block;animation:lbspin .8s linear infinite}@keyframes lbspin{to{transform:rotate(360deg)}}.lbBtn:disabled{opacity:.7;cursor:wait}
 </style>
 </head>
 <body>
@@ -601,7 +602,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
 // ---- leaderboard ----
 async function loadPlayers(){try{players=await CC.listPlayers();loaded=true;
   players.sort((a,b)=>b.points-a.points||b.solved.length-a.solved.length||a.name.localeCompare(b.name));
-  $('lbNote').textContent=CC.online?'Live for everyone. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Players on this device only. The coach can switch on the online leaderboard so everyone sees each other.'}
+  $('lbNote').textContent=CC.online?'Live for everyone. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.':'Players on this device only. The coach can switch on the online leaderboard so everyone sees each other.'}
  catch(e){console.warn(e);$('lbNote').textContent='Could not load the leaderboard. Check your internet and press Refresh.'}}
 // ---- Today / This week / All time ----
 let period=store.get('cc_lb_period')||'all',periodRows=null;
@@ -609,11 +610,11 @@ const startOf=p=>{const d=new Date();d.setHours(0,0,0,0);if(p==='week')d.setDate
 async function loadPeriod(){periodRows=null;if(period==='all'||!CC.online)return;
  const iso=encodeURIComponent(startOf(period).toISOString());
  try{const [ev,gs]=await Promise.all([CC.read('events?select=player,kind,points&kind=neq.visit&at=gte.'+iso),CC.read('games?select=white,black,result,moves&status=eq.finished&updated=gte.'+iso)]);
-  const t={};const row=id=>t[id]=t[id]||{puz:0,les:0,w:0,d:0,l:0,pts:0};
-  for(const e of ev){const r=row(e.player);r.pts+=e.points;if(e.kind==='puzzle')r.puz++;if(e.kind==='lesson')r.les++}
+  const t={};const row=id=>t[id]=t[id]||{puz:0,les:0,fam:0,w:0,d:0,l:0,pts:0};
+  for(const e of ev){const r=row(e.player);r.pts+=e.points;if(e.kind==='puzzle')r.puz++;if(e.kind==='lesson'){if(e.points===10)r.fam++;else r.les++}}
   for(const g of gs){if((g.moves||[]).length<2)continue;const W=row(g.white),B=row(g.black);
    if(g.result==='1-0'){W.w++;B.l++;W.pts+=CC.GAME_PTS.win;B.pts+=CC.GAME_PTS.loss}else if(g.result==='0-1'){B.w++;W.l++;B.pts+=CC.GAME_PTS.win;W.pts+=CC.GAME_PTS.loss}else{W.d++;B.d++;W.pts+=CC.GAME_PTS.draw;B.pts+=CC.GAME_PTS.draw}}
-  periodRows=players.map(p=>({...p,...(t[CC.idOf(p.name)]||{puz:0,les:0,w:0,d:0,l:0,pts:0})})).map(p=>({...p,points:p.pts}))
+  periodRows=players.map(p=>({...p,...(t[CC.idOf(p.name)]||{puz:0,les:0,fam:0,w:0,d:0,l:0,pts:0})})).map(p=>({...p,points:p.pts}))
    .sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name))}
  catch(e){console.warn(e);periodRows=null}}
 $('period').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;store.set('cc_lb_period',period);await loadPeriod();renderBoard()});
@@ -635,9 +636,9 @@ function renderPeriod(){const list=periodRows;
  const M=['🥇','🥈','🥉'],label=period==='today'?'today':'this week';
  const top=list.filter(p=>p.points>0).slice(0,3);
  $('podium').innerHTML=top.length?top.map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points '+label+'</small></span></div>').join(''):'<p class="muted" style="grid-column:1/-1;margin:0">No points '+label+' yet. Who will be first?</p>';
- $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, training games and games with friends. Homework points count in All time.';
- $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
- $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
+ $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, famous games, training games and games with friends. Homework and tournament prizes count in All time. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.';
+ $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Famous games</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
+ $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+(p.fam||0)+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
 function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide();renderTour()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
@@ -797,7 +798,9 @@ function drawWatch(){const g=W.g;let pos=parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPP
  if(!live){clearInterval(wPoll);clearInterval(wClock)}}
 
 
-$('lbRefresh').onclick=async()=>{await loadPlayers();await loadPeriod();renderAll()};
+var lbAt=null;
+$('lbRefresh').onclick=async()=>{const b=$('lbRefresh');if(b.disabled)return;b.disabled=true;b.classList.add('spin');b.querySelector('.lbTxt').textContent='Refreshing…';
+ try{await loadPlayers();await loadPeriod();renderAll()}finally{b.disabled=false;b.classList.remove('spin');b.querySelector('.lbTxt').textContent='Refresh'}};
 
 // ---- 100 tips, facts and quotes, sliding ----
 const SL=window.CHESS_SLIDES||TIPS.map(t=>({t:'tip',text:t})),SL_MS=9000,KINDS={tip:'💡 Coach\'s tip',fact:'🌍 Did you know?',quote:'💬 Famous quote'};
