@@ -409,6 +409,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .wnote{font-size:12px;color:var(--mute);margin-top:10px}
 .lbBtn.spin span[aria-hidden]{display:inline-block;animation:lbspin .8s linear infinite}@keyframes lbspin{to{transform:rotate(360deg)}}.lbBtn:disabled{opacity:.7;cursor:wait}
 .psBusy{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}
+.tSec{margin-top:4px}.tSec.more{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tSec h4{margin:0 0 10px;font:800 18px Archivo,sans-serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tSec h4 small{font:600 13px Inter,Archivo,sans-serif;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -522,15 +523,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612062129"></script>
-<script src="puzzles-data.js?v=202612062129"></script>
-<script src="learn-data.js?v=202612062129"></script>
-<script src="tips-data.js?v=202612062129"></script>
-<script src="db.js?v=202612062129"></script>
-<script src="live.js?v=202612062129"></script>
-<script src="share.js?v=202612062129"></script>
-<script src="engine.js?v=202612062129"></script>
-<script src="bot.js?v=202612062129"></script>
+<script src="supabase-config.js?v=202612062133"></script>
+<script src="puzzles-data.js?v=202612062133"></script>
+<script src="learn-data.js?v=202612062133"></script>
+<script src="tips-data.js?v=202612062133"></script>
+<script src="db.js?v=202612062133"></script>
+<script src="live.js?v=202612062133"></script>
+<script src="share.js?v=202612062133"></script>
+<script src="engine.js?v=202612062133"></script>
+<script src="bot.js?v=202612062133"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -684,12 +685,13 @@ var T={state:null,tp:[],games:[],last:[],at:0};
 const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
 const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
 async function loadTour(){if(!CC.online||!$('tourBody'))return;try{
- const st=await CC.rpc('cc_tourney_tick',{});T.state=st;const cur=st&&st.current,last=st&&st.last;
- const [tp,gs,ls]=await Promise.all([
-  cur?CC.read('tourney_players?tid=eq.'+cur.id+'&select=player,score,tb,byes,withdrawn,place,joined&order=score.desc,tb.desc,joined.asc'):[],
-  cur&&cur.status==='running'?CC.read('games?tid=eq.'+cur.id+'&select=id,white,black,round,status,result&order=round.asc'):[],
+ const st=await CC.rpc('cc_tourney_tick',{});T.state=st;const last=st&&st.last;
+ const list=await CC.read('tournaments?status=in.(open,running)&select=*&order=starts.asc').catch(()=>st&&st.current?[st.current]:[]);
+ const [items,ls]=await Promise.all([Promise.all(list.map(async t=>{const [tp,gs]=await Promise.all([
+   CC.read('tourney_players?tid=eq.'+t.id+'&select=player,score,tb,byes,withdrawn,place,joined&order=score.desc,tb.desc,joined.asc'),
+   t.status==='running'?CC.read('games?tid=eq.'+t.id+'&select=id,white,black,round,status,result&order=round.asc'):[]]);return {t,tp,games:gs}})),
   last?CC.read('tourney_players?tid=eq.'+last.id+'&select=player,score,tb,place&order=place.asc'):[]]);
- T.tp=tp;T.games=gs;T.last=ls;renderTour()}catch(e){console.warn('tournament',e);if(!T.state)$('tourBody').innerHTML='<p class="tMute">The Sunday tournament will appear here soon.</p>'}}
+ T.items=items;T.tp=items[0]?items[0].tp:[];T.games=items[0]?items[0].games:[];T.last=ls;renderTour()}catch(e){console.warn('tournament',e);if(!T.state)$('tourBody').innerHTML='<p class="tMute">The next tournament will appear here soon.</p>'}}
 function tourTable(rows,games,cur){const myId=me?CC.idOf(me):'';
  if(cur&&games.length){const pt=id=>games.reduce((t,g)=>g.status!=='finished'||!g.result||(g.white!==id&&g.black!==id)?t:t+(g.result==='1/2-1/2'?.5:(g.result==='1-0')===(g.white===id)?1:0),0);
   rows=rows.map(r=>({...r,score:(+r.byes||0)+pt(r.player)})).sort((a,b)=>b.score-a.score||b.tb-a.tb||String(a.joined).localeCompare(String(b.joined)))}
@@ -698,36 +700,44 @@ function tourTable(rows,games,cur){const myId=me?CC.idOf(me):'';
  return '<div class="tTable"><table><thead><tr><th>#</th><th>Player</th><th title="Won-drawn-lost">W-D-L</th><th>Pts</th></tr></thead><tbody>'+
   rows.map((r,i)=>{const p=tpl_(r.player),pl=r.place||i+1;return '<tr class="'+(r.player===myId?'me':'')+(r.withdrawn?' out':'')+'"><td>'+(pl<=3&&r.place?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td><span class="who">'+av(p)+esc(p.name)+(now(r.player)?' <i class="pl">playing</i>':'')+(r.withdrawn?' <i class="ab">missed a game</i>':'')+'</span></td><td>'+(games.length?rec(r.player):'')+'</td><td><b>'+half(r.score)+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
 // rounds really played: n players can meet at most n-1 different opponents (n with a bye), and nobody meets twice
-const tRounds=c=>{const n=T.tp.length;return c&&c.status==='running'&&n>=2?Math.min(c.rounds,n%2?n:n-1):c.rounds};
-function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const TD=T.state.current?new Date(T.state.current.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'}):'Sunday';{const hd=document.querySelector('#tour .tHead');if(hd&&T.state.current&&TD!=='Sunday'){hd.querySelector('h3').textContent=TD+' tournament';hd.querySelector('small').textContent='Extra tournament · '+tm(T.state.current.starts)+' · Swiss system · '+T.state.current.rounds+' rounds · '+T.state.current.minutes+' min per player · up to '+T.state.current.max_players+' players'}}const cur=T.state.current,last=T.state.last,myId=me?CC.idOf(me):'';
+const tRounds=(c,tp)=>{const n=(tp||T.tp).length;return c&&c.status==='running'&&n>=2?Math.min(c.rounds,n%2?n:n-1):c.rounds};
+const tDay=t=>new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'});
+const tName=t=>tDay(t)+' tournament';
+function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const items=T.items||[],last=T.state.last,myId=me?CC.idOf(me):'';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'});
  const left=ms=>{if(ms<=0)return 'now';const m=Math.round(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?'in '+d+' day'+(d>1?'s':'')+(h%24?' '+(h%24)+' h':''):h>=1?'in '+h+' h '+(m%60)+' min':'in '+m+' min'};
+ {const hd=document.querySelector('#tour .tHead');if(hd){hd.querySelector('h3').textContent=items.length>1?'Tournaments':items[0]?tName(items[0].t):'Sunday tournament';
+  hd.querySelector('small').textContent=items.length>1?items.length+' tournaments open · Swiss system · 4 rounds · up to 20 players':items[0]?(tDay(items[0].t)==='Sunday'?'Every Sunday at 10:00 am':'Extra tournament')+' · Swiss system · '+items[0].t.rounds+' rounds · '+items[0].t.minutes+' min per player · up to '+items[0].t.max_players+' players':'Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players'}}
  let h='';
- if(cur&&cur.status==='running'){
-  const g=T.games.find(x=>x.round===cur.round&&x.status==='active'&&(x.white===myId||x.black===myId)),mine=T.tp.find(r=>r.player===myId);
-  h+='<div class="tWhen live"><b><span class="lv">●</span> Live · Round '+cur.round+' of '+tRounds(cur)+'</b><span>'+cur.minutes+' min per player</span></div>';
-  if(g){const o=tpl_(g.white===myId?g.black:g.white);h+='<a class="tBtn" href="play.html?game='+g.id+'">▶ Play your game vs '+esc(o.name)+'</a>'}
-  else if(mine&&mine.withdrawn)h+='<p class="tIn">You missed a game.</p><button type="button" class="tBtn" data-t="back">I\'m back: pair me next round</button>';
-  else if(mine)h+='<p class="tIn">⏳ Waiting for the next round. It starts as soon as every game is finished.</p>';
-  else h+='<p class="tIn">Watch the live table! Next Sunday you can join too.</p>';
-  h+=tourTable(T.tp,T.games,cur);
- }else if(cur){
-  const inIt=T.tp.some(r=>r.player===myId),n=T.tp.length,full=n>=cur.max_players;
-  h+='<div class="tWhen"><b>'+day(cur.starts)+' · '+tm(cur.starts)+'</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
-  h+=inIt?'<p class="tIn ok">✅ You are in! Be online on '+day(cur.starts)+' at '+tm(cur.starts)+'. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave">Leave the tournament</button>'
-   :full?'<p class="tIn">The tournament is full ('+cur.max_players+' players). See you next Sunday!</p>'
-   :'<button type="button" class="tBtn" data-t="join">🏆 Join the '+TD+' tournament</button>';
-  h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
-  if(n)h+='<div class="tChips">'+T.tp.map(r=>{const p=tpl_(r.player);return '<span class="chip'+(r.player===myId?' me':'')+'">'+av(p)+esc(p.name)+'</span>'}).join('')+'</div>';
-  h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
-  if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last tournament: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
- }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
- const ct=cur&&cur.status==='running'?cur:last;
- box.innerHTML=h;tourShare(cur,last,myId,day)}
+ items.forEach(({t:cur,tp,games},k)=>{const TD=tDay(cur);
+  if(items.length>1)h+='<div class="tSec'+(k?' more':'')+'"><h4>🏆 '+esc(tName(cur))+'<small>'+cur.minutes+' min per player</small></h4>';
+  if(cur.status==='running'){
+   const g=games.find(x=>x.round===cur.round&&x.status==='active'&&(x.white===myId||x.black===myId)),mine=tp.find(r=>r.player===myId);
+   h+='<div class="tWhen live"><b><span class="lv">●</span> Live · Round '+cur.round+' of '+tRounds(cur,tp)+'</b><span>'+cur.minutes+' min per player</span></div>';
+   if(g){const o=tpl_(g.white===myId?g.black:g.white);h+='<a class="tBtn" href="play.html?game='+g.id+'">▶ Play your game vs '+esc(o.name)+'</a>'}
+   else if(mine&&mine.withdrawn)h+='<p class="tIn">You missed a game.</p><button type="button" class="tBtn" data-t="back" data-tid="'+cur.id+'">I\'m back: pair me next round</button>';
+   else if(mine)h+='<p class="tIn">⏳ Waiting for the next round. It starts as soon as every game is finished.</p>';
+   else h+='<p class="tIn">Watch the live table! You can join the next tournament.</p>';
+   h+=tourTable(tp,games,cur);
+  }else{
+   const inIt=tp.some(r=>r.player===myId),n=tp.length,full=n>=cur.max_players;
+   h+='<div class="tWhen"><b>'+day(cur.starts)+' · '+tm(cur.starts)+'</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
+   h+=inIt?'<p class="tIn ok">✅ You are in the '+esc(tName(cur))+'! Be online on '+day(cur.starts)+' at '+tm(cur.starts)+'. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave" data-tid="'+cur.id+'">Leave the '+esc(tName(cur))+'</button>'
+    :full?'<p class="tIn">The '+esc(tName(cur))+' is full ('+cur.max_players+' players).</p>'
+    :'<button type="button" class="tBtn" data-t="join" data-tid="'+cur.id+'">🏆 Join the '+esc(tName(cur))+'</button>';
+   h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
+   if(n)h+='<div class="tChips">'+tp.map(r=>{const p=tpl_(r.player);return '<span class="chip'+(r.player===myId?' me':'')+'">'+av(p)+esc(p.name)+'</span>'}).join('')+'</div>';
+  }
+  if(items.length>1)h+='</div>';
+ });
+ if(!items.length)h+='<p class="tMute">The next tournament will appear here soon.</p>';
+ else h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points in every tournament. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
+ if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last tournament: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
+ box.innerHTML=h;tourShare(items[0]?items[0].t:null,last,myId,day)}
 var tShareInfo=null,tHashDone=false;
 $('tCopy').onclick=async()=>{if(!tShareInfo)return;try{await navigator.clipboard.writeText(tShareInfo.url);toast('🔗 Link copied. Paste it anywhere!')}catch(e){prompt('Copy this link:',tShareInfo.url)}};
 
-function tourShare(cur,last,myId,day){const TD=new Date(cur.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'});const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
+function tourShare(cur,last,myId,day){const TD=cur?tDay(cur):'Sunday',others=(T.items||[]).slice(1).filter(x=>x.t.status==='open').map(x=>tName(x.t)+': '+day(x.t.starts)+' at '+tm(x.t.starts)+', '+x.t.minutes+' min per player');const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
  if(cur&&cur.status==='running'){const top=T.tp.slice(0,5).map((r,i)=>(i+1)+'. '+nm(r.player)+' · '+half(r.score)+(half(r.score)==='1'?' pt':' pts'));
   text='🏆 Kids Chess Club · '+TD+' tournament\n● LIVE · Round '+cur.round+' of '+tRounds(cur)+'\n\n'+top.join('\n')+'\n\nFollow the table live:';
   card={title:''+TD+' tournament 🏆',sub:'Live · '+day(cur.starts),big:cur.round+'/'+cur.rounds,bigLabel:'round · live · '+T.tp.length+' players',lines:top}}
@@ -740,14 +750,15 @@ function tourShare(cur,last,myId,day){const TD=new Date(cur.starts).toLocaleDate
  // plain text on purpose: WhatsApp's share page turns emojis into question marks
  if(cur.status==='running'){const md=Math.floor((Date.parse(cur.starts)+4*36e5)/864e5)*864e5-4*36e5,nextT=new Date(md+7*864e5+10*36e5).toISOString();
   inv='Kids Chess Club - '+TD+' Tournament is LIVE now (Round '+cur.round+' of '+tRounds(cur)+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join the '+TD+' tournament".'}
- else inv='You are invited to the Kids Chess Club '+TD+' Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, '+cur.minutes+' min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join the '+TD+' tournament".\n'+url;
+ else inv='You are invited to the Kids Chess Club '+TD+' Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, '+cur.minutes+' min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+(others.length?'\n\nAlso open:\n'+others.join('\n'):'')+'\n\nHow to join: open the link, log in and tap the Join button of the tournament.\n'+url;
  tShareInfo={text:inv,url};$('tWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}
 $('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
- let r='';try{r=await CC.rpc('cc_tourney_join',{p_name:me,p_pin:CC.pinOf(me),p_join:b.dataset.t!=='leave'})}catch(x){}
- toast({joined:'🏆 You are in! See you on Sunday'+(T.state&&T.state.current?' at '+tm(T.state.current.starts):'')+'.',left:'You left the tournament.',back:'Welcome back! You will be paired in the next round.',full:'Sorry, the tournament is full.',started:'The tournament has already started. Join next Sunday!'}[r]||'Something went wrong. Please try again.');
+ const it=(T.items||[]).find(x=>String(x.t.id)===b.dataset.tid),nmT=it?tName(it.t):'tournament';
+ let r='';try{r=await CC.rpc('cc_tourney_join_t',{p_name:me,p_pin:CC.pinOf(me),p_tid:+b.dataset.tid,p_join:b.dataset.t!=='leave'})}catch(x){}
+ toast({joined:'🏆 You are in the '+nmT+'! See you '+(it?new Date(it.t.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'})+' at '+tm(it.t.starts):'there')+'.',left:'You left the '+nmT+'.',back:'Welcome back! You will be paired in the next round.',full:'Sorry, the '+nmT+' is full.',started:'The '+nmT+' has already started. Join the next one!'}[r]||'Something went wrong. Please try again.');
  b.disabled=false;b.textContent=was;await loadTour()});
-setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-T.at>(T.state&&T.state.current&&T.state.current.status==='running'?10000:60000))){T.at=Date.now();loadTour()}},5000);
+setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-T.at>((T.items||[]).some(x=>x.t.status==='running')?10000:60000))){T.at=Date.now();loadTour()}},5000);
 setTimeout(()=>{T.at=Date.now();loadTour()},900);
 
 $('stations').addEventListener('click',async e=>{const b=e.target.closest('button');
