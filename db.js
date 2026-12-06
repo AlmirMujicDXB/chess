@@ -123,7 +123,7 @@
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || PTS.homeworkTask), 0);
     return puzzlePoints(s) + lessonCount(s.learned) * PTS.lesson + famousCount(s.learned) * PTS.famous + s.mem * PTS.memoryLevel + s.coord * PTS.raceSquare + hw
-      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw + tourneyBonus(s);
+      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw + tourneyBonus(s) + (s.bonus || 0);
   }
   // Monday 00:00 of this week, on this device's clock
   function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -227,7 +227,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen')
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned'));
       const me = ls.get('cc_student');
       list = list.map(p => p.name === me ? { ...p, ...best(p, localStats(p.name)), game: localStats(p.name).game } : p);
@@ -237,7 +238,7 @@
     const [gst, tpl] = await Promise.all([gameStats(), tourneyPlaces()]);
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
-        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [] };
+        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0 };
       return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });

@@ -189,6 +189,20 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .xp details.more{border:0;margin:0;padding:0}.xp details.more>summary{display:none}
 .xp .pc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .tbtns{display:inline-flex;gap:6px;margin-left:auto}.tbtns button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
+
+/* overview tables */
+.ovc{padding:16px 18px}.ovh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ovh h2{margin:0;font-size:19px}.ovh .small{margin:0}
+.ovcol{display:flex;flex-direction:column;gap:18px}.ovcol .card{margin:0}
+.otw{overflow-x:auto}
+.otb{width:100%;border-collapse:collapse;font-size:14px}
+.otb th{text-align:left;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.otb td{padding:8px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.otb .num{text-align:right;font-variant-numeric:tabular-nums}.otb tr.tdy td{background:light-dark(#fff6df,#2b2414)}
+.otb.key td:first-child{font-weight:700}.otb.key td b{font-size:16px}.ki{display:inline-block;width:26px}
+.otb .bar{display:inline-block;vertical-align:middle;width:calc(100% - 80px);min-width:60px;height:10px;border-radius:99px;background:var(--bg);overflow:hidden}.otb .bar i{display:block;height:100%;background:var(--c1);border-radius:99px}
+.otb .bv{display:inline-block;width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.who3{display:inline-flex;align-items:center;gap:8px;font-weight:700}.who3 .av{width:26px;height:26px;font-size:14px}
+.ovgrid{align-items:start}
 </style>
 </head>
 <body>
@@ -212,18 +226,22 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
    <button type="button" role="tab" data-tab="tr" aria-selected="false">🏆 Tournaments</button>
   </nav>
   <div data-pane="ov">
-  <div class="tiles" id="tiles"></div>
+  <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
+  <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
   <div class="ovgrid">
-   <div class="card"><h2>Club activity · last 14 days</h2><p class="muted small">Minutes on the platform per day (all students) and how many students were active.</p><div class="act14" id="act14"></div></div>
-   <div class="card"><h2>Weekly club summary</h2><p class="muted small">Practice players Ranjith and Eric (computer, beginner level) are not counted anywhere in the Coach's room.</p><p class="muted small">A short summary for the parents' WhatsApp group (no phone numbers).</p><pre class="sumtxt" id="clubSum"></pre>
-    <div class="mini"><button type="button" id="sumCopy">🔗 Copy text</button><a id="sumWa" target="_blank" rel="noopener" href="#"><i class="wadot"></i>WhatsApp</a></div></div>
-   <div class="card"><h2>Needs a nudge</h2><p class="muted small">Not active for 7 days or more. Send the parent a friendly reminder.</p><div id="nudge"></div></div>
-   <div class="card"><h2>Most active this week</h2><div id="topWeek"></div></div>
+   <div class="card ovc"><div class="ovh"><h2>Club activity · last 14 days</h2></div><div class="otw" id="ovAct"></div></div>
+   <div class="ovcol">
+    <div class="card ovc"><div class="ovh"><h2>Most active · last 7 days</h2></div><div class="otw" id="ovTop"></div></div>
+    <div class="card ovc"><div class="ovh"><h2>Needs a nudge</h2><span class="muted small">not active for 7+ days</span></div><div class="otw" id="ovNudge"></div></div>
+   </div>
   </div>
   <div class="ovgrid">
-  <div class="card ranking"><h2>New players</h2><div id="newest"></div></div>
-  <div class="card ranking"><h2>Points by student</h2><div id="ranking"></div></div>
+   <div class="card ovc"><div class="ovh"><h2>New players</h2></div><div class="otw" id="ovNew"></div></div>
+   <div class="card ovc"><div class="ovh"><h2>Points ranking</h2></div><div class="otw" id="ovPts"></div></div>
   </div>
+  <div class="card ovc"><div class="ovh"><h2>Weekly club summary</h2><span class="muted small">for the parents' WhatsApp group · no phone numbers</span></div><pre class="sumtxt" id="clubSum"></pre>
+   <div class="mini"><button type="button" id="sumCopy">🔗 Copy text</button><a id="sumWa" target="_blank" rel="noopener" href="#"><i class="wadot"></i>WhatsApp</a></div>
+   <p class="muted small" style="margin:10px 0 0">Practice players Ranjith and Eric (computer, beginner level) are not counted anywhere in the Coach's room.</p></div>
   </div>
   <div data-pane="st" hidden>
   <div class="toolbar">
@@ -318,7 +336,7 @@ async function load(){
 function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
  return '<div class="pb"><span>'+esc(label)+'</span><span class="tr" role="img" aria-label="'+esc(label+': '+txt)+'"><i style="width:'+pc+'%"></i></span><span class="v">'+esc(txt)+'</span></div>'}
 
-let ACT=[],GAMES=[],TOURS=[],TPL=[];
+let ACT=[],GAMES=[],TOURS=[],TPL=[],EVW=[];
 const openCards=new Set();
 function quick(p){const s=p.s,d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null;
  const st=online(p)?'<span class="ok">● Online now</span>':d===null?'<span class="warn">Never active</span>':d===0?'<span class="ok">Active today</span>':d>=7?'<span class="warn">Inactive '+d+' days</span>':'<span>Active '+d+' day'+(d>1?'s':'')+' ago</span>';
@@ -399,7 +417,7 @@ function render(){
  const so=$('sort').value;
  list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='time'?(a,b)=>b.time.week-a.time.week||b.time.total-a.time.total:so==='visits'?(a,b)=>b.today-a.today||b.week-a.week:so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
  renderTable(list,rank);
- $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+ $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});renderOverview()}
 
 async function open(pw,fromForm){pass=pw;const err=$('err');if(fromForm){$('loginBtn').disabled=true;err.textContent='Checking…'}
  try{await load();ss.set('cc_coach',pw);$('login').hidden=true;$('app').hidden=false;$('refreshBtn').hidden=false;$('outBtn').hidden=false;err.textContent=''}
@@ -460,23 +478,58 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 $('cards').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.more'))return;d.open?openCards.add(d.dataset.n):openCards.delete(d.dataset.n)},true);
 
 async function loadExtra(){
+ try{EVW=await CC.read('events?select=player,kind,points,at&kind=in.(puzzle,lesson)&at=gte.'+new Date(Date.now()-14*864e5).toISOString())}catch(e){console.warn('events',e);EVW=[]}
  try{GAMES=await CC.read('games?select=id,white,black,status,result,reason,moves,minutes,created,updated,tid,round&status=in.(finished,active)&order=updated.desc&limit=1000')}catch(e){console.warn('games',e)}
  try{TOURS=await CC.read('tournaments?select=*&order=starts.desc&limit=30');TPL=TOURS.length?await CC.read('tourney_players?select=*&tid=in.('+TOURS.map(t=>t.id).join(',')+')'):[]}catch(e){console.warn('tournaments',e);TOURS=[];TPL=[]}
  renderOverview();renderGames();renderTours()}
 
 // ---------- overview ----------
 function renderOverview(){if(!rows.length)return;
- const days=[];for(let i=13;i>=0;i--)days.push(dubaiDay(Date.now()-i*864e5));
- const per={};ACT.forEach(a=>{const d=per[a.day]=per[a.day]||{s:0,k:0};d.s+=a.seconds;d.k++});
- const mx=Math.max(1,...days.map(d=>(per[d]||{s:0}).s));
- $('act14').innerHTML=days.map((d,i)=>{const v=per[d]||{s:0,k:0},m=Math.round(v.s/60),dt=new Date(d+'T12:00:00Z');
-  return '<span class="'+(i===13?'td':'')+'" title="'+d+': '+m+' min, '+v.k+' students"><em>'+(m?m:'')+'</em><i style="height:'+(v.s/mx*100)+'%"></i><small class="d1">'+(i===13?'Tod':dt.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).slice(0,2))+'</small><small>'+dt.getUTCDate()+'</small><small class="k">'+(v.k?v.k+'👧':'')+'</small></span>'}).join('');
- const wk=rows.filter(p=>p.time.week>0).sort((a,b)=>b.time.week-a.time.week);
- $('topWeek').innerHTML=wk.length?wk.slice(0,6).map((p,i)=>'<div class="who2">'+avs(p)+'<div><b>'+(i+1)+'. '+esc(p.name)+'</b><small>'+p.s.solved.length+' puzzles · '+(p.s.wins+p.s.draws+p.s.losses)+' games</small></div><span class="r"><b>'+hm(p.time.week)+'</b></span></div>').join(''):'<p class="muted">No time recorded this week yet. Time is counted since the update on 6 Dec.</p>';
- const nud=rows.filter(p=>!p.last||Date.now()-Date.parse(p.last)>=7*864e5).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
- $('nudge').innerHTML=nud.length?nud.map(p=>{const d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null,ph=p.phone?'971'+p.phone.slice(1):'';
+ const now=Date.now(),D=864e5,today0=Date.parse(dubaiDay(now)+'T00:00:00+04:00'),wk0=now-7*D;
+ const days7=[];for(let i=6;i>=0;i--)days7.push(dubaiDay(now-i*D));
+ const ids=new Set(rows.map(p=>CC.idOf(p.name)));
+ const t7=p=>ACT.filter(a=>a.player===CC.idOf(p.name)&&days7.includes(a.day)).reduce((t,a)=>t+a.seconds,0);
+ const ev=EVW.filter(e=>ids.has(e.player)),evT=ev.filter(e=>Date.parse(e.at)>=today0);
+ const gm=GAMES.filter(g=>g.status==='finished'&&(g.moves||[]).length>=2&&ids.has(g.white)&&ids.has(g.black)),gT=gm.filter(g=>Date.parse(g.updated)>=today0),g7=gm.filter(g=>Date.parse(g.updated)>=wk0);
+ const cnt=(a,f)=>a.filter(f).length,sum=f=>rows.reduce((t,p)=>t+f(p),0);
+ const R=[
+  ['👧','Active students',cnt(rows,p=>p.time.today>0||p.today>0),cnt(rows,p=>(p.last&&Date.parse(p.last)>=wk0)||t7(p)>0),rows.length+' registered'],
+  ['🟢','Online right now',cnt(rows,online),'',''],
+  ['⏱','Time on the platform',hm(sum(p=>p.time.today)),hm(sum(t7)),hm(sum(p=>p.time.total))],
+  ['👣','Visits',sum(p=>p.today),sum(p=>p.week),''],
+  ['🧩','Puzzles solved',cnt(evT,e=>e.kind==='puzzle'),cnt(ev,e=>e.kind==='puzzle'),sum(p=>p.s.solved.length)],
+  ['📚','Lessons finished',cnt(evT,e=>e.kind==='lesson'&&e.points!==10),cnt(ev,e=>e.kind==='lesson'&&e.points!==10),sum(p=>CC.lessonCount(p.s.learned))],
+  ['🎬','Famous games watched',cnt(evT,e=>e.kind==='lesson'&&e.points===10),cnt(ev,e=>e.kind==='lesson'&&e.points===10),sum(p=>(p.s.learned||[]).filter(x=>/^g\d+$/.test(x)).length)],
+  ['⚔️','Games between students',gT.length,g7.length,gm.length],
+  ['🏆','Sunday tournaments','','',cnt(TOURS,t=>t.status==='finished')+' played'],
+  ['🆕','New players',cnt(rows,p=>Date.parse(p.created)>=today0),cnt(rows,p=>Date.parse(p.created)>=wk0),'']];
+ $('ovKey').innerHTML='<table class="otb key"><thead><tr><th></th><th class="num">Today</th><th class="num">Last 7 days</th><th class="num">All time</th></tr></thead><tbody>'+
+  R.map(r=>'<tr><td><span class="ki">'+r[0]+'</span>'+r[1]+'</td><td class="num"><b>'+(r[2]===''?'–':r[2])+'</b></td><td class="num">'+(r[3]===''?'–':r[3])+'</td><td class="num">'+(r[4]===''?'–':r[4])+'</td></tr>').join('')+'</tbody></table>';
+ $('ovNote').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ // last 14 days
+ const per={};ACT.forEach(a=>{if(!ids.has(a.player))return;const d=per[a.day]=per[a.day]||{s:0,k:0};d.s+=a.seconds;d.k++});
+ const gd={};gm.forEach(g=>{const d=dubaiDay(Date.parse(g.updated));gd[d]=(gd[d]||0)+1});
+ const pd={};ev.forEach(e=>{if(e.kind==='puzzle'){const d=dubaiDay(Date.parse(e.at));pd[d]=(pd[d]||0)+1}});
+ const d14=[];for(let i=0;i<14;i++)d14.push(dubaiDay(now-i*D));const mx=Math.max(1,...d14.map(d=>(per[d]||{s:0}).s));
+ $('ovAct').innerHTML='<table class="otb"><thead><tr><th>Day</th><th class="num">Students</th><th>Time on the platform</th><th class="num">Puzzles</th><th class="num">Games</th></tr></thead><tbody>'+
+  d14.map((d,i)=>{const v=per[d]||{s:0,k:0},dt=new Date(d+'T12:00:00Z');
+   return '<tr'+(i===0?' class="tdy"':'')+'><td>'+(i===0?'<b>Today</b>':dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}))+'</td><td class="num">'+(v.k||'–')+'</td><td><span class="bar"><i style="width:'+(v.s/mx*100)+'%"></i></span><span class="bv">'+(v.s?hm(v.s):'–')+'</span></td><td class="num">'+(i<7?(pd[d]||'–'):'·')+'</td><td class="num">'+(gd[d]||'–')+'</td></tr>'}).join('')+
+  '</tbody></table><p class="muted small" style="margin:8px 0 0">Time is recorded since 6 Dec. Puzzles are shown for the last 7 days.</p>';
+ // most active (last 7 days)
+ const top=rows.map(p=>({p,s:t7(p)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+ $('ovTop').innerHTML=top.length?'<table class="otb"><thead><tr><th>#</th><th>Student</th><th class="num">Time</th><th class="num">Puzzles</th><th class="num">Games</th></tr></thead><tbody>'+
+  top.map((x,i)=>{const id=CC.idOf(x.p.name);return '<tr><td>'+(i+1)+'</td><td><span class="who3">'+avs(x.p)+esc(x.p.name)+'</span></td><td class="num"><b>'+hm(x.s)+'</b></td><td class="num">'+cnt(ev,e=>e.player===id&&e.kind==='puzzle')+'</td><td class="num">'+cnt(g7,g=>g.white===id||g.black===id)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No time recorded in the last 7 days yet.</p>';
+ // needs a nudge
+ const nud=rows.filter(p=>!p.last||now-Date.parse(p.last)>=7*D).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
+ $('ovNudge').innerHTML=nud.length?'<table class="otb"><thead><tr><th>Student</th><th>Last active</th><th>Parent</th><th></th></tr></thead><tbody>'+nud.map(p=>{const d=p.last?Math.floor((now-Date.parse(p.last))/D):null,ph=p.phone?'971'+p.phone.slice(1):'';
   const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
-  return '<div class="who2">'+avs(p)+'<div><b>'+esc(p.name)+'</b><small>'+(d===null?'never active':'last active '+d+' days ago')+'</small></div><span class="r">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'<small class="muted">no mobile</small>')+'</span></div>'}).join(''):'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
+  return '<tr><td><span class="who3">'+avs(p)+esc(p.name)+'</span></td><td><span class="pill bad">'+(d===null?'never':d+' days ago')+'</span></td><td class="muted">'+(esc(fmtPhone(p.phone))||'no mobile')+'</td><td class="num">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
+ // new players
+ const nw=[...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)).slice(0,8);
+ $('ovNew').innerHTML='<table class="otb"><thead><tr><th>Student</th><th>Mobile</th><th class="num">Joined</th><th class="num">Points</th></tr></thead><tbody>'+nw.map(p=>'<tr><td><span class="who3">'+avs(p)+esc(p.name)+(isNew(p)?' <span class="newtag">NEW</span>':'')+'</span></td><td class="muted">'+(esc(fmtPhone(p.phone))||'–')+'</td><td class="num">'+new Date(p.created).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</td><td class="num">'+p.points+'</td></tr>').join('')+'</tbody></table>';
+ // points ranking
+ const bp=[...rows].sort((a,b)=>b.points-a.points).slice(0,10),pm=Math.max(1,...bp.map(p=>p.points));
+ $('ovPts').innerHTML='<table class="otb"><thead><tr><th>#</th><th>Student</th><th></th><th class="num">Points</th></tr></thead><tbody>'+bp.map((p,i)=>'<tr><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td><span class="who3">'+avs(p)+esc(p.name)+'</span></td><td style="width:40%"><span class="bar"><i style="width:'+(p.points/pm*100)+'%"></i></span></td><td class="num"><b>'+p.points+'</b></td></tr>').join('')+'</tbody></table>';
  $('clubSum').textContent=clubSummary();$('sumWa').href=waLink(clubSummary())}
 function clubSummary(){const wkStart=Date.now()-7*864e5;
  const act=rows.filter(p=>p.last&&Date.parse(p.last)>=wkStart).length,secs=rows.reduce((t,p)=>t+p.time.week,0);
