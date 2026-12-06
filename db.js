@@ -116,7 +116,7 @@
     return out;
   }
   // Sunday 14:58–19:30 Dubai time: pages keep the tournament moving
-  const tourneyWindow = () => { const d = new Date(Date.now() + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCDay() === 0 && m >= 898 && m <= 1170; };
+  const tourneyWindow = () => { const d = new Date(Date.now() + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCDay() === 0 && m >= 595 && m <= 1260; }; // Sunday 9:55–21:00 Dubai
   const GAME_PTS = { win: 200, draw: 100, loss: 50, shortDraw: -500 };
   // A draw agreed before move 5 (fewer than 10 half-moves) is treated as trying to farm points: -500 for both players
   const isShortDraw = g => g.result === '1/2-1/2' && g.reason === 'agreed' && (g.moves || []).length < 10;

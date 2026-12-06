@@ -450,7 +450,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
   </div></dialog>
   <div class="two">
    <div class="card tour" id="tour">
-    <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 3:00 pm · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
+    <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
     <div id="tourBody"><p class="tMute">Loading…</p></div>
     <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
    </div>
@@ -676,6 +676,7 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
   (items.length>1?'<span class="psDots">'+items.map((x,i)=>'<i class="'+(i===plIdx?'on':'')+(x.g?' game':'')+'"></i>').join('')+'</span>':'')}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick){plIdx++;renderPlaySlide()}},3000);
 // ---- Sunday tournament card (replaces the homework card) ----
+const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
 var T={state:null,tp:[],games:[],last:[],at:0};
 const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
 const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
@@ -705,8 +706,8 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   h+=tourTable(T.tp,T.games,cur);
  }else if(cur){
   const inIt=T.tp.some(r=>r.player===myId),n=T.tp.length,full=n>=cur.max_players;
-  h+='<div class="tWhen"><b>'+day(cur.starts)+' · 3:00 pm</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
-  h+=inIt?'<p class="tIn ok">✅ You are in! Be online on Sunday at 3 pm. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave">Leave the tournament</button>'
+  h+='<div class="tWhen"><b>'+day(cur.starts)+' · '+tm(cur.starts)+'</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
+  h+=inIt?'<p class="tIn ok">✅ You are in! Be online on '+day(cur.starts)+' at '+tm(cur.starts)+'. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave">Leave the tournament</button>'
    :full?'<p class="tIn">The tournament is full ('+cur.max_players+' players). See you next Sunday!</p>'
    :'<button type="button" class="tBtn" data-t="join">🏆 Join Sunday\'s tournament</button>';
   h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
@@ -724,19 +725,19 @@ function tourShare(cur,last,myId,day){const url=location.origin+location.pathnam
   card={title:'Sunday tournament 🏆',sub:'Live · '+day(cur.starts),big:cur.round+'/'+cur.rounds,bigLabel:'round · live · '+T.tp.length+' players',lines:top}}
  else if(cur){const inIt=T.tp.some(r=>r.player===myId),n=T.tp.length;
   const lw=last&&T.last.length?'Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+nm(r.player)).join(' '):'';
-  text='🏆 Kids Chess Club · Sunday tournament\n'+day(cur.starts)+' at 3:00 pm (Dubai)\nSwiss system · 4 rounds · 15 min per player\n'+(inIt&&me?me+' is playing! ':'')+n+'/'+cur.max_players+' players signed up\n🥇 +500 · 🥈 +300 · 🥉 +200 points'+(lw?'\n'+lw:'')+'\n\nJoin here:';
-  card={title:'Sunday tournament 🏆',sub:day(cur.starts)+' · 3:00 pm',big:n+'/'+cur.max_players,bigLabel:'players signed up',lines:[(inIt&&me?me+' is playing!':'Join the tournament!'),'Swiss · 4 rounds · 15 min per player','🥇 +500 · 🥈 +300 · 🥉 +200 points'].concat(lw?[lw]:[])}}
+  text='🏆 Kids Chess Club · Sunday tournament\n'+day(cur.starts)+' at '+tm(cur.starts)+' (Dubai)\nSwiss system · 4 rounds · 15 min per player\n'+(inIt&&me?me+' is playing! ':'')+n+'/'+cur.max_players+' players signed up\n🥇 +500 · 🥈 +300 · 🥉 +200 points'+(lw?'\n'+lw:'')+'\n\nJoin here:';
+  card={title:'Sunday tournament 🏆',sub:day(cur.starts)+' · '+tm(cur.starts),big:n+'/'+cur.max_players,bigLabel:'players signed up',lines:[(inIt&&me?me+' is playing!':'Join the tournament!'),'Swiss · 4 rounds · 15 min per player','🥇 +500 · 🥈 +300 · 🥉 +200 points'].concat(lw?[lw]:[])}}
  const a=$('tShare');if(!a)return;if(!cur){a.hidden=true;return}a.hidden=false;
- const when=t=>day(t)+' at 3:00 pm (Dubai time)',n=T.tp.length;let inv;
+ const when=t=>day(t)+' at '+tm(t)+' (Dubai time)',n=T.tp.length;let inv;
  // plain text on purpose: WhatsApp's share page turns emojis into question marks
- if(cur.status==='running'){const nextT=new Date(Date.parse(cur.starts)+7*864e5).toISOString();
+ if(cur.status==='running'){const md=Math.floor((Date.parse(cur.starts)+4*36e5)/864e5)*864e5-4*36e5,nextT=new Date(md+7*864e5+10*36e5).toISOString();
   inv='Kids Chess Club - Sunday Tournament is LIVE now (Round '+cur.round+' of '+cur.rounds+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join Sunday\'s tournament".'}
  else inv='You are invited to the Kids Chess Club Sunday Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n'+url;
  tShareInfo={text:inv,url};$('tWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}
 $('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
  let r='';try{r=await CC.rpc('cc_tourney_join',{p_name:me,p_pin:CC.pinOf(me),p_join:b.dataset.t!=='leave'})}catch(x){}
- toast({joined:'🏆 You are in! See you on Sunday at 3 pm.',left:'You left the tournament.',back:'Welcome back! You will be paired in the next round.',full:'Sorry, the tournament is full.',started:'The tournament has already started. Join next Sunday!'}[r]||'Something went wrong. Please try again.');
+ toast({joined:'🏆 You are in! See you on Sunday'+(T.state&&T.state.current?' at '+tm(T.state.current.starts):'')+'.',left:'You left the tournament.',back:'Welcome back! You will be paired in the next round.',full:'Sorry, the tournament is full.',started:'The tournament has already started. Join next Sunday!'}[r]||'Something went wrong. Please try again.');
  b.disabled=false;b.textContent=was;await loadTour()});
 setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-T.at>(T.state&&T.state.current&&T.state.current.status==='running'?10000:60000))){T.at=Date.now();loadTour()}},5000);
 setTimeout(()=>{T.at=Date.now();loadTour()},900);
@@ -830,7 +831,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 3 pm · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }

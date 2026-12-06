@@ -420,6 +420,7 @@ else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{
 // ================= Coach tabs: overview, games, tournaments, replay =================
 // WhatsApp's share page breaks emojis, so texts sent through it are plain
 const plainText=t=>t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/^ +/gm,'').replace(/ {2,}/g,' ');
+const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
 const pid=id=>rows.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#8a978f'};
 const avs=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span>';
 const waLink=(text,phone)=>'https://api.whatsapp.com/send?'+(phone?'phone='+phone+'&':'')+'text='+encodeURIComponent(text);
@@ -447,7 +448,7 @@ function renderOverview(){if(!rows.length)return;
  $('topWeek').innerHTML=wk.length?wk.slice(0,6).map((p,i)=>'<div class="who2">'+avs(p)+'<div><b>'+(i+1)+'. '+esc(p.name)+'</b><small>'+p.s.solved.length+' puzzles · '+(p.s.wins+p.s.draws+p.s.losses)+' games</small></div><span class="r"><b>'+hm(p.time.week)+'</b></span></div>').join(''):'<p class="muted">No time recorded this week yet. Time is counted since the update on 6 Dec.</p>';
  const nud=rows.filter(p=>!p.last||Date.now()-Date.parse(p.last)>=7*864e5).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
  $('nudge').innerHTML=nud.length?nud.map(p=>{const d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null,ph=p.phone?'971'+p.phone.slice(1):'';
-  const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 3 pm are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
+  const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
   return '<div class="who2">'+avs(p)+'<div><b>'+esc(p.name)+'</b><small>'+(d===null?'never active':'last active '+d+' days ago')+'</small></div><span class="r">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'<small class="muted">no mobile</small>')+'</span></div>'}).join(''):'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
  $('clubSum').textContent=clubSummary();$('sumWa').href=waLink(clubSummary())}
 function clubSummary(){const wkStart=Date.now()-7*864e5;
@@ -458,7 +459,7 @@ function clubSummary(){const wkStart=Date.now()-7*864e5;
  const nextT=TOURS.find(t=>t.status==='open');
  const L=['Kids Chess Club - weekly summary','','Active students this week: '+act+' of '+rows.length,'Time on the platform: '+hm(secs),'Games played between students: '+gw,'','Top 3 on the leaderboard:',...top.map((p,i)=>(i+1)+'. '+p.name+' - '+p.points+' points')];
  if(win.length)L.push('','Last Sunday tournament:',...win.map(r=>['1st','2nd','3rd'][r.place-1]+' '+pid(r.player).name+' ('+half(r.score)+' pts)'));
- if(nextT)L.push('','Next tournament: '+new Date(nextT.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'})+' at 3:00 pm. Sign up on the homepage!');
+ if(nextT)L.push('','Next tournament: '+new Date(nextT.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'})+' at '+tm(nextT.starts)+'. Sign up on the homepage!');
  L.push('','Keep training! '+location.origin+location.pathname.replace(/coach\.html$/,''));return L.join('\n')}
 $('sumCopy').onclick=async()=>{try{await navigator.clipboard.writeText(clubSummary());toast('Summary copied.')}catch(e){}};
 
@@ -483,7 +484,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]')
 // ---------- tournaments ----------
 let trSel=null;
 function renderTours(){
- if(!TOURS.length){$('trList').innerHTML='<p class="muted">No tournaments yet. The first one is every Sunday at 3 pm.</p>';return}
+ if(!TOURS.length){$('trList').innerHTML='<p class="muted">No tournaments yet. There is one every Sunday at 10 am.</p>';return}
  const shown=TOURS.filter(t=>t.status!=='cancelled'||TPL.some(r=>r.tid===t.id));
  if(trSel===null){const f=shown.find(t=>t.status==='running')||shown.find(t=>t.status==='finished')||shown[0];trSel=f?f.id:null}
  $('trList').innerHTML=shown.map(t=>{const ps=TPL.filter(r=>r.tid===t.id),w=ps.find(r=>r.place===1);
@@ -491,14 +492,14 @@ function renderTours(){
  const t=TOURS.find(x=>x.id===trSel);if(!t)return;
  const ps=TPL.filter(r=>r.tid===t.id).sort((a,b)=>(a.place||99)-(b.place||99)||b.score-a.score||b.tb-a.tb),gs=GAMES.filter(g=>g.tid===t.id);
  const rec=id=>{let w=0,d=0,l=0;gs.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)).forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===id))w++;else l++});return w+'-'+d+'-'+l};
- let h='<h2>'+new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · 3:00 pm</h2><p class="muted small">Swiss · '+t.rounds+' rounds · '+t.minutes+' min · '+ps.length+'/'+t.max_players+' players · '+(t.status==='running'?'round '+t.round+' now':t.status)+'</p>';
+ let h='<h2>'+new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+tm(t.starts)+'</h2><p class="muted small">Swiss · '+t.rounds+' rounds · '+t.minutes+' min · '+ps.length+'/'+t.max_players+' players · '+(t.status==='running'?'round '+t.round+' now':t.status)+'</p>';
  h+=ps.length?'<table class="ttab"><thead><tr><th>#</th><th>Player</th><th>W-D-L</th><th class="n">Pts</th><th class="n">Tie-break</th></tr></thead><tbody>'+ps.map((r,i)=>{const P=pid(r.player),pl=r.place||i+1;
   return '<tr><td>'+(r.place&&pl<=3?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td>'+esc(P.name)+(r.withdrawn?' <small class="muted">(missed a game)</small>':'')+(r.byes?' <small class="muted">(bye)</small>':'')+'</td><td>'+rec(r.player)+'</td><td class="n"><b>'+half(r.score)+'</b></td><td class="n">'+half(r.tb)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Nobody has signed up yet.</p>';
  for(let r=1;r<=t.round;r++){const rg=gs.filter(g=>g.round===r);if(rg.length)h+='<div class="rnd"><h3>Round '+r+'</h3>'+rg.map(gameLine).join('')+'</div>'}
  if(ps.length&&t.status==='finished'){const txt=tourText(t,ps);h+='<div class="mini"><button type="button" id="trCopy">🔗 Copy results</button><a target="_blank" rel="noopener" href="'+waLink(txt)+'"><i class="wadot"></i>Share results</a></div>'}
  $('trDetail').innerHTML=h;const c=$('trCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(tourText(t,ps));toast('Results copied.')}catch(e){}}}
 function tourText(t,ps){return ['Kids Chess Club - Sunday Tournament results','Sunday '+new Date(t.starts).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+ps.length+' players','',
- ...ps.map((r,i)=>(r.place||i+1)+'. '+pid(r.player).name+' - '+half(r.score)+' pts'),'','Well done everyone! Next tournament: Sunday at 3:00 pm.',location.origin+location.pathname.replace(/coach\.html$/,'')+'#tour'].join('\n')}
+ ...ps.map((r,i)=>(r.place||i+1)+'. '+pid(r.player).name+' - '+half(r.score)+' pts'),'','Well done everyone! Next tournament: Sunday at 10:00 am.',location.origin+location.pathname.replace(/coach\.html$/,'')+'#tour'].join('\n')}
 $('trList').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;trSel=+b.dataset.t;renderTours()});
 
 // ---------- replay viewer ----------
