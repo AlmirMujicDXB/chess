@@ -208,6 +208,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .tcBtn small{display:block;font:600 14px Inter,Archivo,sans-serif;opacity:.85;margin-top:2px}.tcBtn .ar{font:400 26px Archivo,sans-serif;line-height:1}
 .focus{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.focus li{padding:9px 12px;border-radius:10px;background:light-dark(#f3f6f3,#1c2a22);font-size:14px;line-height:1.45}.focus li.hot{background:light-dark(#fdecea,#3a1f1c);border-left:4px solid #c0392b}.focus li.mid{background:light-dark(#fff4e0,#33291a);border-left:4px solid #e08e0b}.focus li.ok{border-left:4px solid #1f6b45}
 .cvb{font-size:12px;font-weight:800;white-space:nowrap}.cvw{display:flex;align-items:center;gap:8px;min-width:200px}.cvt{flex:0 0 90px;height:8px;border-radius:99px;background:light-dark(#e6ece7,#2a3a30);overflow:hidden}.cvt i{display:block;height:100%;background:#1f6b45;border-radius:99px}.cvt i.mid{background:#e08e0b}.cvt i.hot{background:#c0392b}.cov small{font-size:12px}
+.wbn>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wbn>summary::-webkit-details-marker{display:none}.wbn>summary h2{margin:0}.wbnTog{margin-left:auto;font-size:18px;transition:transform .2s}.wbn[open] .wbnTog{transform:rotate(180deg)}.wbn[open]>summary{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -233,7 +234,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="ov">
   <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
   <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
-  <div class="card ovc"><div class="ovh"><h2>🧭 What to build next</h2><span class="muted small">how far the furthest students got in each part of the site</span></div><div id="ovFocus"></div><div class="otw" id="ovCov"></div></div>
+  <details class="card ovc wbn" id="wbn"><summary class="ovh"><h2>🧭 What to build next</h2><span class="muted small" id="wbnSum">how far the furthest students got in each part of the site</span><span class="wbnTog" aria-hidden="true">▾</span></summary><div id="ovFocus"></div><div class="otw" id="ovCov"></div></details>
   <div class="ovgrid">
    <div class="card ovc"><div class="ovh"><h2>Club activity · last 14 days</h2></div><div class="otw" id="ovAct"></div></div>
    <div class="ovcol">
@@ -286,13 +287,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612062148"></script>
-<script src="puzzles-data.js?v=202612062148"></script>
-<script src="learn-data.js?v=202612062148"></script>
-<script src="db.js?v=202612062148"></script>
-<script src="share.js?v=202612062148"></script>
-<script src="engine.js?v=202612062148"></script>
-<script src="bot.js?v=202612062148"></script>
+<script src="supabase-config.js?v=202612062155"></script>
+<script src="puzzles-data.js?v=202612062155"></script>
+<script src="learn-data.js?v=202612062155"></script>
+<script src="db.js?v=202612062155"></script>
+<script src="share.js?v=202612062155"></script>
+<script src="engine.js?v=202612062155"></script>
+<script src="bot.js?v=202612062155"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -493,6 +494,7 @@ async function loadExtra(){
 
 // ===== What to build next: for every part of the site, how close the furthest students are to the end =====
 function renderCoverage(){
+ {const d=$('wbn');if(d&&!d.dataset.init){d.dataset.init=1;try{d.open=localStorage.getItem('cc_wbn_open')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cc_wbn_open',d.open?'1':'0')}catch(e){}})}}
  const P=window.PUZZLES||[],C=window.COURSES||{},n=rows.length,wk0=Date.now()-7*864e5;
  const A=[];
  const add=(icon,area,section,total,done,where)=>{const per=rows.map(p=>({p,d:Math.min(total,done(p))})).sort((a,b)=>b.d-a.d);
@@ -523,6 +525,7 @@ function renderCoverage(){
  if(rec&&rec.s.coord)f+='<li><b>🎯 Coordinates race record:</b> '+esc(rec.name)+' with '+rec.s.coord+' squares.</li>';
  f+='</ul>';
  $('ovFocus').innerHTML=f;
+ {const hot=A.filter(x=>lvl(x)===3).length,mid=A.filter(x=>lvl(x)===2).length;$('wbnSum').textContent=hot||mid?(hot?'🔴 '+hot+' to add now':'')+(hot&&mid?' · ':'')+(mid?'🟠 '+mid+' soon':''):'🟢 nothing running out'}
  $('ovCov').innerHTML='<table class="otb cov"><thead><tr><th>Part of the site</th><th class="num">Available</th><th>Furthest student</th><th class="num">Past 80%</th><th class="num">Finished</th><th class="num">Started</th><th>Status</th></tr></thead><tbody>'+
   A.map(x=>{const v=Math.round(pc(x)*100);return '<tr><td>'+x.icon+' <b>'+esc(x.area)+'</b><br><small class="muted">'+esc(x.section)+'</small></td><td class="num">'+x.total+'</td><td><span class="cvw"><span class="cvt"><i style="width:'+v+'%" class="'+(lvl(x)===3?'hot':lvl(x)===2?'mid':'')+'"></i></span><span>'+x.best.d+'/'+x.total+' · '+who(x)+'</span></span></td><td class="num">'+x.near+'</td><td class="num">'+x.fin+'</td><td class="num">'+x.started+' of '+n+'</td><td>'+badge(x)+'</td></tr>'}).join('')+'</tbody></table>';
 }
