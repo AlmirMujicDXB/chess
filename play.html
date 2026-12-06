@@ -180,6 +180,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script src="supabase-config.js"></script>
 <script src="db.js"></script>
 <script src="engine.js"></script>
+<script src="bot.js"></script>
 <script src="share.js"></script>
 <script>
 {
@@ -264,7 +265,7 @@ const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resi
 $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;
  try{
   if(b.dataset.pick){picking=picking===b.dataset.pick?null:b.dataset.pick;renderLobby();return}
-  if(b.dataset.ch){picking=null;const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch,p_minutes:+b.dataset.min});if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
+  if(b.dataset.ch){picking=null;const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch,p_minutes:+b.dataset.min});if(id&&window.CCBot&&CCBot.isBot(b.dataset.ch)){location.href='play.html?game='+id;return}if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
   else if(b.dataset.acc){if(await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.acc,p_answer:'accept'})){await refresh();openGame(+b.dataset.acc);return}}
   else if(b.dataset.dec)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.dec,p_answer:'decline'});
   else if(b.dataset.can)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.can,p_answer:'cancel'});
@@ -353,13 +354,29 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
  else if(myTurn()){st.className='status '+(inCheck(pos)?'chk':'my');st.textContent=inCheck(pos)?'⚠️ Check! Your king is attacked. Save it!':'Your turn! Make a move.'}
  else{st.className='status';st.textContent='Waiting for '+o+' to move…'}
  $('resignBtn').hidden=g.status!=='active';$('resignBtn').textContent='Resign';delete $('resignBtn').dataset.sure;
- renderSides()}
+ renderSides();maybeBot()}
 
 $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if(!q||!G||sending)return;const s=+q.dataset.sq;
  if(!myTurn())return;const pos=G.pos;
  if(sel>=0){const m=legal(pos).filter(x=>x.from===sel&&x.to===s);if(m.length){await play(m.find(x=>!x.promo||x.promo==='q'));return}}
  const p=pos.b[s];sel=p&&colorOf(p)===G.color&&sel!==s?s:-1;renderGame()});
 
+// Practice players (Ranjith, Eric): when it is their turn, this page picks their move and sends it
+var botBusy=false;
+function botToMove(){if(!G||!G.data||!G.pos||G.data.status!=='active'||!window.CCBot)return null;const g=G.data,id=G.pos.turn==='w'?g.white:g.black;return CCBot.isBot(id)&&id!==myId?id:null}
+function maybeBot(){const id=botToMove();if(!id||botBusy||sending)return;botBusy=true;const gid=G.data.id,ply=G.data.moves.length;
+ setTimeout(async()=>{try{
+  if(!G||!G.data||G.data.id!==gid||G.data.moves.length!==ply||G.data.status!=='active')return;
+  const before=G.pos,m=CCBot.pick(before,id);if(!m)return;const u=uci(m),s=san(before,m),after=makeMove(before,m);
+  let result=null,reason=null;
+  if(isMate(after)){result=before.turn==='w'?'1-0':'0-1';reason='checkmate'}
+  else if(legal(after).length===0){result='1/2-1/2';reason='stalemate'}
+  else if(insufficient(after)){result='1/2-1/2';reason='draw'}
+  let ok=false;try{ok=await CC.rpc('cc_bot_move',{p_name:me,p_pin:pin,p_game:gid,p_ply:ply,p_move:u,p_fen:toFEN(after,ply+1),p_result:result,p_reason:reason})}catch(e){console.warn(e)}
+  if(ok&&G&&G.data&&G.data.id===gid){const g=G.data;G.pos=after;G.last=m;G.sans=G.sans.concat(s);G.data={...g,moves:g.moves.concat(u),turn_started:new Date().toISOString(),...(result?{status:'finished',result,reason}:{})};tick();renderGame()}
+ }finally{botBusy=false}
+ if(G&&G.data&&G.data.id===gid)await loadGame()},CCBot.thinkMs(G.pos))}
+setInterval(()=>{try{maybeBot()}catch(e){}},1000);
 async function play(m){const g=G.data,before=G.pos,ply=g.moves.length,u=uci(m),s=san(before,m),after=makeMove(before,m);
  let result=null,reason=null;
  if(isMate(after)){result=before.turn==='w'?'1-0':'0-1';reason='checkmate'}

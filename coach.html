@@ -215,7 +215,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div class="tiles" id="tiles"></div>
   <div class="ovgrid">
    <div class="card"><h2>Club activity · last 14 days</h2><p class="muted small">Minutes on the platform per day (all students) and how many students were active.</p><div class="act14" id="act14"></div></div>
-   <div class="card"><h2>Weekly club summary</h2><p class="muted small">A short summary for the parents' WhatsApp group (no phone numbers).</p><pre class="sumtxt" id="clubSum"></pre>
+   <div class="card"><h2>Weekly club summary</h2><p class="muted small">Practice players Ranjith and Eric (computer, beginner level) are not counted anywhere in the Coach's room.</p><p class="muted small">A short summary for the parents' WhatsApp group (no phone numbers).</p><pre class="sumtxt" id="clubSum"></pre>
     <div class="mini"><button type="button" id="sumCopy">🔗 Copy text</button><a id="sumWa" target="_blank" rel="noopener" href="#"><i class="wadot"></i>WhatsApp</a></div></div>
    <div class="card"><h2>Needs a nudge</h2><p class="muted small">Not active for 7 days or more. Send the parent a friendly reminder.</p><div id="nudge"></div></div>
    <div class="card"><h2>Most active this week</h2><div id="topWeek"></div></div>
@@ -268,6 +268,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 <script src="db.js"></script>
 <script src="share.js"></script>
 <script src="engine.js"></script>
+<script src="bot.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -292,7 +293,7 @@ function visitsBlock(p){const mx=Math.max(1,...p.visits);
 const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
 
 async function load(){
- const data=await CC.rpc('cc_coach',{p_pass:pass});
+ let data=await CC.rpc('cc_coach',{p_pass:pass});
  if(data===null)throw new Error('wrong');
  const [gst,tpl]=await Promise.all([CC.gameStats(),CC.tourneyPlaces()]);
  const d0=new Date();d0.setHours(0,0,0,0);const since=new Date(d0.getTime()-6*864e5);
@@ -304,6 +305,7 @@ async function load(){
  const dw=new Date(Date.now()+4*36e5);dw.setUTCDate(dw.getUTCDate()-((dw.getUTCDay()+6)%7));const weekD=dw.toISOString().slice(0,10);
  let act=[];try{act=await CC.read('activity?select=player,day,seconds')}catch(e){console.warn('activity',e)}
  ACT=act;const T={};for(const a of act){const t=T[a.player]=T[a.player]||{today:0,week:0,total:0,days:0};t.total+=a.seconds;t.days++;if(a.day>=weekD)t.week+=a.seconds;if(a.day===todayD)t.today+=a.seconds}
+ data=data.filter(p=>!(window.CCBot&&CCBot.isBot(p.name)));  // practice players are not counted in the coach's numbers
  rows=data.map(p=>{
   const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,shortDraws:0,...(gst[CC.idOf(p.name)]||{}),places:tpl[CC.idOf(p.name)]||[]};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||CC.PTS.homeworkTask),0);
