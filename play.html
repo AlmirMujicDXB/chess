@@ -129,6 +129,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tBanner{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;font-weight:800;font-size:14px;color:#5a3d00}.tBanner a{color:#1f6b45}.tBanner .tNext{display:block;margin-top:6px;padding:10px;border-radius:10px;background:#e3a72f;color:#1b1300;text-align:center;text-decoration:none}
 .pbusy{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:light-dark(#eef3ee,#1f2f26);color:var(--mute);white-space:nowrap}.pbusy.t{background:#fff1cf;color:#8a6100}
 .tnote{padding:12px 14px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;color:#5a3d00;font-size:14px;margin-bottom:12px}.tnote a{color:#1f6b45;font-weight:800}
+.rtg{font-weight:800;font-size:.85em;color:var(--mute);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -179,11 +180,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612062353"></script>
-<script src="db.js?v=202612062353"></script>
-<script src="engine.js?v=202612062353"></script>
-<script src="bot.js?v=202612062353"></script>
-<script src="share.js?v=202612062353"></script>
+<script src="supabase-config.js?v=202612070000"></script>
+<script src="db.js?v=202612070000"></script>
+<script src="engine.js?v=202612070000"></script>
+<script src="bot.js?v=202612070000"></script>
+<script src="share.js?v=202612070000"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -227,7 +228,7 @@ function captured(pos,color){ // pieces of `color` that are gone
 
 // ---------- data ----------
 var BUSY={};
-async function loadPlayers(){[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen&order=name'),CC.busyMap()])}
+async function loadPlayers(){loadMyLv();[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen,rating&order=name').catch(()=>CC.read('players?select=name,icon,color,last_seen&order=name')),CC.busyMap()])}
 async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
  games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
 async function ping(){if(document.hidden)return;try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
@@ -244,7 +245,7 @@ function renderLobby(){
  if(meBusy==='tournament')$('invites').insertAdjacentHTML('afterbegin','<div class="tnote">🏆 <b>The tournament is on.</b> Until it ends you can only play your tournament games, and they open here by themselves. When your game is finished you can watch the others. <a href="tournament.html">See the tournament</a></div>');
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||a.name.localeCompare(b.name));
  $('players').innerHTML=others.length?others.map(p=>{const id=CC.idOf(p.name),on=online(p);
-  return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+'</b><small>'+(on?'In the game room now':'Not here right now')+'</small></div>'+
+  return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+' <span class="rtg">⚡'+rtOf(p)+'</span></b><small>'+(CCBot.isBot(id)?'Level against you · ':'')+(on?'In the game room now':'Not here right now')+'</small></div>'+
    (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':BUSY[id]==='tournament'?'<span class="pbusy t">🏆 In the tournament</span>':BUSY[id]==='playing'?'<span class="pbusy">⚔️ Playing a game</span>':meBusy?'<span class="muted" style="font-size:13px">'+(meBusy==='tournament'?'After the tournament':'Finish your game first')+'</span>':on?(picking===id?'<span class="tc"><span class="muted" style="font-size:14px">How long?</span><button class="btn" data-ch="'+esc(id)+'" data-min="5">5 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="10">10 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="30">30 min</button></span>':'<button class="btn" data-pick="'+esc(id)+'">Challenge</button>'):'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
  $('mine').innerHTML=open.length?open.map(g=>{const o=P(opp(g));
   if(g.status==='active')return '<div class="row">'+av(o)+'<div class="tx"><b>vs '+esc(o.name)+'</b><br><span class="muted" style="font-size:14px">'+((g.moves||[]).length%2===(myColor(g)==='w'?0:1)?'Your turn!':'Their turn')+'</span></div><button class="btn" data-go="'+g.id+'">Continue</button></div>';
@@ -313,7 +314,7 @@ async function loadGame(first){if(!G)return;tourneyTick();let rows;try{rows=awai
 
 function myTurn(){return G&&G.data&&G.data.status==='active'&&G.pos.turn===G.color}
 function renderSides(){const g=G.data,o=P(opp(g)),mine=P(myId),oc=G.color==='w'?'b':'w';
- const side=(p,c,cls)=>'<div class="side'+(G.pos.turn===c&&g.status==='active'?' turn':'')+'">'+av(p)+'<b>'+esc(p.name)+'</b> <span class="muted" style="font-weight:600">'+(c==='w'?'White':'Black')+'</span><span class="cap">'+captured(G.pos,c==='w'?'b':'w')+'</span>'+(g.white_ms!=null?'<span class="clock" data-c="'+c+'"></span>':'')+'</div>';
+ const side=(p,c,cls)=>'<div class="side'+(G.pos.turn===c&&g.status==='active'?' turn':'')+'">'+av(p)+'<b>'+esc(p.name)+'</b> <span class="rtg">⚡'+rtOf(p)+'</span> <span class="muted" style="font-weight:600">'+(c==='w'?'White':'Black')+'</span><span class="cap">'+captured(G.pos,c==='w'?'b':'w')+'</span>'+(g.white_ms!=null?'<span class="clock" data-c="'+c+'"></span>':'')+'</div>';
  $('topSide').outerHTML=side(o,oc).replace('class="side','id="topSide" class="side');
  $('botSide').outerHTML=side(mine,G.color).replace('class="side','id="botSide" class="side');
  const oppOnline=online(o),longGone=o.last_seen&&Date.now()-Date.parse(o.last_seen)>125000;
@@ -370,6 +371,9 @@ $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if
 
 // Practice players (Ranjith, Eric, Kevin): when it is their turn, this page picks their move and sends it
 var botBusy=false;
+// ratings: a child's own; a practice player's level against me
+var MYLV={};async function loadMyLv(){if(!myId||!window.CCBot)return;try{(await CC.read('bot_elo?select=bot,elo&player=eq.'+encodeURIComponent(myId))).forEach(r=>{MYLV[r.bot]=r.elo;CCBot.setElo(r.bot,myId,r.elo)})}catch(e){}}
+function rtOf(p){const id=CC.idOf(p.name);if(window.CCBot&&CCBot.isBot(id))return MYLV[id]||CCBot.START[id]||1000;return p.rating||1000}
 // each practice player's level against this child (bot_elo, changed by the database after every game)
 var botLv={};async function botLevel(bot,kid){const k=bot+'|'+kid;if(botLv[k]&&Date.now()-botLv[k]<60000)return;botLv[k]=Date.now();try{const r=await CC.read('bot_elo?select=elo&bot=eq.'+encodeURIComponent(bot)+'&player=eq.'+encodeURIComponent(kid));if(r[0])CCBot.setElo(bot,kid,r[0].elo)}catch(e){}}
 setInterval(()=>{try{if(G&&G.data&&window.CCBot&&CCBot.warm&&(CCBot.isBot(G.data.white)||CCBot.isBot(G.data.black)))CCBot.warm()}catch(e){}},2000);

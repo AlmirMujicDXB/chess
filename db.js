@@ -251,7 +251,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus')
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned'));
       const me = ls.get('cc_student');
