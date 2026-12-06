@@ -36,9 +36,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .btn:disabled{opacity:.5}
 .err{min-height:22px;margin:10px 0 0;color:var(--red);font-weight:700}
 /* summary */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px;margin-bottom:18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.tile b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile b{display:block;font-size:24px;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile span{color:var(--mute);font-size:14px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
 .toolbar input,.toolbar select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 12px}
@@ -108,6 +108,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:600px){header h1{flex-basis:100%}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:100px minmax(0,1fr) 48px}}
 .tms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}.tms span{background:var(--soft,#f3f7f4);border-radius:10px;padding:7px 8px;text-align:center}.tms small{display:block;font-size:11px;color:var(--mute,#5b6b62);font-weight:700}.tms b{font-size:15px}
+/* ---- tabs ---- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;position:sticky;top:8px;z-index:5}
+.tabs button{flex:1 1 120px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:800 15px Archivo,sans-serif;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green,#1f6b45);color:#fff}
+.small{font-size:13px;margin:-6px 0 12px}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px;margin-bottom:18px}
+.ovgrid.tr2{grid-template-columns:minmax(260px,1fr) minmax(0,2fr)}
+@media(max-width:800px){.ovgrid.tr2{grid-template-columns:1fr}}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mini button,.mini a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer;text-decoration:none}
+.mini button:hover,.mini a:hover{border-color:var(--win);color:var(--win)}
+.wadot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#25d366}
+/* 14-day activity bars */
+.act14{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px}
+.act14 span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mute)}
+.act14 i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--c1);min-height:2px}
+.act14 small.d1{font-weight:700;color:var(--ink)}.act14 small.k{font-size:9px;letter-spacing:-.5px}
+.act14 em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink)}.act14 small{font-size:10px;white-space:nowrap}.act14 .td i{background:var(--c2)}
+.sumtxt{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:220px;overflow:auto;margin:0}
+.who2{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.who2:first-child{border-top:0}
+.who2 .av{width:34px;height:34px;font-size:18px}.who2 b{display:block}.who2 small{color:var(--mute)}.who2 .r{margin-left:auto}
+/* compact student cards */
+.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.pc{padding:14px}.pc .top{margin-bottom:8px}.pc h3{font-size:19px}.pc .av{width:44px;height:44px;font-size:24px}.pts b{font-size:24px}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+.quick span{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.quick .ok{background:light-dark(#e3f6ea,#173323);color:var(--win)}.quick .warn{background:light-dark(#fdeceb,#3a1d1b);color:#c0392b}
+details.more{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--mute);padding:6px 0;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:" ▾"}details.more[open]>summary::after{content:" ▴"}
+.pc .share{margin-top:10px;padding-top:10px}.pc .share a,.pc .share button{flex:1 1 120px;min-height:38px;font-size:13px}
+/* games list */
+.grow{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.grow .dt{color:var(--mute);font-size:12.5px}.grow .pl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.grow .pl b{font-weight:800}
+.grow .tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--bg)}.grow .tag.t{background:light-dark(#fff1cf,#3a2e10);color:#8a6100}.grow .tag.e{background:light-dark(#fdeceb,#3a1d1b);color:#c0392b}.grow .tag.lv{background:light-dark(#e3f6ea,#173323);color:var(--win)}
+.res{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbtn{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 13px Archivo,sans-serif;cursor:pointer}.rbtn:hover{border-color:var(--win);color:var(--win)}
+@media(max-width:560px){.grow{grid-template-columns:minmax(0,1fr) auto}.grow .dt{grid-column:1/-1}}
+/* tournaments */
+.trrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:8px;cursor:pointer;font:600 14px Archivo,sans-serif}
+.trrow.on{border-color:var(--win);box-shadow:0 0 0 2px light-dark(#cfe9da,#1d3a2a)}.trrow b{display:block;font-size:15px}.trrow small{color:var(--mute)}.trrow .st{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--bg)}
+.ttab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}.ttab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:4px 6px}
+.ttab td{padding:6px;border-top:1px solid var(--line)}.ttab td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rnd h3{font-size:15px;margin:12px 0 4px}
+/* replay viewer */
+#viewer{border:0;border-radius:18px;padding:0;max-width:min(940px,96vw);width:100%;background:var(--card);color:var(--ink)}
+#viewer::backdrop{background:rgba(10,20,14,.6)}
+.vw{padding:16px}.vhead{display:flex;align-items:center;gap:10px}.vhead b{font-size:18px}.vx{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+.vsub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.vbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}@media(max-width:720px){.vbody{grid-template-columns:1fr}}
+.vboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;align-self:start;border-radius:8px;overflow:hidden;border:6px solid #5b3a21}
+.vboard div{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden}.vboard .l{background:#f0d9b5}.vboard .d{background:#b58863}
+.vboard .lm::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.5)}.vboard img{width:88%;height:88%;object-fit:contain;position:relative;display:block}
+.vctl{display:flex;gap:6px}.vctl button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px Archivo,sans-serif;cursor:pointer}
+.vmoves{margin-top:10px;max-height:300px;overflow:auto;font-size:14px;line-height:1.9}
+.vmoves span{cursor:pointer;padding:2px 5px;border-radius:6px}.vmoves span.on{background:var(--win);color:#fff}.vmoves b{color:var(--mute);font-weight:700;margin-left:4px}
+.vres{margin-top:8px;font-weight:800}
 </style>
 </head>
 <body>
@@ -124,9 +181,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  </form>
 
  <section id="app" hidden>
+  <nav class="tabs" role="tablist" aria-label="Coach sections">
+   <button type="button" role="tab" data-tab="ov" aria-selected="true">📊 Overview</button>
+   <button type="button" role="tab" data-tab="st" aria-selected="false">👧 Students</button>
+   <button type="button" role="tab" data-tab="gm" aria-selected="false">♟️ Games</button>
+   <button type="button" role="tab" data-tab="tr" aria-selected="false">🏆 Tournaments</button>
+  </nav>
+  <div data-pane="ov">
   <div class="tiles" id="tiles"></div>
+  <div class="ovgrid">
+   <div class="card"><h2>Club activity · last 14 days</h2><p class="muted small">Minutes on the platform per day (all students) and how many students were active.</p><div class="act14" id="act14"></div></div>
+   <div class="card"><h2>Weekly club summary</h2><p class="muted small">A short summary for the parents' WhatsApp group (no phone numbers).</p><pre class="sumtxt" id="clubSum"></pre>
+    <div class="mini"><button type="button" id="sumCopy">🔗 Copy text</button><a id="sumWa" target="_blank" rel="noopener" href="#"><i class="wadot"></i>WhatsApp</a></div></div>
+   <div class="card"><h2>Needs a nudge</h2><p class="muted small">Not active for 7 days or more. Send the parent a friendly reminder.</p><div id="nudge"></div></div>
+   <div class="card"><h2>Most active this week</h2><div id="topWeek"></div></div>
+  </div>
+  <div class="ovgrid">
   <div class="card ranking"><h2>New players</h2><div id="newest"></div></div>
   <div class="card ranking"><h2>Points by student</h2><div id="ranking"></div></div>
+  </div>
+  </div>
+  <div data-pane="st" hidden>
   <div class="toolbar">
    <input id="search" type="search" placeholder="Search name or mobile…" aria-label="Search students">
    <select id="sort" aria-label="Sort students">
@@ -140,7 +215,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    <span class="note" id="updated"></span>
   </div>
   <div class="grid" id="cards"></div>
+  </div>
+  <div data-pane="gm" hidden>
+   <div class="card"><h2>Games between students</h2>
+    <div class="toolbar"><select id="gmWho" aria-label="Student"><option value="">All students</option></select>
+     <select id="gmType" aria-label="Type of game"><option value="">All games</option><option value="friend">Friend games</option><option value="tour">Tournament games</option><option value="live">Playing now</option></select>
+     <span class="note" id="gmCount"></span></div>
+    <div id="gmList"></div></div>
+  </div>
+  <div data-pane="tr" hidden>
+   <div class="ovgrid tr2"><div class="card"><h2>Sunday tournaments</h2><div id="trList"></div></div><div class="card" id="trDetail"><p class="muted">Pick a tournament.</p></div></div>
+  </div>
  </section>
+ <dialog id="viewer" aria-label="Game replay"><div class="vw">
+  <div class="vhead"><b id="vTitle"></b><button type="button" class="vx" id="vClose" aria-label="Close">✕</button></div>
+  <div class="vsub" id="vSub"></div>
+  <div class="vbody"><div class="vboard" id="vBoard"></div>
+   <div class="vside"><div class="vctl"><button type="button" data-v="first" aria-label="Start">⏮</button><button type="button" data-v="prev" aria-label="Back">◀</button><button type="button" data-v="play" id="vPlay" aria-label="Play">▶ Play</button><button type="button" data-v="next" aria-label="Forward">▶</button><button type="button" data-v="last" aria-label="End">⏭</button></div>
+    <div class="vmoves" id="vMoves"></div><div class="vres" id="vRes"></div>
+    <div class="mini"><button type="button" id="vCopy">🔗 Copy moves</button><a id="vWa" target="_blank" rel="noopener" href="#"><i class="wadot"></i>Send to parents</a></div></div></div>
+ </div></dialog>
 </div>
 
 <script src="supabase-config.js"></script>
@@ -148,6 +242,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script src="learn-data.js"></script>
 <script src="db.js"></script>
 <script src="share.js"></script>
+<script src="engine.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -183,7 +278,7 @@ async function load(){
  const dubai=t=>new Date(t+4*36e5).toISOString().slice(0,10),todayD=dubai(Date.now());
  const dw=new Date(Date.now()+4*36e5);dw.setUTCDate(dw.getUTCDate()-((dw.getUTCDay()+6)%7));const weekD=dw.toISOString().slice(0,10);
  let act=[];try{act=await CC.read('activity?select=player,day,seconds')}catch(e){console.warn('activity',e)}
- const T={};for(const a of act){const t=T[a.player]=T[a.player]||{today:0,week:0,total:0,days:0};t.total+=a.seconds;t.days++;if(a.day>=weekD)t.week+=a.seconds;if(a.day===todayD)t.today+=a.seconds}
+ ACT=act;const T={};for(const a of act){const t=T[a.player]=T[a.player]||{today:0,week:0,total:0,days:0};t.total+=a.seconds;t.days++;if(a.day>=weekD)t.week+=a.seconds;if(a.day===todayD)t.today+=a.seconds}
  rows=data.map(p=>{
   const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,shortDraws:0,...(gst[CC.idOf(p.name)]||{}),places:tpl[CC.idOf(p.name)]||[]};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||CC.PTS.homeworkTask),0);
@@ -191,11 +286,16 @@ async function load(){
   const v=V[CC.idOf(p.name)]||{days:[0,0,0,0,0,0,0],lastV:null};
   const last=[p.updated,p.last_seen,v.lastV].filter(Boolean).sort().pop();
   return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0),time:T[CC.idOf(p.name)]||{today:0,week:0,total:0,days:0}}});
- render();for(const k in photoCache)delete photoCache[k];prepPhotos()}
+ render();loadExtra();for(const k in photoCache)delete photoCache[k];prepPhotos()}
 
 function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
  return '<div class="pb"><span>'+esc(label)+'</span><span class="tr" role="img" aria-label="'+esc(label+': '+txt)+'"><i style="width:'+pc+'%"></i></span><span class="v">'+esc(txt)+'</span></div>'}
 
+let ACT=[],GAMES=[],TOURS=[],TPL=[];
+const openCards=new Set();
+function quick(p){const s=p.s,d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null;
+ const st=online(p)?'<span class="ok">● Online now</span>':d===null?'<span class="warn">Never active</span>':d===0?'<span class="ok">Active today</span>':d>=7?'<span class="warn">Inactive '+d+' days</span>':'<span>Active '+d+' day'+(d>1?'s':'')+' ago</span>';
+ return st+'<span>⏱ '+hm(p.time.week)+' this week</span><span>🧩 '+s.solved.length+'</span><span>📚 '+CC.lessonCount(s.learned)+'</span><span>⚔️ '+s.wins+'-'+s.draws+'-'+s.losses+'</span>'+(s.places.filter(x=>x<=3).length?'<span>🏆 '+s.places.filter(x=>x<=3).map(x=>['🥇','🥈','🥉'][x-1]).join('')+'</span>':'')}
 function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
  const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
   const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar((L.sets.length>1?L.name+' · ':'')+set,d,ids.length,d+'/'+ids.length))}
@@ -206,6 +306,8 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
   '<div><h3>'+esc(p.name)+(isNew(p)?'<span class="newtag">NEW</span>':'')+'</h3><div class="sub">#'+rank+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
   '<div class="pts"><b>'+p.points+'</b><span>points</span></div></div>'+
+  '<div class="quick">'+quick(p)+'</div>'+
+  '<details class="more" data-n="'+esc(p.name)+'"'+(openCards.has(p.name)?' open':'')+'><summary>Show details</summary>'+
   '<div class="contact"><span class="ph">'+(ph?'📱 '+esc(fmtPhone(ph)):'<span class="muted" style="font-size:14px;font-weight:600">No mobile number (registered before it was required)</span>')+'</span>'+
    (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
   '<div class="times"><span><small>Signed up</small><b>'+when(p.created)+'</b></span><span><small>Last active</small><b>'+(online(p)?'Now':when(p.last))+'</b><i>'+(online(p)?'':ago(p.last))+'</i></span></div>'+visitsBlock(p)+
@@ -222,14 +324,15 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   '<div class="sec">Where the points come from</div>'+
    '<div class="stack" role="img" aria-label="'+esc(p.parts.map(x=>x[0]+' '+x[1]).join(', '))+'">'+p.parts.map((x,i)=>x[1]?'<i style="flex:'+x[1]+';background:'+cols[i]+'" title="'+x[0]+': '+x[1]+'"></i>':'').join('')+'</div>'+
    '<div class="leg">'+p.parts.map((x,i)=>'<span><i style="background:'+cols[i]+'"></i>'+x[0]+' <b>'+x[1]+'</b></span>').join('')+'</div>'+
+  '</details>'+
   '<div class="share"><button class="wa" type="button" data-photo="'+esc(p.name)+'">📷 Share as photo</button>'+
-   '<a class="any" href="https://wa.me/'+(ph?wa:'')+'?text='+encodeURIComponent(report(p,rank))+'" target="_blank" rel="noopener">💬 Share as text</a></div>'+
+   '<a class="any" href="'+waLink(plainText(report(p,rank)),ph?wa:'')+'" target="_blank" rel="noopener">💬 Share as text</a></div>'+
  '</article>'}
 
 // A short progress report for parents (no phone numbers in it)
 function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'🏆 '+p.points+' points (#'+rank+' of '+rows.length+')'];
  const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
-  sets.push((L.sets.length>1?set:L.name)+' '+ids.filter(i=>s.solved.includes(i)).length+'/'+ids.length)}
+  sets.push((L.sets.length>1?'L'+L.level+'-'+set.replace('Set ',''):L.name)+' '+ids.filter(i=>s.solved.includes(i)).length+'/'+ids.length)}
  lines.push('🧩 Puzzles: '+s.solved.length+' solved ('+sets.join(', ')+')');
  lines.push('🧠 Memory game: '+MEM[s.mem]);
  lines.push('⚡ Coordinates race best: '+s.coord);
@@ -259,7 +362,8 @@ function render(){
  const active=rows.filter(p=>p.last&&Date.parse(p.last)>=week).length;
  const solved=rows.reduce((t,p)=>t+p.s.solved.length,0);
  const gamesPlayed=rows.reduce((t,p)=>t+p.s.wins+p.s.draws+p.s.losses,0)/2;
- $('tiles').innerHTML=[[rows.length,'students registered'],[rows.filter(p=>p.today).length,'visited today ('+rows.reduce((t,p)=>t+p.today,0)+' visits)'],[active,'active in the last 7 days'],[solved,'puzzles solved in total'],[Math.round(gamesPlayed),'games played between students']]
+ const tToday=rows.reduce((t,p)=>t+p.time.today,0),tWeek=rows.reduce((t,p)=>t+p.time.week,0),onNow=rows.filter(online).length;
+ $('tiles').innerHTML=[[rows.length,'students registered'],[onNow,'online right now'],[hm(tToday),'on the platform today ('+rows.filter(p=>p.time.today>0).length+' students)'],[hm(tWeek),'on the platform this week'],[rows.filter(p=>p.today).length,'visited today ('+rows.reduce((t,p)=>t+p.today,0)+' visits)'],[active,'active in the last 7 days'],[solved,'puzzles solved in total'],[Math.round(gamesPlayed),'games played between students']]
   .map(([v,t])=>'<div class="tile"><b>'+v+'</b><span>'+t+'</span></div>').join('');
  const max=Math.max(1,...byPts.map(p=>p.points));
  $('ranking').innerHTML=byPts.length?byPts.map(p=>'<div class="rk" title="'+esc(p.name)+': '+p.points+' points"><span class="nm">'+esc(p.name)+'</span><span class="tr"><i style="width:'+(p.points/max*100)+'%"></i></span><span class="v">'+p.points+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
@@ -312,6 +416,120 @@ function prepPhotos(){let i=0;const next=()=>{const p=rows[i++];if(!p||!window.C
 $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
 if(!CC.online)$('err').textContent='The online database is not configured.';
 else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{if(pass)load().catch(()=>{})},30000)}
+
+// ================= Coach tabs: overview, games, tournaments, replay =================
+// WhatsApp's share page breaks emojis, so texts sent through it are plain
+const plainText=t=>t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/^ +/gm,'').replace(/ {2,}/g,' ');
+const pid=id=>rows.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#8a978f'};
+const avs=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span>';
+const waLink=(text,phone)=>'https://api.whatsapp.com/send?'+(phone?'phone='+phone+'&':'')+'text='+encodeURIComponent(text);
+const dubaiDay=t=>new Date(t+4*36e5).toISOString().slice(0,10);
+const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
+let tab='ov';
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==tab)});
+$('cards').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.more'))return;d.open?openCards.add(d.dataset.n):openCards.delete(d.dataset.n)},true);
+
+async function loadExtra(){
+ try{GAMES=await CC.read('games?select=id,white,black,status,result,reason,moves,minutes,created,updated,tid,round&status=in.(finished,active)&order=updated.desc&limit=1000')}catch(e){console.warn('games',e)}
+ try{TOURS=await CC.read('tournaments?select=*&order=starts.desc&limit=30');TPL=TOURS.length?await CC.read('tourney_players?select=*&tid=in.('+TOURS.map(t=>t.id).join(',')+')'):[]}catch(e){console.warn('tournaments',e);TOURS=[];TPL=[]}
+ renderOverview();renderGames();renderTours()}
+
+// ---------- overview ----------
+function renderOverview(){if(!rows.length)return;
+ const days=[];for(let i=13;i>=0;i--)days.push(dubaiDay(Date.now()-i*864e5));
+ const per={};ACT.forEach(a=>{const d=per[a.day]=per[a.day]||{s:0,k:0};d.s+=a.seconds;d.k++});
+ const mx=Math.max(1,...days.map(d=>(per[d]||{s:0}).s));
+ $('act14').innerHTML=days.map((d,i)=>{const v=per[d]||{s:0,k:0},m=Math.round(v.s/60),dt=new Date(d+'T12:00:00Z');
+  return '<span class="'+(i===13?'td':'')+'" title="'+d+': '+m+' min, '+v.k+' students"><em>'+(m?m:'')+'</em><i style="height:'+(v.s/mx*100)+'%"></i><small class="d1">'+(i===13?'Tod':dt.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).slice(0,2))+'</small><small>'+dt.getUTCDate()+'</small><small class="k">'+(v.k?v.k+'👧':'')+'</small></span>'}).join('');
+ const wk=rows.filter(p=>p.time.week>0).sort((a,b)=>b.time.week-a.time.week);
+ $('topWeek').innerHTML=wk.length?wk.slice(0,6).map((p,i)=>'<div class="who2">'+avs(p)+'<div><b>'+(i+1)+'. '+esc(p.name)+'</b><small>'+p.s.solved.length+' puzzles · '+(p.s.wins+p.s.draws+p.s.losses)+' games</small></div><span class="r"><b>'+hm(p.time.week)+'</b></span></div>').join(''):'<p class="muted">No time recorded this week yet. Time is counted since the update on 6 Dec.</p>';
+ const nud=rows.filter(p=>!p.last||Date.now()-Date.parse(p.last)>=7*864e5).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
+ $('nudge').innerHTML=nud.length?nud.map(p=>{const d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null,ph=p.phone?'971'+p.phone.slice(1):'';
+  const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 3 pm are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
+  return '<div class="who2">'+avs(p)+'<div><b>'+esc(p.name)+'</b><small>'+(d===null?'never active':'last active '+d+' days ago')+'</small></div><span class="r">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'<small class="muted">no mobile</small>')+'</span></div>'}).join(''):'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
+ $('clubSum').textContent=clubSummary();$('sumWa').href=waLink(clubSummary())}
+function clubSummary(){const wkStart=Date.now()-7*864e5;
+ const act=rows.filter(p=>p.last&&Date.parse(p.last)>=wkStart).length,secs=rows.reduce((t,p)=>t+p.time.week,0);
+ const gw=GAMES.filter(g=>g.status==='finished'&&Date.parse(g.updated)>=wkStart&&(g.moves||[]).length>=2).length;
+ const top=[...rows].sort((a,b)=>b.points-a.points).slice(0,3);
+ const lastT=TOURS.find(t=>t.status==='finished'),win=lastT?TPL.filter(r=>r.tid===lastT.id&&r.place&&r.place<=3).sort((a,b)=>a.place-b.place):[];
+ const nextT=TOURS.find(t=>t.status==='open');
+ const L=['Kids Chess Club - weekly summary','','Active students this week: '+act+' of '+rows.length,'Time on the platform: '+hm(secs),'Games played between students: '+gw,'','Top 3 on the leaderboard:',...top.map((p,i)=>(i+1)+'. '+p.name+' - '+p.points+' points')];
+ if(win.length)L.push('','Last Sunday tournament:',...win.map(r=>['1st','2nd','3rd'][r.place-1]+' '+pid(r.player).name+' ('+half(r.score)+' pts)'));
+ if(nextT)L.push('','Next tournament: '+new Date(nextT.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'})+' at 3:00 pm. Sign up on the homepage!');
+ L.push('','Keep training! '+location.origin+location.pathname.replace(/coach\.html$/,''));return L.join('\n')}
+$('sumCopy').onclick=async()=>{try{await navigator.clipboard.writeText(clubSummary());toast('Summary copied.')}catch(e){}};
+
+// ---------- games ----------
+function gameLine(g){const w=pid(g.white),b=pid(g.black),n=(g.moves||[]).length,early=CC.isShortDraw(g);
+ const res=g.status==='active'?'<span class="tag lv">● playing</span>':'<span class="res">'+(g.result==='1/2-1/2'?'½-½':g.result||'')+'</span>';
+ return '<div class="grow"><span class="dt">'+new Date(g.updated).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span>'+
+  '<span class="pl">⚪ <b>'+esc(w.name)+'</b> vs ⚫ <b>'+esc(b.name)+'</b>'+(g.tid?'<span class="tag t">🏆 R'+g.round+'</span>':'')+(early?'<span class="tag e">early draw −500</span>':'')+
+  '<small class="muted">'+(g.reason?esc(g.reason)+' · ':'')+Math.ceil(n/2)+(Math.ceil(n/2)===1?' move · ':' moves · ')+g.minutes+' min</small></span>'+res+
+  '<button type="button" class="rbtn" data-g="'+g.id+'">'+(n?'Replay':'View')+'</button></div>'}
+function renderGames(){const sel=$('gmWho'),v=sel.value;
+ sel.innerHTML='<option value="">All students</option>'+[...rows].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+esc(CC.idOf(p.name))+'">'+esc(p.name)+'</option>').join('');sel.value=v;
+ const who=sel.value,ty=$('gmType').value;
+ const list=GAMES.filter(g=>(!who||g.white===who||g.black===who)&&(!ty||(ty==='tour'?g.tid:ty==='friend'?!g.tid:g.status==='active')));
+ if(who){const P=pid(who);let w=0,d=0,l=0;list.filter(g=>g.status==='finished').forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===who))w++;else l++});
+  $('gmCount').textContent=P.name+': '+list.length+' games · '+w+' won · '+d+' drawn · '+l+' lost'}
+ else $('gmCount').textContent=list.length+' games';
+ $('gmList').innerHTML=list.length?list.slice(0,300).map(gameLine).join(''):'<p class="muted">No games yet.</p>'}
+$('gmWho').onchange=renderGames;$('gmType').onchange=renderGames;
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)openViewer(+b.dataset.g)});
+
+// ---------- tournaments ----------
+let trSel=null;
+function renderTours(){
+ if(!TOURS.length){$('trList').innerHTML='<p class="muted">No tournaments yet. The first one is every Sunday at 3 pm.</p>';return}
+ const shown=TOURS.filter(t=>t.status!=='cancelled'||TPL.some(r=>r.tid===t.id));
+ if(trSel===null){const f=shown.find(t=>t.status==='running')||shown.find(t=>t.status==='finished')||shown[0];trSel=f?f.id:null}
+ $('trList').innerHTML=shown.map(t=>{const ps=TPL.filter(r=>r.tid===t.id),w=ps.find(r=>r.place===1);
+  return '<button type="button" class="trrow'+(t.id===trSel?' on':'')+'" data-t="'+t.id+'"><span><b>'+new Date(t.starts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'})+'</b><small>'+ps.length+' players'+(w?' · 🥇 '+esc(pid(w.player).name):'')+'</small></span><span class="st">'+({open:'sign-up open',running:'● live',finished:'finished',cancelled:'cancelled'}[t.status]||t.status)+'</span></button>'}).join('');
+ const t=TOURS.find(x=>x.id===trSel);if(!t)return;
+ const ps=TPL.filter(r=>r.tid===t.id).sort((a,b)=>(a.place||99)-(b.place||99)||b.score-a.score||b.tb-a.tb),gs=GAMES.filter(g=>g.tid===t.id);
+ const rec=id=>{let w=0,d=0,l=0;gs.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)).forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===id))w++;else l++});return w+'-'+d+'-'+l};
+ let h='<h2>'+new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · 3:00 pm</h2><p class="muted small">Swiss · '+t.rounds+' rounds · '+t.minutes+' min · '+ps.length+'/'+t.max_players+' players · '+(t.status==='running'?'round '+t.round+' now':t.status)+'</p>';
+ h+=ps.length?'<table class="ttab"><thead><tr><th>#</th><th>Player</th><th>W-D-L</th><th class="n">Pts</th><th class="n">Tie-break</th></tr></thead><tbody>'+ps.map((r,i)=>{const P=pid(r.player),pl=r.place||i+1;
+  return '<tr><td>'+(r.place&&pl<=3?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td>'+esc(P.name)+(r.withdrawn?' <small class="muted">(missed a game)</small>':'')+(r.byes?' <small class="muted">(bye)</small>':'')+'</td><td>'+rec(r.player)+'</td><td class="n"><b>'+half(r.score)+'</b></td><td class="n">'+half(r.tb)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Nobody has signed up yet.</p>';
+ for(let r=1;r<=t.round;r++){const rg=gs.filter(g=>g.round===r);if(rg.length)h+='<div class="rnd"><h3>Round '+r+'</h3>'+rg.map(gameLine).join('')+'</div>'}
+ if(ps.length&&t.status==='finished'){const txt=tourText(t,ps);h+='<div class="mini"><button type="button" id="trCopy">🔗 Copy results</button><a target="_blank" rel="noopener" href="'+waLink(txt)+'"><i class="wadot"></i>Share results</a></div>'}
+ $('trDetail').innerHTML=h;const c=$('trCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(tourText(t,ps));toast('Results copied.')}catch(e){}}}
+function tourText(t,ps){return ['Kids Chess Club - Sunday Tournament results','Sunday '+new Date(t.starts).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+ps.length+' players','',
+ ...ps.map((r,i)=>(r.place||i+1)+'. '+pid(r.player).name+' - '+half(r.score)+' pts'),'','Well done everyone! Next tournament: Sunday at 3:00 pm.',location.origin+location.pathname.replace(/coach\.html$/,'')+'#tour'].join('\n')}
+$('trList').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;trSel=+b.dataset.t;renderTours()});
+
+// ---------- replay viewer ----------
+const VSTART='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+let V=null,vTimer=null;
+function openViewer(id){const g=GAMES.find(x=>x.id===id);if(!g)return;
+ let pos=parseFEN(VSTART);const states=[{pos,last:null}],sans=[];
+ for(const u of g.moves||[]){const m=legal(pos).find(x=>uci(x)===u||(uci(x)===u+'q'&&u.length===4));if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);states.push({pos,last:m})}
+ V={g,states,sans,i:states.length-1};const w=pid(g.white).name,b=pid(g.black).name;
+ $('vTitle').textContent='⚪ '+w+' vs ⚫ '+b;
+ $('vSub').textContent=new Date(g.updated).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+g.minutes+' min'+(g.tid?' · Sunday tournament, round '+g.round:'');
+ $('vRes').textContent=g.status==='active'?'Game still being played.':'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+g.reason+')':'')+(CC.isShortDraw(g)?' · early draw: −500 points each':'');
+ const txt=gameText(g,w,b);$('vWa').href=waLink(txt);$('vCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Moves copied.')}catch(e){}};
+ drawV();$('viewer').showModal()}
+function gameText(g,w,b){let out=[],n=1;V.sans.forEach((m,i)=>{if(i%2===0)out.push(n+'. '+m);else{out[out.length-1]+=' '+m;n++}});
+ return ['Kids Chess Club - game replay','White: '+w+'  vs  Black: '+b,new Date(g.updated).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+(g.tid?' · Sunday tournament, round '+g.round:''),'',out.join('  ')||'(no moves)','',
+  g.status==='active'?'Still being played.':'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+g.reason+')':'')].join('\n')}
+function drawV(){const {pos,last}=V.states[V.i];let h='';
+ for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
+  h+='<div class="'+((r+f)%2?'d':'l')+(hl?' lm':'')+'">'+(p?'<img alt="" src="pieces/'+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">':'')+'</div>'}
+ $('vBoard').innerHTML=h;
+ let mv='',n=1;V.sans.forEach((m,i)=>{if(i%2===0)mv+='<b>'+n+'.</b>';mv+='<span data-i="'+(i+1)+'" class="'+(V.i===i+1?'on':'')+'">'+esc(m)+'</span> ';if(i%2===1)n++});
+ $('vMoves').innerHTML=mv||'<span class="muted">No moves were played.</span>';const on=$('vMoves').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function stopPlay(){clearInterval(vTimer);vTimer=null;$('vPlay').textContent='▶ Play'}
+document.querySelector('.vctl').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!V)return;const a=b.dataset.v,L=V.states.length-1;
+ if(a==='play'){if(vTimer){stopPlay();return}if(V.i>=L)V.i=0;$('vPlay').textContent='⏸ Pause';vTimer=setInterval(()=>{if(V.i>=L){stopPlay();return}V.i++;drawV()},900);drawV();return}
+ stopPlay();V.i=a==='first'?0:a==='last'?L:a==='prev'?Math.max(0,V.i-1):Math.min(L,V.i+1);drawV()});
+$('vMoves').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(!s)return;stopPlay();V.i=+s.dataset.i;drawV()});
+$('vClose').onclick=()=>{stopPlay();$('viewer').close()};$('viewer').addEventListener('close',stopPlay);
+$('viewer').addEventListener('keydown',e=>{if(!V)return;if(e.key==='ArrowRight'){V.i=Math.min(V.states.length-1,V.i+1);drawV()}if(e.key==='ArrowLeft'){V.i=Math.max(0,V.i-1);drawV()}});
+
 }
 </script>
 </body>
