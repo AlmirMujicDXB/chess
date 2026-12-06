@@ -372,8 +372,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .tLastBox{margin-top:10px}.tLastBox summary{cursor:pointer;font-weight:700;font-size:14px}
 .tShare{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .tShare span{margin-right:auto;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.tShare button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
-.tShare button:hover{border-color:var(--green);color:var(--green)}
+.tShare button,.tShare a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
+.tShare button:hover,.tShare a:hover{border-color:var(--green);color:var(--green)}
 .tShare i.wa{width:9px;height:9px;border-radius:50%;background:#25d366}
 </style>
 </head>
@@ -412,7 +412,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
    <div class="card tour" id="tour">
     <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 3:00 pm · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
     <div id="tourBody"><p class="tMute">Loading…</p></div>
-    <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><button type="button" id="tWa"><i class="wa" aria-hidden="true"></i>WhatsApp</button></div>
+    <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://wa.me/" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
    </div>
    <div class="card tip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
     <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
@@ -674,14 +674,9 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
  }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
  box.innerHTML=h;tourShare(cur,last,myId,day)}
-var tShareInfo=null,tShareKey='',tShareBlob=null,tHashDone=false;
+var tShareInfo=null,tHashDone=false;
 $('tCopy').onclick=async()=>{if(!tShareInfo)return;try{await navigator.clipboard.writeText(tShareInfo.url);toast('🔗 Link copied. Paste it anywhere!')}catch(e){prompt('Copy this link:',tShareInfo.url)}};
-$('tWa').onclick=async()=>{if(!tShareInfo)return;const msg=tShareInfo.text+'\n'+tShareInfo.url;
- const file=tShareBlob?new File([tShareBlob],'kids-chess-club-tournament.png',{type:'image/png'}):null;
- if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:msg});return}catch(e){if(e&&e.name==='AbortError')return}}
- let copied=false;if(tShareBlob&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){try{await navigator.clipboard.write([new ClipboardItem({'image/png':tShareBlob})]);copied=true}catch(e){}}
- window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
- if(copied)toast('📷 Photo copied. In WhatsApp, paste it (Ctrl/Cmd+V) and send it with the text.')};
+
 function tourShare(cur,last,myId,day){const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
  if(cur&&cur.status==='running'){const top=T.tp.slice(0,5).map((r,i)=>(i+1)+'. '+nm(r.player)+' · '+half(r.score)+(half(r.score)==='1'?' pt':' pts'));
   text='🏆 Kids Chess Club · Sunday tournament\n● LIVE · Round '+cur.round+' of '+cur.rounds+'\n\n'+top.join('\n')+'\n\nFollow the table live:';
@@ -690,8 +685,12 @@ function tourShare(cur,last,myId,day){const url=location.origin+location.pathnam
   const lw=last&&T.last.length?'Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+nm(r.player)).join(' '):'';
   text='🏆 Kids Chess Club · Sunday tournament\n'+day(cur.starts)+' at 3:00 pm (Dubai)\nSwiss system · 4 rounds · 15 min per player\n'+(inIt&&me?me+' is playing! ':'')+n+'/'+cur.max_players+' players signed up\n🥇 +500 · 🥈 +300 · 🥉 +200 points'+(lw?'\n'+lw:'')+'\n\nJoin here:';
   card={title:'Sunday tournament 🏆',sub:day(cur.starts)+' · 3:00 pm',big:n+'/'+cur.max_players,bigLabel:'players signed up',lines:[(inIt&&me?me+' is playing!':'Join the tournament!'),'Swiss · 4 rounds · 15 min per player','🥇 +500 · 🥈 +300 · 🥉 +200 points'].concat(lw?[lw]:[])}}
- const a=$('tShare');if(!a)return;if(!text){a.hidden=true;return}a.hidden=false;
- const k=JSON.stringify(card);tShareInfo={text,url};if(k!==tShareKey&&window.CCShare){tShareKey=k;tShareBlob=null;CCShare.card({...card,url}).then(bl=>{if(k===tShareKey)tShareBlob=bl}).catch(()=>{})}
+ const a=$('tShare');if(!a)return;if(!cur){a.hidden=true;return}a.hidden=false;
+ const when=t=>day(t)+' at 3:00 pm (Dubai time)',n=T.tp.length;let inv;
+ if(cur.status==='running'){const nextT=new Date(Date.parse(cur.starts)+7*864e5).toISOString();
+  inv='🏆 The Kids Chess Club Sunday Tournament is LIVE now (Round '+cur.round+' of '+cur.rounds+')!\nFollow the live table here: '+url+'\n\n📅 Next tournament: '+when(nextT)+'\n♟️ Swiss system · 4 rounds · 15 min per player · max 20 players\n🎁 1st +500 · 2nd +300 · 3rd +200 points\n\nLog in and tap "Join Sunday\'s tournament" on the homepage to play next time!'}
+ else inv='🏆 You are invited to the Kids Chess Club Sunday Tournament!\n\n📅 '+when(cur.starts)+'\n♟️ Swiss system · 4 rounds · 15 min per player · max 20 players\n🎁 1st +500 · 2nd +300 · 3rd +200 points\n✅ '+n+' of '+cur.max_players+' places taken'+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n👉 '+url;
+ tShareInfo={text:inv,url};$('tWa').href='https://wa.me/?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}
 $('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
  let r='';try{r=await CC.rpc('cc_tourney_join',{p_name:me,p_pin:CC.pinOf(me),p_join:b.dataset.t!=='leave'})}catch(x){}
