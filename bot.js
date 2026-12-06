@@ -35,17 +35,20 @@
     }
     return worst;
   }
-  function pick(pos, id) {
+  // tournament games: 30% weaker (Kevin about 910–1120, Ranjith 700–910, Eric 560–700)
+  const TOURNEY_FACTOR = 0.7;
+  function pick(pos, id, opts) {
     const moves = legal(pos);
     if (!moves.length) return null;
-    const e = elo(id), strong = e >= 1000, top = e >= 1300;
-    const skill = top ? (e - 1300) / 300 : strong ? (e - 1000) / 300 : (e - 800) / 200;   // 0 … 1 inside the player's range
+    const e = elo(id) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), strong = e >= 1000, top = e >= 1300, low = e < 800;
+    const cl = x => Math.max(0, Math.min(1, x));
+    const skill = cl(top ? (e - 1300) / 300 : strong ? (e - 1000) / 300 : low ? (e - 500) / 300 : (e - 800) / 200);   // 0 … 1 inside the band
     const side = pos.turn;
     const scored = moves.map(m => ({ m, s: scoreMove(pos, m, side) + Math.random() * 40 }));
     scored.sort((a, b) => b.s - a.s);
-    if (scored[0].s >= 1e6 && (strong || Math.random() < 0.8 + 0.2 * skill)) return scored[0].m;  // sees mate in one
+    if (scored[0].s >= 1e6 && (strong || Math.random() < (low ? 0.55 + 0.45 * skill : 0.8 + 0.2 * skill))) return scored[0].m;  // sees mate in one
     const r = Math.random();
-    const best = top ? 0.95 + 0.05 * skill : strong ? 0.86 + 0.12 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
+    const best = top ? 0.95 + 0.05 * skill : strong ? 0.86 + 0.12 * skill : low ? 0.42 + 0.2 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
     if (r < best) return scored[0].m;
     const safe = scored.filter(x => x.s > -1e6);
     if ((strong || r < best + 0.40) && safe.length) return safe[Math.floor(Math.random() * Math.min(top ? 2 : 4, safe.length))].m;  // a decent move

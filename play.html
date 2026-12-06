@@ -179,11 +179,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612062155"></script>
-<script src="db.js?v=202612062155"></script>
-<script src="engine.js?v=202612062155"></script>
-<script src="bot.js?v=202612062155"></script>
-<script src="share.js?v=202612062155"></script>
+<script src="supabase-config.js?v=202612062200"></script>
+<script src="db.js?v=202612062200"></script>
+<script src="engine.js?v=202612062200"></script>
+<script src="bot.js?v=202612062200"></script>
+<script src="share.js?v=202612062200"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -374,7 +374,7 @@ function botToMove(){if(!G||!G.data||!G.pos||G.data.status!=='active'||!window.C
 function maybeBot(){const id=botToMove();if(!id||botBusy||sending)return;botBusy=true;const gid=G.data.id,ply=G.data.moves.length;
  setTimeout(async()=>{try{
   if(!G||!G.data||G.data.id!==gid||G.data.moves.length!==ply||G.data.status!=='active')return;
-  const before=G.pos,m=CCBot.pick(before,id);if(!m)return;const u=uci(m),s=san(before,m),after=makeMove(before,m);
+  const before=G.pos,m=CCBot.pick(before,id,{tournament:!!(G.data&&G.data.tid)});if(!m)return;const u=uci(m),s=san(before,m),after=makeMove(before,m);
   let result=null,reason=null;
   if(isMate(after)){result=before.turn==='w'?'1-0':'0-1';reason='checkmate'}
   else if(legal(after).length===0){result='1/2-1/2';reason='stalemate'}
