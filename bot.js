@@ -1,7 +1,7 @@
-// Ranjith (about 1000–1300 Elo) and Eric (about 800–1000 Elo): move choice, a different level each day.
+// Kevin (about 1300–1600 Elo), Ranjith (about 1000–1300 Elo) and Eric (about 800–1000 Elo): move choice, a different level each day.
 // Uses engine.js (legal, makeMove, isMate, inCheck). Runs on the page of the child who plays against them.
 (function () {
-  const BOTS = ['ranjith', 'eric'];
+  const BOTS = ['ranjith', 'eric', 'kevin'];
   const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
   const isBot = id => BOTS.includes(String(id || '').toLowerCase());
   // today's playing strength, the same all day for everyone
@@ -9,7 +9,8 @@
     const day = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
     let h = 7;
     for (const c of id + '|' + day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return String(id).toLowerCase() === 'ranjith' ? 1000 + (h % 301) : 800 + (h % 201);
+    const n = String(id).toLowerCase();
+    return n === 'kevin' ? 1300 + (h % 301) : n === 'ranjith' ? 1000 + (h % 301) : 800 + (h % 201);
   }
   function material(pos, side) {
     let s = 0;
@@ -37,17 +38,17 @@
   function pick(pos, id) {
     const moves = legal(pos);
     if (!moves.length) return null;
-    const e = elo(id), strong = e >= 1000;
-    const skill = strong ? (e - 1000) / 300 : (e - 800) / 200;   // 0 … 1 inside the player's range
+    const e = elo(id), strong = e >= 1000, top = e >= 1300;
+    const skill = top ? (e - 1300) / 300 : strong ? (e - 1000) / 300 : (e - 800) / 200;   // 0 … 1 inside the player's range
     const side = pos.turn;
     const scored = moves.map(m => ({ m, s: scoreMove(pos, m, side) + Math.random() * 40 }));
     scored.sort((a, b) => b.s - a.s);
     if (scored[0].s >= 1e6 && (strong || Math.random() < 0.8 + 0.2 * skill)) return scored[0].m;  // sees mate in one
     const r = Math.random();
-    const best = strong ? 0.86 + 0.12 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
+    const best = top ? 0.95 + 0.05 * skill : strong ? 0.86 + 0.12 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
     if (r < best) return scored[0].m;
     const safe = scored.filter(x => x.s > -1e6);
-    if ((strong || r < best + 0.40) && safe.length) return safe[Math.floor(Math.random() * Math.min(4, safe.length))].m;  // a decent move
+    if ((strong || r < best + 0.40) && safe.length) return safe[Math.floor(Math.random() * Math.min(top ? 2 : 4, safe.length))].m;  // a decent move
     return (safe.length ? safe : scored)[Math.floor(Math.random() * (safe.length || scored.length))].m;       // a beginner's move
   }
   // a short "thinking" pause so it feels like a person
