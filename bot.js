@@ -136,12 +136,12 @@
     });
   }
   const uciOf = m => { const f = s => 'abcdefgh'[s & 7] + (8 - (s >> 3)); return f(m.from) + f(m.to) + (m.promo ? String(m.promo).toLowerCase() : ''); };
-  // Kevin 1300–1600: Stockfish skill 3–8, looks 2–3 moves ahead. Tournament games stay on the weaker engine above.
+  // Kevin 1300–1600: Stockfish skill 8–13, looks 4–5 moves ahead. Tournament games stay on the weaker engine above.
   async function pickAsync(pos, id, opts, fen) {
     const tour = !!(opts && opts.tournament);
     if (String(id).toLowerCase() === 'kevin' && !tour && fen) {
       warm();
-      const e = elo(id), skill = Math.max(0, Math.min(20, Math.round(3 + (e - 1300) / 60))), depth = e < 1400 ? 2 : 3;
+      const e = elo(id), skill = Math.max(0, Math.min(20, Math.round(8 + (e - 1300) / 60))), depth = e < 1450 ? 4 : 5;
       const u = await sfMove(fen, skill, depth, 400);
       const m = u && legal(pos).find(x => uciOf(x) === u);
       if (m) return m;
@@ -150,5 +150,5 @@
   }
   // a short "thinking" pause so it feels like a person
   const thinkMs = pos => 600 + Math.random() * 1800 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
-  window.CCBot = { BOTS, isBot, elo, pick, pickAsync, warm, thinkMs };
+  window.CCBot = { BOTS, isBot, elo, pick, pickAsync, warm, thinkMs, sfState: () => (sfReady ? 'ready' : sf ? 'loading' : 'off') };
 })();
