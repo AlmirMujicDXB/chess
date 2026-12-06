@@ -410,6 +410,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .wmoves{margin-top:10px;max-height:320px;overflow:auto;font-size:14px;line-height:1.8}.wmoves b{color:var(--mute)}
 .wnote{font-size:12px;color:var(--mute);margin-top:10px}
 .lbBtn.spin span[aria-hidden]{display:inline-block;animation:lbspin .8s linear infinite}@keyframes lbspin{to{transform:rotate(360deg)}}.lbBtn:disabled{opacity:.7;cursor:wait}
+.psBusy{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -523,15 +524,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612061857"></script>
-<script src="puzzles-data.js?v=202612061857"></script>
-<script src="learn-data.js?v=202612061857"></script>
-<script src="tips-data.js?v=202612061857"></script>
-<script src="db.js?v=202612061857"></script>
-<script src="live.js?v=202612061857"></script>
-<script src="share.js?v=202612061857"></script>
-<script src="engine.js?v=202612061857"></script>
-<script src="bot.js?v=202612061857"></script>
+<script src="supabase-config.js?v=202612061908"></script>
+<script src="puzzles-data.js?v=202612061908"></script>
+<script src="learn-data.js?v=202612061908"></script>
+<script src="tips-data.js?v=202612061908"></script>
+<script src="db.js?v=202612061908"></script>
+<script src="live.js?v=202612061908"></script>
+<script src="share.js?v=202612061908"></script>
+<script src="engine.js?v=202612061908"></script>
+<script src="bot.js?v=202612061908"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -651,7 +652,7 @@ const inGame=p=>liveGames.some(g=>g.w===p||g.b===p);
 const rankOf=p=>players.filter(x=>x.points>p.points).length+1;
 function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now();
  const rk=p=>players.filter(x=>x.points>p.points).length+1;
- const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p));
+ const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]),meBusy=me&&BUSY[CC.idOf(me)];
  $('onlN').textContent=on.length+liveGames.reduce((n,g)=>n+(g.w.name!==me)+(g.b.name!==me),0);
  let items=liveGames.map(g=>({g})).concat(on.map(p=>({p,live:true})));
  if(on.length<3){const mine=players.find(p=>p.name===me),myPts=mine?mine.points:0;
@@ -675,14 +676,14 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  plIdx%=items.length;const it=items[plIdx];
  box.innerHTML=(it.g?'<span class="psItem game"><span class="lv">● LIVE</span>'+av(it.g.w,'sm')+'<b>'+esc(it.g.w.name)+'</b><i>vs</i>'+av(it.g.b,'sm')+'<b>'+esc(it.g.b.name)+'</b></span>'
   :'<span class="psItem"><span class="dot"></span>'+av(it.p,'sm')+'<span class="psNm"><b>'+esc(it.p.name)+'</b><small>#'+rankOf(it.p)+' · ⭐ '+it.p.points+' pts</small></span>'+
-   '<button type="button" class="psCh" data-ch2="'+esc(it.p.name)+'" aria-expanded="'+(plPick===it.p.name)+'">⚔️ Challenge</button></span>'+
+   (meBusy?'<small class="psBusy">'+(meBusy==='tournament'?'🏆 Tournament on':'Finish your game first')+'</small>':'<button type="button" class="psCh" data-ch2="'+esc(it.p.name)+'" aria-expanded="'+(plPick===it.p.name)+'">⚔️ Challenge</button>')+'</span>'+
    (plPick===it.p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(it.p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':''))+
   (items.length>1?'<span class="psDots">'+items.map((x,i)=>'<i class="'+(i===plIdx?'on':'')+(x.g?' game':'')+'"></i>').join('')+'</span>':'')}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick){plIdx++;renderPlaySlide()}},3000);
 // ---- Sunday tournament card (replaces the homework card) ----
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
 var T={state:null,tp:[],games:[],last:[],at:0};
-const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
+const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
 const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
 async function loadTour(){if(!CC.online||!$('tourBody'))return;try{
  const st=await CC.rpc('cc_tourney_tick',{});T.state=st;const cur=st&&st.current,last=st&&st.last;
@@ -720,7 +721,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
    :'<button type="button" class="tBtn" data-t="join">🏆 Join Sunday\'s tournament</button>';
   h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
   if(n)h+='<div class="tChips">'+T.tp.map(r=>{const p=tpl_(r.player);return '<span class="chip'+(r.player===myId?' me':'')+'">'+av(p)+esc(p.name)+'</span>'}).join('')+'</div>';
-  h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p><p class="tPrize">Ranjith and Eric are the club\'s practice players (computer, beginner level), so every child always has a game.</p>';
+  h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
   if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
  }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
  const ct=cur&&cur.status==='running'?cur:last;
@@ -742,7 +743,7 @@ function tourShare(cur,last,myId,day){const url=location.origin+location.pathnam
  // plain text on purpose: WhatsApp's share page turns emojis into question marks
  if(cur.status==='running'){const md=Math.floor((Date.parse(cur.starts)+4*36e5)/864e5)*864e5-4*36e5,nextT=new Date(md+7*864e5+10*36e5).toISOString();
   inv='Kids Chess Club - Sunday Tournament is LIVE now (Round '+cur.round+' of '+tRounds(cur)+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join Sunday\'s tournament".'}
- else inv='You are invited to the Kids Chess Club Sunday Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\nRanjith and Eric, our practice players (computer, beginner level), join every tournament so every child always has a game.\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n'+url;
+ else inv='You are invited to the Kids Chess Club Sunday Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n'+url;
  tShareInfo={text:inv,url};$('tWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}
 $('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
@@ -770,6 +771,7 @@ async function loadLive(){if(!CC.online||document.visibilityState!=='visible')re
  const [on,gs]=await Promise.all([CC.read('players?select=name,last_seen&last_seen=gt.'+since),
   CC.read('games?select=id,white,black,minutes,updated,tid,round,moves&status=eq.active&updated=gt.'+new Date(Date.now()-15*60000).toISOString()+'&order=updated.desc&limit=6').catch(()=>[])]);
  const m={};on.forEach(x=>m[x.name]=x.last_seen);players.forEach(p=>{if(m[p.name])p.last_seen=m[p.name]});
+ BUSY=await CC.busyMap();
  liveGames=gs.map(g=>({id:g.id,minutes:g.minutes,tid:g.tid,round:g.round,n:(g.moves||[]).length,w:players.find(p=>CC.idOf(p.name)===g.white),b:players.find(p=>CC.idOf(p.name)===g.black)})).filter(g=>g.w&&g.b);
  renderOnline();renderPlaySlide();renderLiveBar()}catch(e){}}
 setInterval(loadLive,15000);setTimeout(loadLive,1200);
@@ -777,7 +779,7 @@ setInterval(loadLive,15000);setTimeout(loadLive,1200);
 var liveKey=null,liveW=0,W=null,wPoll=null,wClock=null;
 function renderLiveBar(){const run=$('liveRun');if(!run)return;
  // practice players who are free right now (not in a game): always ready to play
- const bots=window.CCBot?players.filter(p=>CCBot.isBot(CC.idOf(p.name))&&!liveGames.some(g=>g.w===p||g.b===p)):[];
+ const bots=window.CCBot&&!(me&&BUSY[CC.idOf(me)])?players.filter(p=>CCBot.isBot(CC.idOf(p.name))&&!BUSY[CC.idOf(p.name)]&&!liveGames.some(g=>g.w===p||g.b===p)):[];
  const key=liveGames.map(g=>g.id+':'+Math.floor(g.n/2)).join(',')+'|'+bots.map(p=>p.name).join(',')+'|'+innerWidth;if(key===liveKey)return;liveKey=key;
  const botItems=bots.map(p=>'<button type="button" class="it" data-bot="'+esc(p.name)+'"><span class="ondot" aria-hidden="true"></span>'+av(p)+'<b>'+esc(p.name)+'</b><i>online · ready to play</i><span class="go">Play ▶</span></button>').join('');
  if(!liveGames.length&&!bots.length){run.className='run still';run.innerHTML='<span class="it">No games right now. <a href="play.html">Challenge a friend</a> and your game shows up here!</span>';return}
@@ -791,8 +793,12 @@ $('livebar').addEventListener('click',async e=>{const b=e.target.closest('[data-
  bt.disabled=true;bt.querySelector('.go').textContent='Starting…';
  try{const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:CC.pinOf(me),p_opp:bt.dataset.bot,p_minutes:10});if(id){location.href='play.html?game='+id;return}}catch(x){}
  toast('Could not start the game. Please try again.');bt.disabled=false;bt.querySelector('.go').textContent='Play ▶'});
-const wName=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
-async function openWatch(id){W={id,g:null};$('wBoard').innerHTML='';$('wStat').textContent='Loading…';$('watch').showModal();
+// While you have your own game going you can't watch others: finish your game first
+async function myOpenGame(gameId){if(!me||!CC.online)return null;try{const id=CC.idOf(me),r=await CC.read('games?select=id&status=eq.active&or=(white.eq.'+encodeURIComponent(id)+',black.eq.'+encodeURIComponent(id)+')&limit=1');return r[0]&&r[0].id!==gameId?r[0].id:null}catch(e){return null}}
+var BUSY={};
+const wName=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
+async function openWatch(id){const mine=await myOpenGame(id);if(mine){toast('Finish your own game first, then you can watch the others. Taking you back to your game…');setTimeout(()=>location.href='play.html?game='+mine,1800);return}
+ W={id,g:null};$('wBoard').innerHTML='';$('wStat').textContent='Loading…';$('watch').showModal();
  await pollWatch();clearInterval(wPoll);clearInterval(wClock);wPoll=setInterval(pollWatch,2000);wClock=setInterval(drawClocks,500)}
 function closeWatch(){clearInterval(wPoll);clearInterval(wClock);W=null}
 $('wClose').onclick=()=>$('watch').close();$('watch').addEventListener('close',closeWatch);

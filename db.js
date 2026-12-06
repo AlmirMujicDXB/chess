@@ -11,6 +11,8 @@
     set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
   };
   const idOf = n => String(n).trim().toLowerCase().replace(/\s+/g, ' ');
+  // a name from an id when the player row is not at hand: 'ranjith' -> 'Ranjith'
+  const cap = id => String(id || '').replace(/(^|\s)\S/g, c => c.toUpperCase());
   const cleanName = n => String(n).trim().replace(/\s+/g, ' ');
 
   async function api(path, body) {
@@ -116,6 +118,17 @@
     return out;
   }
   // Sunday 14:58–19:30 Dubai time: pages keep the tournament moving
+  // who cannot start a new game right now: { id: 'playing' | 'tournament' }
+  async function busyMap() {
+    const out = {};
+    if (!online) return out;
+    try {
+      const [gs, ts] = await Promise.all([api('games?select=white,black&status=eq.active'), api('tournaments?select=id&status=eq.running')]);
+      gs.forEach(g => { out[g.white] = out[g.white] || 'playing'; out[g.black] = out[g.black] || 'playing'; });
+      if (ts.length) (await api('tourney_players?select=player&tid=in.(' + ts.map(t => t.id).join(',') + ')')).forEach(r => { out[r.player] = 'tournament'; });
+    } catch (e) {}
+    return out;
+  }
   const tourneyWindow = () => { const d = new Date(Date.now() + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCDay() === 0 && m >= 595 && m <= 1260; }; // Sunday 9:55–21:00 Dubai
   const GAME_PTS = { win: 200, draw: 100, loss: 50, shortDraw: -500 };
   // A draw agreed before move 5 (fewer than 10 half-moves) is treated as trying to farm points: -500 for both players
@@ -249,5 +262,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

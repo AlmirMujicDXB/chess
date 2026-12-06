@@ -127,6 +127,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .invite .tx .warn{display:block;color:#c0392b;font-weight:700;font-size:13px;margin-top:2px}
 .hpts.neg{color:#c0392b}
 .tBanner{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;font-weight:800;font-size:14px;color:#5a3d00}.tBanner a{color:#1f6b45}.tBanner .tNext{display:block;margin-top:6px;padding:10px;border-radius:10px;background:#e3a72f;color:#1b1300;text-align:center;text-decoration:none}
+.pbusy{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:light-dark(#eef3ee,#1f2f26);color:var(--mute);white-space:nowrap}.pbusy.t{background:#fff1cf;color:#8a6100}
+.tnote{padding:12px 14px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;color:#5a3d00;font-size:14px;margin-bottom:12px}.tnote a{color:#1f6b45;font-weight:800}
 </style>
 </head>
 <body>
@@ -177,11 +179,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612061857"></script>
-<script src="db.js?v=202612061857"></script>
-<script src="engine.js?v=202612061857"></script>
-<script src="bot.js?v=202612061857"></script>
-<script src="share.js?v=202612061857"></script>
+<script src="supabase-config.js?v=202612061908"></script>
+<script src="db.js?v=202612061908"></script>
+<script src="engine.js?v=202612061908"></script>
+<script src="bot.js?v=202612061908"></script>
+<script src="share.js?v=202612061908"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -195,7 +197,7 @@ let picking=null,offset=0,flagAsk=0,players=[],games=[],view='lobby',G=null,sel=
 
 // ---------- helpers ----------
 const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE_MS;
-const P=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
+const P=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
 const av=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>';
 const opp=g=>g.white===myId?g.black:g.white;
 const myColor=g=>g.white===myId?'w':'b';
@@ -224,7 +226,8 @@ function captured(pos,color){ // pieces of `color` that are gone
  let out='';for(const t of'qrbnp'){const n=Math.max(0,full[t]-have[t]);out+=(GLYPH[t]+VS).repeat(n)}return out}
 
 // ---------- data ----------
-async function loadPlayers(){players=await CC.read('players?select=name,icon,color,last_seen&order=name')}
+var BUSY={};
+async function loadPlayers(){[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen&order=name'),CC.busyMap()])}
 async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
  games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
 async function ping(){if(document.hidden)return;try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
@@ -237,11 +240,12 @@ function renderLobby(){
  const incoming=open.filter(g=>g.status==='invited'&&g.challenger!==myId);
  $('invites').innerHTML=incoming.map(g=>{const o=P(g.challenger);return '<div class="invite">'+av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> challenges you to a <b>'+(g.minutes||10)+'-minute</b> game! ⚔️<br><span class="muted" style="font-size:14px">You will play '+(myColor(g)==='w'?'White':'Black')+'.</span></div><button class="btn gold" data-acc="'+g.id+'">Play!</button><button class="btn ghost" data-dec="'+g.id+'">No thanks</button></div>'}).join('');
  for(const g of incoming)if(!seenInvites.has(g.id)){seenInvites.add(g.id);ding();if(document.hidden)document.title='⚔️ Challenge! · Play a Friend'}
- const busy=new Set(open.map(opp));
+ const busy=new Set(open.map(opp)),meBusy=BUSY[myId];
+ if(meBusy==='tournament')$('invites').insertAdjacentHTML('afterbegin','<div class="tnote">🏆 <b>The Sunday tournament is on.</b> Until it ends you can only play your tournament games, and they open here by themselves. When your game is finished you can watch the others. <a href="tournament.html">See the tournament</a></div>');
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||a.name.localeCompare(b.name));
  $('players').innerHTML=others.length?others.map(p=>{const id=CC.idOf(p.name),on=online(p);
   return '<div class="pl'+(on?'':' off')+'">'+av(p)+'<div class="nm"><b>'+esc(p.name)+'</b><small>'+(on?'In the game room now':'Not here right now')+'</small></div>'+
-   (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':on?(picking===id?'<span class="tc"><span class="muted" style="font-size:14px">How long?</span><button class="btn" data-ch="'+esc(id)+'" data-min="5">5 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="10">10 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="30">30 min</button></span>':'<button class="btn" data-pick="'+esc(id)+'">Challenge</button>'):'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
+   (busy.has(id)?'<span class="muted" style="font-size:14px">Game open</span>':BUSY[id]==='tournament'?'<span class="pbusy t">🏆 In the tournament</span>':BUSY[id]==='playing'?'<span class="pbusy">⚔️ Playing a game</span>':meBusy?'<span class="muted" style="font-size:13px">'+(meBusy==='tournament'?'After the tournament':'Finish your game first')+'</span>':on?(picking===id?'<span class="tc"><span class="muted" style="font-size:14px">How long?</span><button class="btn" data-ch="'+esc(id)+'" data-min="5">5 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="10">10 min</button><button class="btn" data-ch="'+esc(id)+'" data-min="30">30 min</button></span>':'<button class="btn" data-pick="'+esc(id)+'">Challenge</button>'):'')+'</div>'}).join(''):'<p class="empty">No other players yet. Ask your friends to register on the homepage!</p>';
  $('mine').innerHTML=open.length?open.map(g=>{const o=P(opp(g));
   if(g.status==='active')return '<div class="row">'+av(o)+'<div class="tx"><b>vs '+esc(o.name)+'</b><br><span class="muted" style="font-size:14px">'+((g.moves||[]).length%2===(myColor(g)==='w'?0:1)?'Your turn!':'Their turn')+'</span></div><button class="btn" data-go="'+g.id+'">Continue</button></div>';
   if(g.challenger===myId)return '<div class="row">'+av(o)+'<div class="tx">Waiting for <b>'+esc(o.name)+'</b> to answer… <span class="muted" style="font-size:14px">('+(g.minutes||10)+' min)</span></div><button class="btn ghost" data-can="'+g.id+'">Cancel</button></div>';
@@ -265,8 +269,8 @@ const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resi
 $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;
  try{
   if(b.dataset.pick){picking=picking===b.dataset.pick?null:b.dataset.pick;renderLobby();return}
-  if(b.dataset.ch){picking=null;const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch,p_minutes:+b.dataset.min});if(id&&window.CCBot&&CCBot.isBot(b.dataset.ch)){location.href='play.html?game='+id;return}if(id)toast('Challenge sent! Waiting for an answer…');else toast('Could not send the challenge.')}
-  else if(b.dataset.acc){if(await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.acc,p_answer:'accept'})){await refresh();openGame(+b.dataset.acc);return}}
+  if(b.dataset.ch){picking=null;const id=await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:b.dataset.ch,p_minutes:+b.dataset.min});if(id&&window.CCBot&&CCBot.isBot(b.dataset.ch)){location.href='play.html?game='+id;return}if(id)toast('Challenge sent! Waiting for an answer…');else if(BUSY[myId]||BUSY[b.dataset.ch])toast(BUSY[myId]==='tournament'?'The tournament is on: you can only play your tournament games.':BUSY[myId]?'Finish your game first.':P(b.dataset.ch).name+(BUSY[b.dataset.ch]==='tournament'?' is playing in the tournament.':' is in a game right now.'));else toast('Could not send the challenge.')}
+  else if(b.dataset.acc){if(await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.acc,p_answer:'accept'})){await refresh();openGame(+b.dataset.acc);return}toast('This game cannot start now: one of you is already playing or in the tournament.');await refresh()}
   else if(b.dataset.dec)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.dec,p_answer:'decline'});
   else if(b.dataset.can)await CC.rpc('cc_respond',{p_name:me,p_pin:pin,p_game:+b.dataset.can,p_answer:'cancel'});
   else if(b.dataset.go){openGame(+b.dataset.go);return}

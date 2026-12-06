@@ -285,13 +285,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612061857"></script>
-<script src="puzzles-data.js?v=202612061857"></script>
-<script src="learn-data.js?v=202612061857"></script>
-<script src="db.js?v=202612061857"></script>
-<script src="share.js?v=202612061857"></script>
-<script src="engine.js?v=202612061857"></script>
-<script src="bot.js?v=202612061857"></script>
+<script src="supabase-config.js?v=202612061908"></script>
+<script src="puzzles-data.js?v=202612061908"></script>
+<script src="learn-data.js?v=202612061908"></script>
+<script src="db.js?v=202612061908"></script>
+<script src="share.js?v=202612061908"></script>
+<script src="engine.js?v=202612061908"></script>
+<script src="bot.js?v=202612061908"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -471,7 +471,7 @@ else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{
 // WhatsApp's share page breaks emojis, so texts sent through it are plain
 const plainText=t=>t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/^ +/gm,'').replace(/ {2,}/g,' ');
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
-const pid=id=>rows.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#8a978f'};
+const pid=id=>rows.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#8a978f'};
 const avs=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span>';
 const waLink=(text,phone)=>'https://api.whatsapp.com/send?'+(phone?'phone='+phone+'&':'')+'text='+encodeURIComponent(text);
 const dubaiDay=t=>new Date(t+4*36e5).toISOString().slice(0,10);

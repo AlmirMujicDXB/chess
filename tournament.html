@@ -140,9 +140,9 @@ tr.me td{background:var(--hl)}tr.out td{opacity:.6}
 </div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="supabase-config.js?v=202612061857"></script>
-<script src="db.js?v=202612061857"></script>
-<script src="engine.js?v=202612061857"></script>
+<script src="supabase-config.js?v=202612061908"></script>
+<script src="db.js?v=202612061908"></script>
+<script src="engine.js?v=202612061908"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -151,7 +151,7 @@ const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#1f6b45';
 let me='';try{me=localStorage.getItem('cc_student')||''}catch(e){}
 const myId=me?CC.idOf(me):'';
 let PL={},TOURS=[],TPS=[],cur=null,G=[],ALL=null,tab='standings',H={a:'',b:''};
-const pp=id=>PL[id]||{name:id,icon:'♟',color:'#1f6b45'};
+const pp=id=>PL[id]||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
 const av=id=>{const p=pp(id);return '<span class="av" style="background:'+col(p.color)+'" aria-hidden="true">'+esc(p.icon||'♟')+'&#xFE0E;</span>'};
 const nm=id=>esc(pp(id).name);
 const frac=x=>{const q=Math.round(x*4)/4,w=Math.floor(q),f={0:'',.25:'¼',.5:'½',.75:'¾'}[q-w];return (w||!f?w:'')+f};
@@ -266,7 +266,8 @@ async function loadAll(){if(loadAll.busy)return;loadAll.busy=true;try{ALL=await 
 
 // ---------- replay ----------
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';let V=null,vT=null,vPoll=null;
-async function openReplay(id){V={id,g:null,st:[],sans:[],i:0};$('rvT').textContent='Loading…';$('rvM').innerHTML='';$('rvBoard').innerHTML='';$('rv').showModal();await pullReplay(true)}
+async function openReplay(id){if(me&&CC.online){try{const u=encodeURIComponent(CC.idOf(me)),r=await CC.read('games?select=id&status=eq.active&or=(white.eq.'+u+',black.eq.'+u+')&limit=1');if(r[0]&&r[0].id!==id){toast('Finish your own game first, then you can watch the others. Taking you back to your game…');setTimeout(()=>location.href='play.html?game='+r[0].id,1800);return}}catch(e){}}
+ V={id,g:null,st:[],sans:[],i:0};$('rvT').textContent='Loading…';$('rvM').innerHTML='';$('rvBoard').innerHTML='';$('rv').showModal();await pullReplay(true)}
 async function pullReplay(first){if(!V)return;try{const r=await CC.read('games?select=id,white,black,round,status,result,reason,moves,minutes,tid,updated&id=eq.'+(+V.id));const g=r[0];if(!g||!V)return;
  const changed=!V.g||(V.g.moves||[]).length!==(g.moves||[]).length||V.g.status!==g.status;V.g=g;if(!changed)return;
  let pos=parseFEN(START);const st=[{pos,last:null}],sans=[];
