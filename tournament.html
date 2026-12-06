@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament center · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm tournament arbiter's desk: exact scores, every game, nothing hidden
+   IDEA: the pairing sheet and crosstable pinned on the club wall, with every game replayable
+   COLOUR and TYPE: same as the rest of the site: tournament green, walnut board, gold; Archivo */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
+ --soft:light-dark(#f2f6f2,#122019);--hl:light-dark(#fff6df,#2b2414);--live:#c0392b;
+ --win:light-dark(#1d7a4b,#6fd39b);--loss:light-dark(#b5432f,#f08d7c);--draw:light-dark(#7c867f,#a9b4ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:18px;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif;line-height:1}
+.pn{display:inline-flex;align-items:center;gap:9px;font-weight:800}
+.muted{color:var(--mute)}.small{font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px) 22px}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300;font:800 18px Archivo,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+header h1{margin:0;font-size:clamp(30px,4.6vw,46px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.9;font-size:15px;max-width:760px}
+.wrap{max-width:1040px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 16px}
+.pick label{font-weight:800}
+select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;max-width:100%}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:5px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.st.live{background:light-dark(#ffe9e5,#2e1a17);border-color:#e7a59b;color:var(--live)}
+.st.live i{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.25}}
+.st.done{background:light-dark(#e6f3ea,#173023);border-color:var(--green);color:var(--win)}
+.hero h2{margin:10px 0 2px;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.prog{display:grid;gap:6px;margin:16px 0 4px}.prog i{height:8px;border-radius:4px;background:var(--line)}
+.prog i.d{background:var(--green)}.prog i.l{background:var(--live);animation:pl 1.4s infinite}
+.plab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 14px}.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:700}.kpi b{display:block;font-size:22px;line-height:1.2}
+.pod{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pod span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--hl);font-weight:800}
+.note{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:var(--hl);font-size:15px}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:800 14px Archivo,sans-serif;text-decoration:none}
+.pill:hover{border-color:var(--green);color:var(--green)}.wa{width:9px;height:9px;border-radius:50%;background:#25d366}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+ <a class="homebtn" href="index.html#tour"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a>
+ <h1>Tournament center</h1>
+ <p>Every Sunday tournament: the live table, every round and game, the crosstable and the history of all games. In a tournament two players never play each other twice.</p>
+</header>
+<div class="wrap">
+ <div class="pick"><label for="tSel">Tournament</label><select id="tSel"><option>Loading…</option></select></div>
+ <section class="hero" id="hero"><p class="muted">Loading the tournament…</p></section>
+
+<style>
+.tabs{display:flex;gap:6px;margin:20px 0 12px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--mute);font-weight:800}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--line)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px)}
+.panel h3{margin:0 0 2px;font-size:21px}.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px;font-weight:800}
+td{padding:10px 8px;border-top:1px solid var(--line)}
+tr.me td{background:var(--hl)}tr.out td{opacity:.6}
+.tag{font-size:12px;font-weight:800;color:var(--live);margin-left:4px}.tag.m{color:var(--mute);font-weight:700}
+.form{display:flex;gap:3px}.form i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;font:800 11px Archivo,sans-serif;color:#fff;font-style:normal}
+.fW{background:var(--win)}.fD{background:var(--draw)}.fL{background:var(--loss)}.fP{background:transparent!important;border:1.5px dashed var(--live);color:var(--live)!important}
+@media(max-width:640px){.hs{display:none}}
+</style>
+ <nav class="tabs" role="tablist" aria-label="Tournament sections">
+  <button role="tab" data-tab="standings" aria-selected="true">Standings</button>
+  <button role="tab" data-tab="rounds" aria-selected="false">Rounds &amp; games</button>
+  <button role="tab" data-tab="cross" aria-selected="false">Crosstable</button>
+  <button role="tab" data-tab="history" aria-selected="false">History</button>
+ </nav>
+ <section class="panel" id="panel" role="tabpanel"><p class="muted">Loading…</p></section>
+</div>
+
+<style>
+.rnd{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--soft);font-weight:800}
+.gm{display:grid;grid-template-columns:34px minmax(0,1fr) 96px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
+.gm:hover{background:var(--hl)}.gm .bn{color:var(--mute);font-weight:800;font-size:13px}
+.gm .bk{justify-content:flex-end;text-align:right}.gm small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.gm .res{text-align:center;font-weight:800;font-size:18px;white-space:nowrap}.gm .res small{font-size:11px}
+.gm .lv{color:var(--live);font-size:13px}
+.sat{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ct td,.ct th{text-align:center;border:1px solid var(--line);padding:7px}.ct th:nth-child(2),.ct td:nth-child(2){text-align:left}
+.ct td.x{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,var(--card) 6px 12px)}
+.ct td b{font-size:17px}.ct td small{display:block;color:var(--mute);font-size:11px}
+.ct button{border:0;background:none;padding:0;min-width:36px;min-height:36px}
+.c1{color:var(--win)}.c0{color:var(--loss)}.ch{color:var(--draw)}.cl{color:var(--live)}
+.evs{display:grid;gap:8px;margin-bottom:24px}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);text-align:left}
+.ev.on{border-color:var(--gold);background:var(--hl)}.ev b{display:block}.ev span{color:var(--mute);font-size:14px}
+.h2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}.h2h select{width:100%}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:10px}
+.score div{background:var(--soft);border-radius:12px;padding:10px}.score b{display:block;font-size:26px;line-height:1.1}.score span{font-size:13px;color:var(--mute);font-weight:700}
+@media(max-width:600px){.gm{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);padding:10px}.gm .bn{display:none}.gm .av{width:26px;height:26px;font-size:15px}}
+</style>
+
+<style>
+#rv{border:0;border-radius:18px;padding:0;width:min(900px,96vw);background:var(--card);color:var(--ink)}#rv::backdrop{background:rgba(8,20,13,.65)}
+.rv{padding:16px}.rvh{display:flex;align-items:center;gap:10px}.rvh b{font-size:19px}
+.rvx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:16px}
+.rvlive{font-size:12px;font-weight:800;color:#fff;background:var(--live);border-radius:99px;padding:3px 9px}
+.rvb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:10px}@media(max-width:720px){.rvb{grid-template-columns:1fr}}
+.side{display:flex;align-items:center;gap:8px;padding:6px 2px;font-weight:800}.side small{color:var(--mute);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border:6px solid #5b3a21;border-radius:8px;overflow:hidden}
+.board div{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden}
+.board .l{background:#f0d9b5}.board .d{background:#b58863}.board .lm::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.5)}
+.board img{width:88%;height:88%;object-fit:contain;position:relative;display:block}
+.rvres{font-weight:800;padding:10px 12px;border-radius:12px;background:var(--hl)}
+.ctl{display:flex;gap:6px;margin:10px 0}.ctl button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:800}
+.mv{max-height:300px;overflow:auto;font-size:15px;line-height:1.9}.mv b{color:var(--mute);margin-right:3px}
+.mv span{padding:1px 4px;border-radius:5px;cursor:pointer}.mv span.on{background:var(--gold);color:#1b1300}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+</style>
+<dialog id="rv" aria-label="Game replay"><div class="rv">
+ <div class="rvh"><b id="rvT">Game</b><span class="rvlive" id="rvL" hidden>● LIVE</span><button type="button" class="rvx" id="rvX" aria-label="Close">✕</button></div>
+ <div class="muted small" id="rvS"></div>
+ <div class="rvb"><div><div class="side" id="rvTop"></div><div class="board" id="rvBoard"></div><div class="side" id="rvBot"></div></div>
+  <div><div class="rvres" id="rvR"></div>
+   <div class="ctl"><button type="button" data-v="first" aria-label="First move">⏮</button><button type="button" data-v="prev" aria-label="Previous move">◀</button><button type="button" data-v="play" id="rvP">▶ Play</button><button type="button" data-v="next" aria-label="Next move">▶</button><button type="button" data-v="last" aria-label="Last move">⏭</button></div>
+   <div class="mv" id="rvM"></div></div></div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="supabase-config.js?v=202612061850"></script>
+<script src="db.js?v=202612061850"></script>
+<script src="engine.js?v=202612061850"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#1f6b45';
+let me='';try{me=localStorage.getItem('cc_student')||''}catch(e){}
+const myId=me?CC.idOf(me):'';
+let PL={},TOURS=[],TPS=[],cur=null,G=[],ALL=null,tab='standings',H={a:'',b:''};
+const pp=id=>PL[id]||{name:id,icon:'♟',color:'#1f6b45'};
+const av=id=>{const p=pp(id);return '<span class="av" style="background:'+col(p.color)+'" aria-hidden="true">'+esc(p.icon||'♟')+'&#xFE0E;</span>'};
+const nm=id=>esc(pp(id).name);
+const frac=x=>{const q=Math.round(x*4)/4,w=Math.floor(q),f={0:'',.25:'¼',.5:'½',.75:'¾'}[q-w];return (w||!f?w:'')+f};
+const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
+const resTxt=r=>r==='1/2-1/2'?'½–½':r==='1-0'?'1–0':r==='0-1'?'0–1':'';
+const REASON={checkmate:'checkmate',resigned:'resigned',time:'on time',agreed:'draw agreed',stalemate:'stalemate',left:'player left',draw:'draw'};
+const dDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'});
+const dTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
+const scoreFor=(g,id)=>g.status!=='finished'||!g.result?null:g.result==='1/2-1/2'?.5:(g.result==='1-0')===(g.white===id)?1:0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// ---------- live table from the games themselves (points always match W-D-L) ----------
+function table(t,tps,gs){
+ const s={};tps.forEach(r=>s[r.player]={id:r.player,pts:+r.byes||0,byes:+r.byes||0,w:0,d:0,l:0,gp:0,opp:[],res:[],form:[],playing:false,withdrawn:r.withdrawn,place:r.place,joined:r.joined});
+ gs.slice().sort((a,b)=>a.round-b.round||a.id-b.id).forEach(g=>[[g.white,g.black],[g.black,g.white]].forEach(([a,o])=>{const x=s[a];if(!x)return;
+  if(g.status==='active'){x.playing=g.round===t.round;x.form.push('P');return}
+  const v=scoreFor(g,a);if(v===null)return;x.pts+=v;x.gp++;x.opp.push(o);x.res.push({o,v});
+  if(v===1){x.w++;x.form.push('W')}else if(v===0){x.l++;x.form.push('L')}else{x.d++;x.form.push('D')}}));
+ const L=Object.values(s);L.forEach(x=>{x.bh=x.opp.reduce((a,o)=>a+(s[o]?s[o].pts:0),0);x.sb=x.res.reduce((a,r)=>a+r.v*(s[r.o]?s[r.o].pts:0),0)});
+ return L.sort((a,b)=>t.status==='finished'&&a.place&&b.place?a.place-b.place:b.pts-a.pts||b.bh-a.bh||b.sb-a.sb||b.w-a.w||String(a.joined).localeCompare(String(b.joined)));
+}
+const maxRounds=(t,n)=>n<2?t.rounds:Math.min(t.rounds,n%2?n:n-1);
+
+// ---------- loading ----------
+async function loadMeta(){
+ if(CC.tourneyWindow())try{await CC.rpc('cc_tourney_tick',{})}catch(e){}
+ const [pl,ts]=await Promise.all([CC.read('players?select=name,icon,color'),CC.read('tournaments?select=*&status=neq.cancelled&order=starts.desc&limit=60')]);
+ PL={};pl.forEach(p=>PL[CC.idOf(p.name)]=p);TOURS=ts;
+ TPS=ts.length?await CC.read('tourney_players?select=tid,player,score,tb,byes,withdrawn,place,joined&tid=in.('+ts.map(t=>+t.id).join(',')+')'):[];
+}
+async function loadCur(){if(!cur)return;
+ G=await CC.read('games?tid=eq.'+(+cur.id)+'&select=id,white,black,round,status,result,reason,minutes,updated&order=round.asc,id.asc');
+}
+function pickDefault(){const q=+new URLSearchParams(location.search).get('id');
+ return TOURS.find(t=>+t.id===q)||TOURS.find(t=>t.status==='running')||TOURS.find(t=>t.status==='finished'&&TPS.some(r=>r.tid===t.id))||TOURS[0]||null}
+function fillSelect(){$('tSel').innerHTML=TOURS.filter(t=>t.status!=='open'||TPS.some(r=>r.tid===t.id)||t===cur).map(t=>{const n=TPS.filter(r=>r.tid===t.id).length;
+ return '<option value="'+(+t.id)+'"'+(cur&&t.id===cur.id?' selected':'')+'>'+esc(dDate(t.starts))+' · '+({running:'● live',finished:'finished',open:'sign-up open'}[t.status]||esc(t.status))+' · '+n+' players</option>'}).join('')||'<option>No tournaments yet</option>'}
+async function selectT(id,push){cur=TOURS.find(t=>+t.id===+id)||null;if(push){const u=new URL(location.href);u.searchParams.set('id',cur.id);history.replaceState(null,'',u)}
+ G=[];render();await loadCur();render()}
+
+// ---------- hero ----------
+function renderHero(){const h=$('hero');if(!cur){h.innerHTML='<p class="muted">No Sunday tournament has been played yet. There is one every Sunday at 10 am. Join it on the homepage.</p>';return}
+ const tps=TPS.filter(r=>r.tid===cur.id),L=table(cur,tps,G),n=tps.length,M=cur.status==='finished'?cur.rounds:maxRounds(cur,n),R=cur.round;
+ const live=cur.status==='running',done=cur.status==='finished',active=G.filter(g=>g.status==='active').length;
+ const fin=G.filter(g=>g.status==='finished'),dec=fin.length?Math.round(fin.filter(g=>g.result!=='1/2-1/2').length/fin.length*100):0;
+ const pill=live?'<span class="st live"><i></i>Live · Round '+R+' of '+M+'</span>':done?'<span class="st done">Finished · '+cur.rounds+' rounds</span>':'<span class="st">Sign-up open · starts '+esc(dTime(cur.starts))+'</span>';
+ const segs=Array.from({length:M},(_,i)=>'<i class="'+(i<R-(live&&active?1:0)?'d':live&&i===R-1&&active?'l':'')+'"></i>').join('');
+ const lead=L[0];
+ let x=pill+'<h2>Sunday tournament · '+esc(dDate(cur.starts))+'</h2><p class="muted" style="margin:0">'+esc(dTime(cur.starts))+' (Dubai) · Swiss system · '+(+cur.minutes)+' min per player · '+n+' players</p>';
+ if(M>0)x+='<div class="prog" style="grid-template-columns:repeat('+M+',1fr)">'+segs+'</div><div class="plab"><span>Round 1</span><span>Round '+M+'</span></div>';
+ x+='<div class="kpis"><div class="kpi"><span>'+(done?'Winner':'Leader')+'</span><b>'+(lead&&(lead.gp||lead.pts)?nm(lead.id):'—')+'</b><span>'+(lead?half(lead.pts)+' pts':'')+'</span></div>'+
+  '<div class="kpi"><span>Games played</span><b>'+fin.length+(active?' <small class="muted" style="font-size:14px">+'+active+' live</small>':'')+'</b></div>'+
+  '<div class="kpi"><span>Decisive games</span><b>'+(fin.length?dec+'%':'—')+'</b></div>'+
+  '<div class="kpi"><span>Players</span><b>'+n+' / '+(+cur.max_players)+'</b></div></div>';
+ if(done)x+='<div class="pod">'+L.filter(r=>r.place&&r.place<=3).map(r=>'<span>'+av(r.id)+['🥇','🥈','🥉'][r.place-1]+' '+nm(r.id)+' · '+half(r.pts)+'</span>').join('')+'</div>';
+ if(!done&&n>=2&&M<cur.rounds)x+='<p class="note">With '+n+' players everyone can meet at most '+(n%2?n:n-1)+' different opponents, so this tournament has <b>'+M+' rounds</b> instead of '+(+cur.rounds)+'. Nobody plays the same opponent twice.</p>';
+ if(live&&!active&&R<M)x+='<p class="note">⏳ Round '+R+' is finished. Round '+(R+1)+' is paired automatically in a moment.</p>';
+ const url=location.origin+location.pathname+'?id='+(+cur.id);
+ const txt='Kids Chess Club - Sunday Tournament '+dDate(cur.starts)+(live?' (LIVE, round '+R+' of '+M+')':'')+'\n\n'+L.slice(0,5).map((r,i)=>(r.place||i+1)+'. '+pp(r.id).name+' - '+half(r.pts)+' pts').join('\n')+'\n\nAll games and results: '+url;
+ x+='<div class="share"><button type="button" class="pill" id="cp">🔗 Copy link</button><a class="pill" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text='+encodeURIComponent(txt)+'"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>';
+ h.innerHTML=x;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('🔗 Link copied')}catch(e){toast(url)}}}
+
+// ---------- tabs ----------
+function tStandings(){const tps=TPS.filter(r=>r.tid===cur.id);if(!tps.length)return '<p class="muted">Nobody has signed up yet.</p>';const L=table(cur,tps,G);
+ return '<h3>Standings</h3><p class="sub">Win 1 · draw ½ · loss 0 · bye 1. Equal points: Buchholz (opponents\' points), then Sonneborn-Berger, then wins. Updates live.</p><div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="num">Games</th><th class="num">W-D-L</th><th class="hs">Form</th><th class="num">Buch.</th><th class="num hs">SB</th><th class="num">Pts</th></tr></thead><tbody>'+
+ L.map((r,i)=>{const pl=r.place||i+1;return '<tr class="'+(r.id===myId?'me':'')+(r.withdrawn?' out':'')+'"><td><b>'+(cur.status==='finished'&&pl<=3?['🥇','🥈','🥉'][pl-1]:pl)+'</b></td><td><span class="pn">'+av(r.id)+'<span>'+nm(r.id)+(r.playing?'<span class="tag">playing</span>':'')+(r.withdrawn?'<span class="tag m">missed a game</span>':'')+(r.byes?'<span class="tag m">bye</span>':'')+'</span></span></td>'+
+  '<td class="num">'+r.gp+'</td><td class="num">'+r.w+'-'+r.d+'-'+r.l+'</td><td class="hs"><span class="form">'+r.form.map(f=>'<i class="f'+f+'" title="'+{W:'Win',D:'Draw',L:'Loss',P:'Playing now'}[f]+'">'+(f==='P'?'•':f)+'</i>').join('')+'</span></td>'+
+  '<td class="num">'+half(r.bh)+'</td><td class="num hs">'+frac(r.sb)+'</td><td class="num"><b style="font-size:18px">'+half(r.pts)+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
+
+function gameRow(g,i){const live=g.status==='active';
+ return '<button type="button" class="gm" data-g="'+(+g.id)+'"><span class="bn">B'+(i+1)+'</span><span class="pn">'+av(g.white)+'<span>'+nm(g.white)+'<small>White</small></span></span>'+
+  '<span class="res">'+(live?'<span class="lv">● live</span>':resTxt(g.result))+'<small class="muted">'+(live?'watch':esc(REASON[g.reason]||g.reason||''))+'</small></span>'+
+  '<span class="pn bk"><span>'+nm(g.black)+'<small>Black</small></span>'+av(g.black)+'</span></button>'}
+function tRounds(){if(!cur.round)return '<p class="muted">The pairings appear here when the tournament starts at '+esc(dTime(cur.starts))+'.</p>';
+ const tps=TPS.filter(r=>r.tid===cur.id);let h='<h3>Rounds &amp; games</h3><p class="sub">Newest round first. Tap a game to replay it move by move (live games update by themselves).</p>';
+ for(let r=cur.round;r>=1;r--){const rg=G.filter(g=>g.round===r),live=rg.some(g=>g.status==='active');
+  const seated=new Set(rg.flatMap(g=>[g.white,g.black])),out=tps.filter(p=>!seated.has(p.player));
+  h+='<div class="rnd"><div class="rh"><span>Round '+r+'</span><span class="small '+(live?'tag':'muted')+'">'+(live?'● in progress':'finished')+'</span></div>'+(rg.map(gameRow).join('')||'<p class="sat">No games.</p>')+
+   (out.length?'<div class="sat">Not paired this round: '+out.map(p=>nm(p.player)+(p.byes?' (bye +1)':p.withdrawn?' (missed a game)':'')).join(', ')+'</div>':'')+'</div>'}
+ return h}
+
+function tCross(){const tps=TPS.filter(r=>r.tid===cur.id);if(!tps.length)return '<p class="muted">Nobody has signed up yet.</p>';
+ const L=table(cur,tps,G),cell={};G.forEach(g=>{cell[g.white+'>'+g.black]={g,c:'W'};cell[g.black+'>'+g.white]={g,c:'B'}});
+ const pairs=new Set(G.map(g=>[g.white,g.black].sort().join('|'))).size,all=L.length*(L.length-1)/2;
+ return '<h3>Crosstable</h3><p class="sub">Read across: the row player\'s score against each opponent, with round and colour. '+pairs+' of '+all+' possible pairings played: every pair meets at most once.</p><div class="scroll"><table class="ct"><thead><tr><th>#</th><th>Player</th>'+L.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>Pts</th></tr></thead><tbody>'+
+ L.map((a,i)=>'<tr class="'+(a.id===myId?'me':'')+'"><td><b>'+(i+1)+'</b></td><td><span class="pn">'+av(a.id)+nm(a.id)+'</span></td>'+L.map(b=>{if(a.id===b.id)return '<td class="x"></td>';const c=cell[a.id+'>'+b.id];if(!c)return '<td class="muted">·</td>';
+  const v=scoreFor(c.g,a.id);return '<td><button type="button" data-g="'+(+c.g.id)+'" aria-label="Replay '+nm(a.id)+' vs '+nm(b.id)+'">'+(v===null?'<b class="cl">•</b>':'<b class="'+(v===1?'c1':v===0?'c0':'ch')+'">'+(v===.5?'½':v)+'</b>')+'<small>R'+(+c.g.round)+' '+c.c+'</small></button></td>'}).join('')+'<td><b>'+half(a.pts)+'</b></td></tr>').join('')+'</tbody></table></div>'}
+
+function tHistory(){
+ const shown=TOURS.filter(t=>TPS.some(r=>r.tid===t.id)&&t.status!=='open');
+ let h='<h3>All Sunday tournaments</h3><p class="sub">Tap one to open its table, rounds and games.</p><div class="evs">'+(shown.map(t=>{const ps=TPS.filter(r=>r.tid===t.id),pod=ps.filter(r=>r.place&&r.place<=3).sort((a,b)=>a.place-b.place);
+  return '<button type="button" class="ev'+(t.id===cur.id?' on':'')+'" data-t="'+(+t.id)+'"><span><b>'+esc(dDate(t.starts))+'</b>'+ps.length+' players · '+(t.status==='running'?maxRounds(t,ps.length):+t.rounds)+' rounds</span><span>'+(t.status==='running'?'<span class="tag">● live now</span>':pod.map(r=>['🥇','🥈','🥉'][r.place-1]+' '+nm(r.player)).join(' &nbsp;'))+'</span></button>'}).join('')||'<p class="muted">No tournaments yet.</p>')+'</div>';
+ h+='<h3>Head to head</h3><p class="sub">Every tournament game between two players, across all Sundays.</p>';
+ if(!ALL)return h+'<p class="muted">Loading all tournament games…</p>';
+ const ids=[...new Set(ALL.flatMap(g=>[g.white,g.black]))].sort((a,b)=>pp(a).name.localeCompare(pp(b).name));
+ if(ids.length<2)return h+'<p class="muted">Not enough games yet.</p>';
+ if(!H.a||!ids.includes(H.a))H.a=ids.includes(myId)?myId:ids[0];if(!H.b||!ids.includes(H.b)||H.b===H.a)H.b=ids.find(x=>x!==H.a);
+ const opt=sel=>ids.map(id=>'<option value="'+esc(id)+'"'+(id===sel?' selected':'')+'>'+nm(id)+'</option>').join('');
+ const meet=ALL.filter(g=>[g.white,g.black].sort().join('|')===[H.a,H.b].sort().join('|'));let w=0,d=0,l=0;
+ meet.forEach(g=>{const v=scoreFor(g,H.a);if(v===1)w++;else if(v===0)l++;else if(v===.5)d++});
+ const tDate=tid=>{const t=TOURS.find(x=>x.id===tid);return t?dDate(t.starts):''};
+ h+='<div class="h2h"><select data-h="a" aria-label="First player">'+opt(H.a)+'</select><b>vs</b><select data-h="b" aria-label="Second player">'+opt(H.b)+'</select></div>';
+ h+='<div class="score"><div><b class="c1">'+w+'</b><span>'+nm(H.a)+' won</span></div><div><b class="ch">'+d+'</b><span>Draws</span></div><div><b class="c0">'+l+'</b><span>'+nm(H.b)+' won</span></div></div>';
+ h+=meet.length?'<div class="rnd">'+meet.map(g=>gameRow(g,0).replace(/<span class="bn">B1<\/span>/,'<span class="bn" title="'+esc(tDate(g.tid))+'">R'+(+g.round)+'</span>').replace('<small>White</small>','<small>'+esc(tDate(g.tid))+'</small>')).join('')+'</div>':'<p class="muted">They have not met in a tournament yet.</p>';
+ return h}
+
+function render(){renderHero();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+ const p=$('panel');if(!cur){p.innerHTML='<p class="muted">Nothing to show yet.</p>';return}
+ p.innerHTML={standings:tStandings,rounds:tRounds,cross:tCross,history:tHistory}[tab]();
+ if(tab==='history'&&!ALL)loadAll()}
+async function loadAll(){if(loadAll.busy)return;loadAll.busy=true;try{ALL=await CC.read('games?tid=not.is.null&select=id,tid,white,black,round,status,result,reason&order=id.desc&limit=3000');render()}catch(e){$('panel').insertAdjacentHTML('beforeend','<p class="muted">Could not load the games. Try again later.</p>')}loadAll.busy=false}
+
+// ---------- replay ----------
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';let V=null,vT=null,vPoll=null;
+async function openReplay(id){V={id,g:null,st:[],sans:[],i:0};$('rvT').textContent='Loading…';$('rvM').innerHTML='';$('rvBoard').innerHTML='';$('rv').showModal();await pullReplay(true)}
+async function pullReplay(first){if(!V)return;try{const r=await CC.read('games?select=id,white,black,round,status,result,reason,moves,minutes,tid,updated&id=eq.'+(+V.id));const g=r[0];if(!g||!V)return;
+ const changed=!V.g||(V.g.moves||[]).length!==(g.moves||[]).length||V.g.status!==g.status;V.g=g;if(!changed)return;
+ let pos=parseFEN(START);const st=[{pos,last:null}],sans=[];
+ for(const u of g.moves||[]){const m=legal(pos).find(x=>uci(x)===u||(uci(x)===u+'q'&&u.length===4));if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);st.push({pos,last:m})}
+ const atEnd=first||V.i>=V.st.length-1;V.st=st;V.sans=sans;if(atEnd)V.i=st.length-1;drawReplay();
+ clearInterval(vPoll);if(g.status==='active')vPoll=setInterval(()=>{if(!document.hidden)pullReplay()},3000)}catch(e){$('rvT').textContent='Could not load this game.'}}
+function drawReplay(){const g=V.g,{pos,last}=V.st[V.i],w=pp(g.white).name,b=pp(g.black).name,live=g.status==='active';
+ $('rvT').textContent=w+' vs '+b;$('rvL').hidden=!live;
+ const t=TOURS.find(x=>x.id===g.tid);$('rvS').textContent='Sunday tournament'+(t?' · '+dDate(t.starts):'')+' · Round '+g.round+' · '+g.minutes+' min per player';
+ let hb='';for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
+  hb+='<div class="'+((r+f)%2?'d':'l')+(hl?' lm':'')+'">'+(p?'<img alt="" src="pieces/'+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">':'')+'</div>'}
+ $('rvBoard').innerHTML=hb;$('rvTop').innerHTML=av(g.black)+nm(g.black)+' <small>Black</small>';$('rvBot').innerHTML=av(g.white)+nm(g.white)+' <small>White</small>';
+ $('rvR').textContent=live?'Being played now'+(pos.turn==='w'?' · '+w+' to move':' · '+b+' to move'):'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+(REASON[g.reason]||g.reason)+')':'');
+ let mv='',n=1;V.sans.forEach((m,i)=>{if(i%2===0)mv+='<b>'+n+'.</b>';mv+='<span data-i="'+(i+1)+'" class="'+(V.i===i+1?'on':'')+'">'+esc(m)+'</span> ';if(i%2===1)n++});
+ $('rvM').innerHTML=mv||'<span class="muted">No moves yet.</span>';const on=$('rvM').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function stopPlay(){clearInterval(vT);vT=null;$('rvP').textContent='▶ Play'}
+document.querySelector('.ctl').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!V||!V.g)return;const a=b.dataset.v,L=V.st.length-1;
+ if(a==='play'){if(vT){stopPlay();return}if(V.i>=L)V.i=0;$('rvP').textContent='⏸ Pause';vT=setInterval(()=>{if(V.i>=V.st.length-1){stopPlay();return}V.i++;drawReplay()},900);drawReplay();return}
+ stopPlay();V.i=a==='first'?0:a==='last'?L:a==='prev'?Math.max(0,V.i-1):Math.min(L,V.i+1);drawReplay()});
+$('rvM').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(!s)return;stopPlay();V.i=+s.dataset.i;drawReplay()});
+$('rv').addEventListener('keydown',e=>{if(!V||!V.g)return;if(e.key==='ArrowRight'){stopPlay();V.i=Math.min(V.st.length-1,V.i+1);drawReplay()}if(e.key==='ArrowLeft'){stopPlay();V.i=Math.max(0,V.i-1);drawReplay()}});
+$('rvX').onclick=()=>$('rv').close();$('rv').addEventListener('close',()=>{stopPlay();clearInterval(vPoll);V=null});
+
+// ---------- events ----------
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(x){}render()});
+$('panel').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){openReplay(+g.dataset.g);return}
+ const t=e.target.closest('[data-t]');if(t){tab='standings';selectT(+t.dataset.t,true).then(fillSelect);window.scrollTo({top:0,behavior:'smooth'})}});
+$('panel').addEventListener('change',e=>{const s=e.target.closest('select[data-h]');if(!s)return;H[s.dataset.h]=s.value;render()});
+$('tSel').onchange=e=>selectT(+e.target.value,true);
+
+(async()=>{
+ const h=location.hash.slice(1);if(['standings','rounds','cross','history'].includes(h))tab=h;
+ if(!CC.online){$('hero').innerHTML='<p class="muted">The tournament center needs the online club database.</p>';$('panel').innerHTML='';return}
+ try{await loadMeta();cur=pickDefault();fillSelect();render();await loadCur();render()}
+ catch(e){console.warn(e);$('hero').innerHTML='<p class="muted">Could not load the tournament. Check your internet connection and reload the page.</p>'}
+ // live: refresh while a tournament is running
+ setInterval(async()=>{if(document.hidden||!cur||cur.status!=='running')return;
+  try{const id=cur.id;await loadMeta();const t=TOURS.find(x=>x.id===id);if(t)cur=t;await loadCur();fillSelect();if(!document.querySelector('#panel select:focus'))render()}catch(e){}},10000);
+})();
+}
+</script>
+</body>
+</html>

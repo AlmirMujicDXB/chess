@@ -375,6 +375,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .tShare button,.tShare a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
 .tShare button:hover,.tShare a:hover{border-color:var(--green);color:var(--green)}
 .tShare i.wa{width:9px;height:9px;border-radius:50%;background:#25d366}
+.tCenter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 16px;min-height:56px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font:800 16px Archivo,sans-serif;transition:transform .15s}
+.tCenter:hover{transform:translateY(-1px)}.tCenter small{display:block;font:600 13px Inter,Archivo,sans-serif;opacity:.85}.tCenter b{font-size:20px;line-height:1}
 
 /* live games strip */
 .livebar{display:flex;align-items:center;gap:14px;background:#0f3a26;color:#fff;padding:0 0 0 16px;border-radius:14px;border-bottom:3px solid #c0392b;min-height:54px;overflow:hidden;margin:18px 0}
@@ -690,17 +692,21 @@ async function loadTour(){if(!CC.online||!$('tourBody'))return;try{
   last?CC.read('tourney_players?tid=eq.'+last.id+'&select=player,score,tb,place&order=place.asc'):[]]);
  T.tp=tp;T.games=gs;T.last=ls;renderTour()}catch(e){console.warn('tournament',e);if(!T.state)$('tourBody').innerHTML='<p class="tMute">The Sunday tournament will appear here soon.</p>'}}
 function tourTable(rows,games,cur){const myId=me?CC.idOf(me):'';
+ if(cur&&games.length){const pt=id=>games.reduce((t,g)=>g.status!=='finished'||!g.result||(g.white!==id&&g.black!==id)?t:t+(g.result==='1/2-1/2'?.5:(g.result==='1-0')===(g.white===id)?1:0),0);
+  rows=rows.map(r=>({...r,score:(+r.byes||0)+pt(r.player)})).sort((a,b)=>b.score-a.score||b.tb-a.tb||String(a.joined).localeCompare(String(b.joined)))}
  const rec=id=>{let w=0,d=0,l=0;games.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)).forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===id))w++;else l++});return w+'-'+d+'-'+l};
  const now=id=>cur&&games.some(g=>g.round===cur.round&&g.status==='active'&&(g.white===id||g.black===id));
  return '<div class="tTable"><table><thead><tr><th>#</th><th>Player</th><th title="Won-drawn-lost">W-D-L</th><th>Pts</th></tr></thead><tbody>'+
   rows.map((r,i)=>{const p=tpl_(r.player),pl=r.place||i+1;return '<tr class="'+(r.player===myId?'me':'')+(r.withdrawn?' out':'')+'"><td>'+(pl<=3&&r.place?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td><span class="who">'+av(p)+esc(p.name)+(now(r.player)?' <i class="pl">playing</i>':'')+(r.withdrawn?' <i class="ab">missed a game</i>':'')+'</span></td><td>'+(games.length?rec(r.player):'')+'</td><td><b>'+half(r.score)+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
+// rounds really played: n players can meet at most n-1 different opponents (n with a bye), and nobody meets twice
+const tRounds=c=>{const n=T.tp.length;return c&&c.status==='running'&&n>=2?Math.min(c.rounds,n%2?n:n-1):c.rounds};
 function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const cur=T.state.current,last=T.state.last,myId=me?CC.idOf(me):'';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'});
  const left=ms=>{if(ms<=0)return 'now';const m=Math.round(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?'in '+d+' day'+(d>1?'s':'')+(h%24?' '+(h%24)+' h':''):h>=1?'in '+h+' h '+(m%60)+' min':'in '+m+' min'};
  let h='';
  if(cur&&cur.status==='running'){
   const g=T.games.find(x=>x.round===cur.round&&x.status==='active'&&(x.white===myId||x.black===myId)),mine=T.tp.find(r=>r.player===myId);
-  h+='<div class="tWhen live"><b><span class="lv">●</span> Live · Round '+cur.round+' of '+cur.rounds+'</b><span>'+cur.minutes+' min per player</span></div>';
+  h+='<div class="tWhen live"><b><span class="lv">●</span> Live · Round '+cur.round+' of '+tRounds(cur)+'</b><span>'+cur.minutes+' min per player</span></div>';
   if(g){const o=tpl_(g.white===myId?g.black:g.white);h+='<a class="tBtn" href="play.html?game='+g.id+'">▶ Play your game vs '+esc(o.name)+'</a>'}
   else if(mine&&mine.withdrawn)h+='<p class="tIn">You missed a game.</p><button type="button" class="tBtn" data-t="back">I\'m back: pair me next round</button>';
   else if(mine)h+='<p class="tIn">⏳ Waiting for the next round. It starts as soon as every game is finished.</p>';
@@ -717,13 +723,15 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p><p class="tPrize">Ranjith and Eric are the club\'s practice players (computer, beginner level), so every child always has a game.</p>';
   if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
  }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
+ const ct=cur&&cur.status==='running'?cur:last;
+ h+='<a class="tCenter" href="tournament.html'+(ct?'?id='+(+ct.id):'')+'"><span>📊 Open tournament center<small>All results, every game, crosstable and history</small></span><b aria-hidden="true">→</b></a>';
  box.innerHTML=h;tourShare(cur,last,myId,day)}
 var tShareInfo=null,tHashDone=false;
 $('tCopy').onclick=async()=>{if(!tShareInfo)return;try{await navigator.clipboard.writeText(tShareInfo.url);toast('🔗 Link copied. Paste it anywhere!')}catch(e){prompt('Copy this link:',tShareInfo.url)}};
 
 function tourShare(cur,last,myId,day){const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
  if(cur&&cur.status==='running'){const top=T.tp.slice(0,5).map((r,i)=>(i+1)+'. '+nm(r.player)+' · '+half(r.score)+(half(r.score)==='1'?' pt':' pts'));
-  text='🏆 Kids Chess Club · Sunday tournament\n● LIVE · Round '+cur.round+' of '+cur.rounds+'\n\n'+top.join('\n')+'\n\nFollow the table live:';
+  text='🏆 Kids Chess Club · Sunday tournament\n● LIVE · Round '+cur.round+' of '+tRounds(cur)+'\n\n'+top.join('\n')+'\n\nFollow the table live:';
   card={title:'Sunday tournament 🏆',sub:'Live · '+day(cur.starts),big:cur.round+'/'+cur.rounds,bigLabel:'round · live · '+T.tp.length+' players',lines:top}}
  else if(cur){const inIt=T.tp.some(r=>r.player===myId),n=T.tp.length;
   const lw=last&&T.last.length?'Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+nm(r.player)).join(' '):'';
@@ -733,7 +741,7 @@ function tourShare(cur,last,myId,day){const url=location.origin+location.pathnam
  const when=t=>day(t)+' at '+tm(t)+' (Dubai time)',n=T.tp.length;let inv;
  // plain text on purpose: WhatsApp's share page turns emojis into question marks
  if(cur.status==='running'){const md=Math.floor((Date.parse(cur.starts)+4*36e5)/864e5)*864e5-4*36e5,nextT=new Date(md+7*864e5+10*36e5).toISOString();
-  inv='Kids Chess Club - Sunday Tournament is LIVE now (Round '+cur.round+' of '+cur.rounds+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join Sunday\'s tournament".'}
+  inv='Kids Chess Club - Sunday Tournament is LIVE now (Round '+cur.round+' of '+tRounds(cur)+')!\nFollow the live table: '+url+'\n\nNext tournament: '+when(nextT)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\n\nTo play next time: open the link, log in and tap "Join Sunday\'s tournament".'}
  else inv='You are invited to the Kids Chess Club Sunday Tournament!\n\nDate: '+when(cur.starts)+'\nFormat: Swiss system, 4 rounds, 15 min per player, max 20 players\nPrizes: 1st +500, 2nd +300, 3rd +200 points\nPlaces taken: '+n+' of '+cur.max_players+(me&&T.tp.some(r=>r.player===myId)?' ('+me+' is playing!)':'')+'\nRanjith and Eric, our practice players (computer, beginner level), join every tournament so every child always has a game.\n\nHow to join: open the link, log in and tap "Join Sunday\'s tournament".\n'+url;
  tShareInfo={text:inv,url};$('tWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(inv);
  if(!tHashDone&&location.hash==='#tour'){tHashDone=true;setTimeout(()=>$('tour').scrollIntoView({behavior:'smooth',block:'start'}),300)}}

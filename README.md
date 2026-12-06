@@ -32,6 +32,10 @@ The PIN keeps classmates from using each other's names; it is not bank-level sec
 
 **Leaderboard**: Today / This week / All time. Today and This week count points from the `events` log (`supabase-update-6.sql`): puzzles, lessons, training games and games with friends.
 
+**Tournament center** (`tournament.html`, "Open tournament center" button on the Sunday tournament card, also linked from the Coach's room): every Sunday tournament with a live table (points counted from the games, Buchholz and Sonneborn-Berger tie-breaks, form), every round's games, a crosstable, the list of all past tournaments with their podium, head-to-head records across all Sundays, and a move-by-move replay of every game (live games update by themselves). Open a specific tournament with `tournament.html?id=<id>`.
+
+**No rematches** (`supabase-update-17.sql`): in a tournament two players never meet twice. If every possible pairing for the next round would repeat a game, the tournament ends after the rounds already played (4 players → 3 rounds) and its number of rounds is corrected.
+
 **Famous games** (`famous.html`, `famous-data.js`): 100 famous games from 1620 to 2024 with a short story for kids, replayed move by move (play, step, jump, turn the board, speed). Filters: quick to watch, checkmate, World Championship, era, not watched, search. Watching a whole game with Play, from the first move to the last without skipping (no fast speed, pauses when the page is hidden), gives +5 points once (ids g1–g100, needs `supabase-update-8.sql`). Moves come from public game records; `node tools/check-games.js` replays every move.
 
 **Sharing** (`share.js`): every WhatsApp share ends with a link to its station. On phones that can share pictures, the share sheet also attaches a picture card (the board position, game result or score) to pick WhatsApp; elsewhere the WhatsApp link sends the text and link.
