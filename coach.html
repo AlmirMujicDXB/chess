@@ -165,6 +165,30 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .vmoves{margin-top:10px;max-height:300px;overflow:auto;font-size:14px;line-height:1.9}
 .vmoves span{cursor:pointer;padding:2px 5px;border-radius:6px}.vmoves span.on{background:var(--win);color:#fff}.vmoves b{color:var(--mute);font-weight:700;margin-left:4px}
 .vres{margin-top:8px;font-weight:800}
+
+/* students table */
+.tblwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px}
+.stbl th{position:sticky;top:0;background:var(--card);text-align:left;padding:0;border-bottom:2px solid var(--line);white-space:nowrap}
+.stbl th.num{text-align:right}.stbl th button{all:unset;cursor:pointer;display:block;padding:12px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.stbl th button:hover,.stbl th button[aria-sort="ascending"],.stbl th button[aria-sort="descending"]{color:var(--ink)}
+.stbl th button:focus-visible{outline:2px solid var(--win);outline-offset:-2px}
+.stbl td{padding:8px 8px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.stbl td.num{text-align:right;font-variant-numeric:tabular-nums}.stbl td.dt{color:var(--mute)}
+.stbl tr.sr{cursor:pointer}.stbl tr.sr:hover td{background:light-dark(#f4f8f4,#1c2a22)}.stbl tr.sr.open td{background:light-dark(#eef6f0,#1d3024);border-bottom:0}
+.stbl tr.sr:focus-visible{outline:2px solid var(--win);outline-offset:-2px}
+.stbl td.who{display:flex;align-items:center;gap:10px;position:sticky;left:0;background:var(--card)}.stbl tr.sr:hover td.who,.stbl tr.sr.open td.who{background:inherit}
+.stbl td.who .av{width:32px;height:32px;font-size:17px;flex:none}.stbl td.who small{display:block;color:var(--mute);font-size:12px}
+.stbl td.chev{color:var(--mute);width:24px}
+.stbl tfoot td{border-top:2px solid var(--line);background:var(--bg);font-weight:700}.stbl tfoot small{display:block;color:var(--mute);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute)}
+.pill.on{background:#1f6b45;color:#fff}.pill.ok{background:light-dark(#e3f6ea,#173323);color:var(--win)}.pill.bad{background:light-dark(#fdeceb,#3a1d1b);color:#c0392b}
+.sx>td{padding:0 0 14px;background:light-dark(#eef6f0,#1d3024);white-space:normal}
+.xp{position:sticky;left:0;width:min(100%,calc(100vw - 48px));max-width:1080px;padding:0 10px;box-sizing:border-box}
+.xp .pc{box-shadow:none;border:1px solid var(--line);margin:0;max-width:none}.xp .pc .top,.xp .pc .quick{display:none}
+.xp details.more{border:0;margin:0;padding:0}.xp details.more>summary{display:none}
+.xp .pc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.tbtns{display:inline-flex;gap:6px;margin-left:auto}.tbtns button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -204,7 +228,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="st" hidden>
   <div class="toolbar">
    <input id="search" type="search" placeholder="Search name or mobile…" aria-label="Search students">
-   <select id="sort" aria-label="Sort students">
+   <select id="sort" aria-label="Sort students" hidden>
     <option value="new">Sort: newest first</option>
     <option value="points">Sort: most points</option>
     <option value="name">Sort: name A–Z</option>
@@ -213,8 +237,9 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
     <option value="time">Sort: most time this week</option>
    </select>
    <span class="note" id="updated"></span>
+   <span class="tbtns"><button type="button" id="expAll">Expand all</button><button type="button" id="colAll">Collapse all</button></span>
   </div>
-  <div class="grid" id="cards"></div>
+  <div class="tblwrap" id="cards"></div>
   </div>
   <div data-pane="gm" hidden>
    <div class="card"><h2>Games between students</h2>
@@ -371,7 +396,7 @@ function render(){
  let list=rows.filter(p=>!q||p.name.toLowerCase().replace(/\s+/g,'').includes(q)||(p.phone||'').includes(q.replace(/^\+?971/,'0')));
  const so=$('sort').value;
  list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='time'?(a,b)=>b.time.week-a.time.week||b.time.total-a.time.total:so==='visits'?(a,b)=>b.today-a.today||b.week-a.week:so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
- $('cards').innerHTML=list.length?list.map(p=>card(p,rank.get(p.name))).join(''):'<div class="card empty" style="grid-column:1/-1">No students match your search.</div>';
+ renderTable(list,rank);
  $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
 
 async function open(pw,fromForm){pass=pw;const err=$('err');if(fromForm){$('loginBtn').disabled=true;err.textContent='Checking…'}
@@ -530,6 +555,37 @@ document.querySelector('.vctl').addEventListener('click',e=>{const b=e.target.cl
 $('vMoves').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(!s)return;stopPlay();V.i=+s.dataset.i;drawV()});
 $('vClose').onclick=()=>{stopPlay();$('viewer').close()};$('viewer').addEventListener('close',stopPlay);
 $('viewer').addEventListener('keydown',e=>{if(!V)return;if(e.key==='ArrowRight'){V.i=Math.min(V.states.length-1,V.i+1);drawV()}if(e.key==='ArrowLeft'){V.i=Math.max(0,V.i-1);drawV()}});
+
+// ---------- students table: sortable, rows expand to full details ----------
+let stSort={k:'points',d:-1};const openRows=new Set();
+const lastDays=p=>p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):1e4;
+const famCount=p=>(p.s.learned||[]).filter(x=>/^g\d+$/.test(x)).length;
+const ST_COLS=[['rank','#',p=>p._rank],['name','Student',p=>p.name.toLowerCase()],['status','Status',p=>online(p)?-1:lastDays(p)],['today','Today',p=>p.time.today],['week','This week',p=>p.time.week],['total','Total time',p=>p.time.total],
+ ['points','Points',p=>p.points],['puz','Puzzles',p=>p.s.solved.length],['les','Lessons',p=>CC.lessonCount(p.s.learned)],['fam','Famous',p=>famCount(p)],['games','Games W-D-L',p=>p.s.wins*3+p.s.draws],['tour','Trophies',p=>p.s.places.filter(x=>x<=3).length]];
+function statusPill(p){const d=lastDays(p);return online(p)?'<span class="pill on">● Online</span>':d>=1e4?'<span class="pill bad">Never</span>':d===0?'<span class="pill ok">Today</span>':d>=7?'<span class="pill bad">'+d+' days ago</span>':'<span class="pill">'+d+(d>1?' days':' day')+' ago</span>'}
+function renderTable(list,rank){list.forEach(p=>p._rank=rank.get(p.name));
+ const col=ST_COLS.find(c=>c[0]===stSort.k)||ST_COLS[6];
+ list=[...list].sort((a,b)=>{const x=col[2](a),y=col[2](b);return (x<y?-1:x>y?1:0)*stSort.d||a.name.localeCompare(b.name)});
+ if(!list.length){$('cards').innerHTML='<div class="card empty">No students match your search.</div>';return}
+ const th=ST_COLS.map(([k,t])=>'<th scope="col" class="'+(['name','status'].includes(k)?'':'num')+'"><button type="button" data-sort="'+k+'" aria-sort="'+(stSort.k===k?(stSort.d<0?'descending':'ascending'):'none')+'">'+t+(stSort.k===k?(stSort.d<0?' ▾':' ▴'):'')+'</button></th>').join('')+'<th></th>';
+ const tot=f=>list.reduce((t,p)=>t+f(p),0);
+ const body=list.map(p=>{const s=p.s,o=openRows.has(p.name),r=p._rank,med=['🥇','🥈','🥉'][r-1];
+  const det=o?card(p,r).replace('<details class="more"','<details class="more" open'):'';
+  return '<tr class="sr'+(o?' open':'')+'" data-n="'+esc(p.name)+'" tabindex="0" aria-expanded="'+o+'"><td class="num">'+(med||r)+'</td>'+
+   '<td class="who"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span><span><b>'+esc(p.name)+'</b>'+(isNew(p)?' <span class="newtag">NEW</span>':'')+'<small>'+esc(fmtPhone(p.phone)||'no mobile')+'</small></span></td>'+
+   '<td>'+statusPill(p)+'</td><td class="num">'+(p.time.today?hm(p.time.today):'–')+'</td><td class="num">'+(p.time.week?hm(p.time.week):'–')+'</td><td class="num">'+(p.time.total?hm(p.time.total):'–')+'</td>'+
+   '<td class="num"><b>'+p.points+'</b></td><td class="num">'+s.solved.length+'</td><td class="num">'+CC.lessonCount(s.learned)+'</td><td class="num">'+famCount(p)+'</td>'+
+   '<td class="num">'+s.wins+'-'+s.draws+'-'+s.losses+(s.shortDraws?' <span class="pill bad" title="early draws">−'+s.shortDraws*500+'</span>':'')+'</td>'+
+   '<td class="num">'+(s.places.filter(x=>x<=3).map(x=>['🥇','🥈','🥉'][x-1]).join('')||'–')+'</td>'+
+   '<td class="chev" aria-hidden="true">'+(o?'▴':'▾')+'</td></tr>'+
+   (o?'<tr class="sx"><td colspan="'+(ST_COLS.length+1)+'"><div class="xp">'+det+'</div></td></tr>':'')}).join('');
+ const foot='<tr><td></td><td><b>Club total</b><small>'+list.length+' students</small></td><td>'+list.filter(online).length+' online</td><td class="num">'+hm(tot(p=>p.time.today))+'</td><td class="num">'+hm(tot(p=>p.time.week))+'</td><td class="num">'+hm(tot(p=>p.time.total))+'</td><td class="num"><b>'+tot(p=>p.points)+'</b></td><td class="num">'+tot(p=>p.s.solved.length)+'</td><td class="num">'+tot(p=>CC.lessonCount(p.s.learned))+'</td><td class="num">'+tot(famCount)+'</td><td class="num">'+tot(p=>p.s.wins+p.s.draws+p.s.losses)/2+' games</td><td></td><td></td></tr>';
+ $('cards').innerHTML='<table class="stbl"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table>'}
+$('cards').addEventListener('click',e=>{const sb=e.target.closest('button[data-sort]');
+ if(sb){const k=sb.dataset.sort;stSort=stSort.k===k?{k,d:-stSort.d}:{k,d:['name','status','rank'].includes(k)?1:-1};render();return}
+ if(e.target.closest('.sx,a,button'))return;const tr=e.target.closest('tr.sr');if(!tr)return;const n=tr.dataset.n;openRows.has(n)?openRows.delete(n):openRows.add(n);render()});
+$('cards').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.sr')){e.preventDefault();e.target.click()}});
+$('expAll').onclick=()=>{rows.forEach(p=>openRows.add(p.name));render()};$('colAll').onclick=()=>{openRows.clear();render()};
 
 }
 </script>
