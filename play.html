@@ -123,6 +123,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .hpts{font:800 15px Archivo,sans-serif;color:#1f6b45;min-width:38px;text-align:right}
 .hview{min-height:36px;padding:0 12px;font-size:14px}
 @media(max-width:480px){.hrow{grid-template-columns:50px minmax(0,1fr) auto;gap:8px}.hrow .av,.hpts{display:none}.hsum b{font-size:17px}}
+.hres.short{background:#c0392b;color:#fff}
+.invite .tx .warn{display:block;color:#c0392b;font-weight:700;font-size:13px;margin-top:2px}
+.hpts.neg{color:#c0392b}
 </style>
 </head>
 <body>
@@ -222,7 +225,7 @@ function captured(pos,color){ // pieces of `color` that are gone
 async function loadPlayers(){players=await CC.read('players?select=name,icon,color,last_seen&order=name')}
 async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
  games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
-async function ping(){try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
+async function ping(){if(document.hidden)return;try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
 
 // ---------- lobby ----------
 function renderLobby(){
@@ -243,16 +246,17 @@ function renderLobby(){
   return ''}).join('')||'<p class="empty">Answer the challenge above to start.</p>':'<p class="empty">No games yet. Challenge someone who is online!</p>';
  const done=games.filter(g=>g.status==='finished').slice(0,10);
  if(!done.length){$('results').innerHTML='<p class="empty">Your finished games will show here.</p>'}
- else{const cnt={win:0,draw:0,loss:0};let pts=0;done.forEach(g=>{const r=outcome(g);cnt[r]++;if((g.moves||[]).length>=2)pts+=CC.GAME_PTS[r]});
+ else{const cnt={win:0,draw:0,loss:0};let pts=0;done.forEach(g=>{const r=outcome(g);cnt[r]++;pts+=gPts(g)});
   const when=t=>{if(!t)return '';const d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
    return d.toDateString()===n.toDateString()?'Today '+hm:d.toDateString()===y.toDateString()?'Yesterday '+hm:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-  $('results').innerHTML='<div class="hsum"><span class="w"><b>'+cnt.win+'</b> won</span><span class="d"><b>'+cnt.draw+'</b> drawn</span><span class="l"><b>'+cnt.loss+'</b> lost</span><span class="p"><b>+'+pts+'</b> points</span></div>'+
-   done.map(g=>{const o=P(opp(g)),r=outcome(g),mv=Math.ceil((g.moves||[]).length/2),white=g.white===myId,p=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
-    return '<div class="hrow"><span class="hres '+r+'">'+(r==='win'?'Won':r==='draw'?'Draw':'Lost')+'</span>'+av(o)+
+  $('results').innerHTML='<div class="hsum"><span class="w"><b>'+cnt.win+'</b> won</span><span class="d"><b>'+cnt.draw+'</b> drawn</span><span class="l"><b>'+cnt.loss+'</b> lost</span><span class="p"><b>'+(pts>=0?'+':'')+pts+'</b> points</span></div>'+
+   done.map(g=>{const o=P(opp(g)),r=outcome(g),mv=Math.ceil((g.moves||[]).length/2),white=g.white===myId,p=gPts(g);
+    return '<div class="hrow"><span class="hres '+r+(CC.isShortDraw(g)?' short':'')+'">'+(r==='win'?'Won':r==='draw'?(CC.isShortDraw(g)?'Draw −500':'Draw'):'Lost')+'</span>'+av(o)+
      '<div class="htx"><b>vs '+esc(o.name)+'</b><small><span class="hdot '+(white?'w':'b')+'" title="'+(white?'You played White':'You played Black')+'"></span>'+(white?'White':'Black')+' · '+(reasonText(g.reason)||'finished')+' · '+mv+' move'+(mv===1?'':'s')+(g.minutes?' · '+g.minutes+' min':'')+'</small><small>'+when(g.updated)+'</small></div>'+
-     '<span class="hpts">'+(p?'+'+p:'0')+'</span><button class="btn ghost hview" data-view="'+g.id+'" aria-label="View the game against '+esc(o.name)+'">View</button></div>'}).join('')}
+     '<span class="hpts'+(p<0?' neg':'')+'">'+(p>0?'+'+p:p<0?'−'+(-p):'0')+'</span><button class="btn ghost hview" data-view="'+g.id+'" aria-label="View the game against '+esc(o.name)+'">View</button></div>'}).join('')}
  if(!document.hidden)document.title='Play a Friend · Kids Chess Club';
 }
+const gPts=g=>CC.isShortDraw(g)?CC.GAME_PTS.shortDraw:(g.moves||[]).length>=2?CC.GAME_PTS[outcome(g)]:0;
 const outcome=g=>g.result==='1/2-1/2'?'draw':(g.result==='1-0')===(g.white===myId)?'win':'loss';
 const reasonText=r=>({checkmate:'checkmate',stalemate:'stalemate',resigned:'resigned',left:'player left',draw:'draw',agreed:'draw agreed',time:'out of time ⏰'}[r]||'');
 
@@ -301,9 +305,10 @@ function renderSides(){const g=G.data,o=P(opp(g)),mine=P(myId),oc=G.color==='w'?
  const oppOnline=online(o),longGone=o.last_seen&&Date.now()-Date.parse(o.last_seen)>125000;
  $('claimBtn').hidden=!(g.status==='active'&&!oppOnline&&(longGone||!o.last_seen));
  const act=g.status==='active',theirOffer=act&&g.draw_offer===opp(g),myOffer=act&&g.draw_offer===myId;
- $('drawBtn').hidden=!act;$('drawBtn').disabled=myOffer;$('drawBtn').textContent=myOffer?'Draw offered…':'Offer draw 🤝';
+ const usedOffers=(g.white===myId?g.draw_offers_w:g.draw_offers_b)||0,leftOffers=Math.max(0,5-usedOffers);
+ $('drawBtn').hidden=!act;$('drawBtn').disabled=myOffer||leftOffers===0;if(!$('drawBtn').dataset.sure)$('drawBtn').textContent=myOffer?'Draw offered…':leftOffers===0?'No draw offers left':'Offer draw 🤝 ('+leftOffers+' left)';
  const box=$('drawBox');box.hidden=!theirOffer;
- if(theirOffer&&!box.dataset.on){box.dataset.on='1';ding();box.innerHTML=av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> offers a draw 🤝</div><button class="btn gold" id="drawYes">Accept draw</button><button class="btn ghost" id="drawNo">No, keep playing</button>';
+ if(theirOffer&&!box.dataset.on){box.dataset.on='1';ding();box.innerHTML=av(o)+'<div class="tx"><b>'+esc(o.name)+'</b> offers a draw 🤝'+((g.moves||[]).length<10?'<small class="warn">⚠️ Before move 5 a draw costs you both 500 points!</small>':'')+'</div><button class="btn gold" id="drawYes">Accept draw</button><button class="btn ghost" id="drawNo">No, keep playing</button>';
   $('drawYes').onclick=()=>endHow('accept_draw');$('drawNo').onclick=()=>endHow('decline_draw')}
  if(!theirOffer)delete box.dataset.on;
  updateClocks()}
@@ -358,7 +363,9 @@ async function play(m){const g=G.data,before=G.pos,ply=g.moves.length,u=uci(m),s
  if(!ok){toast('That move did not go through. Loading the game again…');G.data=null;await loadGame()}
  else if(result&&!G.shownEnd){G.shownEnd=true;showEnd(G.data)}}
 
-$('drawBtn').onclick=async()=>{$('drawBtn').disabled=true;await endHow('offer');toast('Draw offered. Waiting for an answer…')};
+$('drawBtn').onclick=async()=>{const b=$('drawBtn'),early=G&&G.data&&(G.data.moves||[]).length<10;
+ if(early&&!b.dataset.sure){b.dataset.sure='1';b.textContent='⚠️ Too early: −500 each if accepted. Tap again';setTimeout(()=>{delete b.dataset.sure},4000);return}
+ delete b.dataset.sure;b.disabled=true;await endHow('offer');toast('Draw offered. Waiting for an answer…')};
 $('resignBtn').onclick=async()=>{const b=$('resignBtn');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure? Tap again to resign';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Resign'}},4000);return}
  b.disabled=true;try{await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'resign'})}catch(e){}b.disabled=false;G.data=null;loadGame()};
 $('claimBtn').onclick=async()=>{let ok=false;try{ok=await CC.rpc('cc_end',{p_name:me,p_pin:pin,p_game:G.id,p_how:'claim'})}catch(e){}

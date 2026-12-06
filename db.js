@@ -107,11 +107,13 @@
     ];
   }
   // Points: see PTS above. Games in the game room: win 200, draw 100, loss 50.
-  const GAME_PTS = { win: 200, draw: 100, loss: 50 };
+  const GAME_PTS = { win: 200, draw: 100, loss: 50, shortDraw: -500 };
+  // A draw agreed before move 5 (fewer than 10 half-moves) is treated as trying to farm points: -500 for both players
+  const isShortDraw = g => g.result === '1/2-1/2' && g.reason === 'agreed' && (g.moves || []).length < 10;
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || PTS.homeworkTask), 0);
     return puzzlePoints(s) + lessonCount(s.learned) * PTS.lesson + famousCount(s.learned) * PTS.famous + s.mem * PTS.memoryLevel + s.coord * PTS.raceSquare + hw
-      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss;
+      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw;
   }
   // Monday 00:00 of this week, on this device's clock
   function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -120,9 +122,10 @@
     const out = {}, ws = weekStart();
     if (!online) return out;
     let gs = [];
-    try { gs = await api('games?select=white,black,result,moves,updated&status=eq.finished'); } catch (e) { return out; }
-    const add = (id, k) => { out[id] = out[id] || { wins: 0, draws: 0, losses: 0, weekGames: 0 }; out[id][k]++; };
+    try { gs = await api('games?select=white,black,result,reason,moves,updated&status=eq.finished'); } catch (e) { return out; }
+    const add = (id, k) => { out[id] = out[id] || { wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0 }; out[id][k]++; };
     for (const g of gs) {
+      if (isShortDraw(g)) { add(g.white, 'shortDraws'); add(g.black, 'shortDraws'); continue; }
       if ((g.moves || []).length < 2) continue;
       const w = g.result === '1-0' ? 'wins' : g.result === '0-1' ? 'losses' : 'draws';
       const b = g.result === '1-0' ? 'losses' : g.result === '0-1' ? 'wins' : 'draws';
@@ -224,7 +227,7 @@
     const gst = await gameStats();
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
-        wins: 0, draws: 0, losses: 0, weekGames: 0, ...(gst[idOf(p.name)] || {}) };
+        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}) };
       return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
@@ -235,5 +238,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

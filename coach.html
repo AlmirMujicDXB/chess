@@ -107,6 +107,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14211a;color:#fff;padding:14px 20px;border-radius:12px;font-weight:700;z-index:99;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 @media(max-width:600px){header h1{flex-basis:100%}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:100px minmax(0,1fr) 48px}}
+.tms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}.tms span{background:var(--soft,#f3f7f4);border-radius:10px;padding:7px 8px;text-align:center}.tms small{display:block;font-size:11px;color:var(--mute,#5b6b62);font-weight:700}.tms b{font-size:15px}
 </style>
 </head>
 <body>
@@ -134,6 +135,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <option value="name">Sort: name A–Z</option>
     <option value="active">Sort: last active</option>
     <option value="visits">Sort: most visits today</option>
+    <option value="time">Sort: most time this week</option>
    </select>
    <span class="note" id="updated"></span>
   </div>
@@ -161,8 +163,10 @@ function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-Date.parse(t
 const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
 const fmtPhone=p=>p&&/^05\d{8}$/.test(p)?p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6):(p||'');
 let visitStart=new Date();
+const hm=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?(m%60)+' min':'')};
+function timeBlock(p){const t=p.time;return '<div class="sec">Time on the platform</div><div class="tms"><span><small>Today</small><b>'+hm(t.today)+'</b></span><span><small>This week</small><b>'+hm(t.week)+'</b></span><span><small>Total</small><b>'+hm(t.total)+'</b></span><span><small>Daily average</small><b>'+hm(t.days?t.total/t.days:0)+'</b></span></div>'}
 function visitsBlock(p){const mx=Math.max(1,...p.visits);
- return '<div class="sec">Visits · today <b>'+p.today+'</b> · last 7 days <b>'+p.week+'</b></div>'+
+ return timeBlock(p)+'<div class="sec">Visits · today <b>'+p.today+'</b> · last 7 days <b>'+p.week+'</b></div>'+
   '<div class="vis" role="img" aria-label="Visits per day: '+p.visits.map((n,i)=>new Date(visitStart.getTime()+i*864e5).toLocaleDateString('en-GB',{weekday:'short'})+' '+n).join(', ')+'">'+
   p.visits.map((n,i)=>{const d=new Date(visitStart.getTime()+i*864e5);return '<span class="'+(i===6?'td':'')+'"><em>'+(n||'')+'</em><i style="height:'+(n?Math.max(8,n/mx*100):0)+'%"></i><small>'+(i===6?'Today':d.toLocaleDateString('en-GB',{weekday:'short'}))+'</small></span>'}).join('')+'</div>'}
 const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
@@ -175,13 +179,18 @@ async function load(){
  let vis=[];try{vis=await CC.read('events?select=player,at&kind=eq.visit&at=gte.'+since.toISOString()+'&order=at.asc')}catch(e){console.warn('visits',e)}
  const V={};for(const v of vis){const k=v.player,i=Math.floor((Date.parse(v.at)-since.getTime())/864e5);if(i<0||i>6)continue;(V[k]=V[k]||{days:[0,0,0,0,0,0,0],lastV:null}).days[i]++;V[k].lastV=v.at}
  visitStart=since;
+ // time on the platform (counted by the server while a logged-in child has the site open on screen), Dubai days
+ const dubai=t=>new Date(t+4*36e5).toISOString().slice(0,10),todayD=dubai(Date.now());
+ const dw=new Date(Date.now()+4*36e5);dw.setUTCDate(dw.getUTCDate()-((dw.getUTCDay()+6)%7));const weekD=dw.toISOString().slice(0,10);
+ let act=[];try{act=await CC.read('activity?select=player,day,seconds')}catch(e){console.warn('activity',e)}
+ const T={};for(const a of act){const t=T[a.player]=T[a.player]||{today:0,week:0,total:0,days:0};t.total+=a.seconds;t.days++;if(a.day>=weekD)t.week+=a.seconds;if(a.day===todayD)t.today+=a.seconds}
  rows=data.map(p=>{
-  const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,...(gst[CC.idOf(p.name)]||{})};
+  const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,shortDraws:0,...(gst[CC.idOf(p.name)]||{})};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||CC.PTS.homeworkTask),0);
-  const parts=[['Lessons',CC.lessonCount(s.learned)*CC.PTS.lesson+CC.famousCount(s.learned)*CC.PTS.famous],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord*CC.PTS.raceSquare],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss]];
+  const parts=[['Lessons',CC.lessonCount(s.learned)*CC.PTS.lesson+CC.famousCount(s.learned)*CC.PTS.famous],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord*CC.PTS.raceSquare],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss+(s.shortDraws||0)*CC.GAME_PTS.shortDraw]];
   const v=V[CC.idOf(p.name)]||{days:[0,0,0,0,0,0,0],lastV:null};
   const last=[p.updated,p.last_seen,v.lastV].filter(Boolean).sort().pop();
-  return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0)}});
+  return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0),time:T[CC.idOf(p.name)]||{today:0,week:0,total:0,days:0}}});
  render();for(const k in photoCache)delete photoCache[k];prepPhotos()}
 
 function bar(label,v,max,txt){const pc=max?Math.min(v/max,1)*100:0;
@@ -225,6 +234,8 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  lines.push('🧠 Memory game: '+MEM[s.mem]);
  lines.push('⚡ Coordinates race best: '+s.coord);
  lines.push('⚔️ Games vs friends: '+s.wins+' won, '+s.draws+' drawn, '+s.losses+' lost');
+ lines.push('⏱️ Time on the platform: today '+hm(p.time.today)+', this week '+hm(p.time.week)+', total '+hm(p.time.total));
+ if(s.shortDraws)lines.push('⚠️ Early draws (before move 5): '+s.shortDraws+' (−500 points each)');
  lines.push('📚 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done');
  const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
  if(todo.length)lines.push('','Still to do this week:',...todo);
@@ -254,7 +265,7 @@ function render(){
  const q=$('search').value.trim().toLowerCase().replace(/\s+/g,'');
  let list=rows.filter(p=>!q||p.name.toLowerCase().replace(/\s+/g,'').includes(q)||(p.phone||'').includes(q.replace(/^\+?971/,'0')));
  const so=$('sort').value;
- list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='visits'?(a,b)=>b.today-a.today||b.week-a.week:so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+ list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='new'?(a,b)=>Date.parse(b.created)-Date.parse(a.created):so==='active'?(a,b)=>(Date.parse(b.last||0)||0)-(Date.parse(a.last||0)||0):so==='time'?(a,b)=>b.time.week-a.time.week||b.time.total-a.time.total:so==='visits'?(a,b)=>b.today-a.today||b.week-a.week:so==='login'?(a,b)=>(Date.parse(b.last_login||0)||0)-(Date.parse(a.last_login||0)||0):(a,b)=>b.points-a.points||a.name.localeCompare(b.name));
  $('cards').innerHTML=list.length?list.map(p=>card(p,rank.get(p.name))).join(''):'<div class="card empty" style="grid-column:1/-1">No students match your search.</div>';
  $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
 
