@@ -351,6 +351,25 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:1000px){.hero>.in{grid-template-columns:138px minmax(0,1fr)}.hero #meBox{zoom:.75}}
 @media(max-width:640px){.hero{padding-top:62px}.hero>.in{grid-template-columns:112px minmax(0,1fr)}.hero #meBox{zoom:.6;padding:10px 0 18px}}
 @media(max-width:640px){.hero .heroTxt .skyline{overflow:hidden}.hero .heroTxt .skyline svg{width:170%;margin-left:-35%}}
+/* Sunday tournament card */
+.tour h3{margin:0}.tHead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.tIco{font-size:30px;line-height:1}
+.tHead small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.tWhen{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:light-dark(#fff6df,#2b2414);border:1px solid #e3c27a;margin-bottom:10px}
+.tWhen span{color:var(--mute);font-weight:700;font-size:14px}.tWhen.live{background:light-dark(#ffe9e5,#2e1a17);border-color:#e7a59b}.tWhen .lv{color:#c0392b}
+.tBtn{display:block;width:100%;text-align:center;min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#1b1300;font:800 16px Archivo,sans-serif;cursor:pointer;padding:12px;text-decoration:none;margin:6px 0}
+.tBtn:hover{background:#d4951c}.tBtn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);min-height:38px;font-size:14px}
+.tIn{margin:6px 0;font-weight:700;font-size:15px}.tIn.ok{color:var(--green)}
+.tCount{margin-top:10px;font-size:14px;color:var(--mute)}.tCount b{color:var(--ink)}
+.tChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tChips .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;background:light-dark(#f2f6f2,#1f2f26);font-size:13px;font-weight:700}
+.tChips .chip.me{outline:2px solid var(--gold)}.tChips .av,.tTable .av{width:24px;height:24px;font-size:14px}
+.tPrize{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.45}.tMute{color:var(--mute)}
+.tTable{max-height:340px;overflow:auto;margin-top:8px}
+.tTable table{width:100%;border-collapse:collapse;font-size:14px}.tTable th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:4px 6px;position:sticky;top:0;background:var(--card)}
+.tTable td{padding:6px;border-top:1px solid var(--line)}.tTable td:first-child{width:30px;font-weight:800}.tTable td:nth-child(3),.tTable td:last-child{text-align:right;white-space:nowrap}
+.tTable .who{display:flex;align-items:center;gap:7px;font-weight:700}.tTable tr.me td{background:light-dark(#fff6df,#2b2414)}.tTable tr.out td{opacity:.55}
+.tTable i.pl{font-style:normal;font-size:11px;font-weight:800;color:#c0392b}.tTable i.ab{font-style:normal;font-size:11px;color:var(--mute)}
+.tLastBox{margin-top:10px}.tLastBox summary{cursor:pointer;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -385,10 +404,9 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
   <p class="hello">Pick a training station. Your progress is saved on this device.</p>
   <div class="stations" id="stations"></div>
   <div class="two">
-   <div class="card">
-    <h3>This week's homework</h3>
-    <ul class="hw" id="hw"></ul>
-    <div class="stars" id="stars"></div>
+   <div class="card tour" id="tour">
+    <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 3:00 pm · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
+    <div id="tourBody"><p class="tMute">Loading…</p></div>
    </div>
    <div class="card tip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
     <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
@@ -531,10 +549,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
   st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+' of 100 games watched · +10 points each',pc:n,cls:'famous'})} // always the last station
  $('stations').innerHTML=st.map(s=>(s.href==='play.html'?'<div class="sta'+(s.cls?' '+s.cls:'')+'" data-href="'+s.href+'">':'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'">')+'<span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3><p>'+s.p+'</p>'+(s.href==='play.html'?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+'<span class="prog">'+s.prog+'</span><span class="bar"><i style="width:'+s.pc+'%"></i></span>'+(s.href==='play.html'?'<a class="go" href="play.html">Start →</a></div>':'<span class="go">Start →</span></a>')).join('');
- const mine=players.find(p=>p.name===me)||{};const goals=CC.homework({...t,weekGames:mine.weekGames||0});
- $('hw').innerHTML=goals.map(g=>'<li class="'+(g.d?'done':'')+'">'+(g.manual?'<button class="ck" id="gameCk" aria-label="Mark as done">'+(g.d?'✓':'')+'</button>':'<span class="ck">'+(g.d?'✓':'')+'</span>')+'<span>'+g.t+'</span></li>').join('');
- const n=goals.filter(g=>g.d).length;$('stars').textContent=n+' of '+goals.length+' done '+'★'.repeat(n)+'☆'.repeat(goals.length-n);
- $('gameCk').onclick=async()=>{store.set('cc_'+me+'_game',t.game?'0':'1');renderDash();await CC.push(me);await loadPlayers();renderBoard();renderHero()}}
+}
 
 // ---- leaderboard ----
 async function loadPlayers(){try{players=await CC.listPlayers();loaded=true;
@@ -576,7 +591,7 @@ function renderPeriod(){const list=periodRows;
  $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, training games and games with friends. Homework points count in All time.';
  $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
  $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
-function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide()}
+function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide();renderTour()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
 var onlIdx=0,onlHover=false,liveGames=[],plIdx=0,plPick=null;
@@ -612,6 +627,53 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
    (plPick===it.p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(it.p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':''))+
   (items.length>1?'<span class="psDots">'+items.map((x,i)=>'<i class="'+(i===plIdx?'on':'')+(x.g?' game':'')+'"></i>').join('')+'</span>':'')}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick){plIdx++;renderPlaySlide()}},3000);
+// ---- Sunday tournament card (replaces the homework card) ----
+var T={state:null,tp:[],games:[],last:[],at:0};
+const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
+const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
+async function loadTour(){if(!CC.online||!$('tourBody'))return;try{
+ const st=await CC.rpc('cc_tourney_tick',{});T.state=st;const cur=st&&st.current,last=st&&st.last;
+ const [tp,gs,ls]=await Promise.all([
+  cur?CC.read('tourney_players?tid=eq.'+cur.id+'&select=player,score,tb,byes,withdrawn,place,joined&order=score.desc,tb.desc,joined.asc'):[],
+  cur&&cur.status==='running'?CC.read('games?tid=eq.'+cur.id+'&select=id,white,black,round,status,result&order=round.asc'):[],
+  last?CC.read('tourney_players?tid=eq.'+last.id+'&select=player,score,tb,place&order=place.asc'):[]]);
+ T.tp=tp;T.games=gs;T.last=ls;renderTour()}catch(e){console.warn('tournament',e);if(!T.state)$('tourBody').innerHTML='<p class="tMute">The Sunday tournament will appear here soon.</p>'}}
+function tourTable(rows,games,cur){const myId=me?CC.idOf(me):'';
+ const rec=id=>{let w=0,d=0,l=0;games.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)).forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===id))w++;else l++});return w+'-'+d+'-'+l};
+ const now=id=>cur&&games.some(g=>g.round===cur.round&&g.status==='active'&&(g.white===id||g.black===id));
+ return '<div class="tTable"><table><thead><tr><th>#</th><th>Player</th><th title="Won-drawn-lost">W-D-L</th><th>Pts</th></tr></thead><tbody>'+
+  rows.map((r,i)=>{const p=tpl_(r.player),pl=r.place||i+1;return '<tr class="'+(r.player===myId?'me':'')+(r.withdrawn?' out':'')+'"><td>'+(pl<=3&&r.place?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td><span class="who">'+av(p)+esc(p.name)+(now(r.player)?' <i class="pl">playing</i>':'')+(r.withdrawn?' <i class="ab">missed a game</i>':'')+'</span></td><td>'+(games.length?rec(r.player):'')+'</td><td><b>'+half(r.score)+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
+function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const cur=T.state.current,last=T.state.last,myId=me?CC.idOf(me):'';
+ const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'});
+ const left=ms=>{if(ms<=0)return 'now';const m=Math.round(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?'in '+d+' day'+(d>1?'s':'')+(h%24?' '+(h%24)+' h':''):h>=1?'in '+h+' h '+(m%60)+' min':'in '+m+' min'};
+ let h='';
+ if(cur&&cur.status==='running'){
+  const g=T.games.find(x=>x.round===cur.round&&x.status==='active'&&(x.white===myId||x.black===myId)),mine=T.tp.find(r=>r.player===myId);
+  h+='<div class="tWhen live"><b><span class="lv">●</span> Live · Round '+cur.round+' of '+cur.rounds+'</b><span>'+cur.minutes+' min per player</span></div>';
+  if(g){const o=tpl_(g.white===myId?g.black:g.white);h+='<a class="tBtn" href="play.html?game='+g.id+'">▶ Play your game vs '+esc(o.name)+'</a>'}
+  else if(mine&&mine.withdrawn)h+='<p class="tIn">You missed a game.</p><button type="button" class="tBtn" data-t="back">I\'m back: pair me next round</button>';
+  else if(mine)h+='<p class="tIn">⏳ Waiting for the next round. It starts as soon as every game is finished.</p>';
+  else h+='<p class="tIn">Watch the live table! Next Sunday you can join too.</p>';
+  h+=tourTable(T.tp,T.games,cur);
+ }else if(cur){
+  const inIt=T.tp.some(r=>r.player===myId),n=T.tp.length,full=n>=cur.max_players;
+  h+='<div class="tWhen"><b>'+day(cur.starts)+' · 3:00 pm</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
+  h+=inIt?'<p class="tIn ok">✅ You are in! Be online on Sunday at 3 pm. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave">Leave the tournament</button>'
+   :full?'<p class="tIn">The tournament is full ('+cur.max_players+' players). See you next Sunday!</p>'
+   :'<button type="button" class="tBtn" data-t="join">🏆 Join Sunday\'s tournament</button>';
+  h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
+  if(n)h+='<div class="tChips">'+T.tp.map(r=>{const p=tpl_(r.player);return '<span class="chip'+(r.player===myId?' me':'')+'">'+av(p)+esc(p.name)+'</span>'}).join('')+'</div>';
+  h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
+  if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
+ }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
+ box.innerHTML=h}
+$('tourBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-t]');if(!b||!me)return;b.disabled=true;const was=b.textContent;b.textContent='…';
+ let r='';try{r=await CC.rpc('cc_tourney_join',{p_name:me,p_pin:CC.pinOf(me),p_join:b.dataset.t!=='leave'})}catch(x){}
+ toast({joined:'🏆 You are in! See you on Sunday at 3 pm.',left:'You left the tournament.',back:'Welcome back! You will be paired in the next round.',full:'Sorry, the tournament is full.',started:'The tournament has already started. Join next Sunday!'}[r]||'Something went wrong. Please try again.');
+ b.disabled=false;b.textContent=was;await loadTour()});
+setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-T.at>(T.state&&T.state.current&&T.state.current.status==='running'?10000:60000))){T.at=Date.now();loadTour()}},5000);
+setTimeout(()=>{T.at=Date.now();loadTour()},900);
+
 $('stations').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b&&b.dataset.ch2){e.preventDefault();plPick=plPick===b.dataset.ch2?null:b.dataset.ch2;renderPlaySlide();return}
  if(b&&b.dataset.pm){e.preventDefault();if(!window.CCLive)return;b.disabled=true;b.textContent='Sending…';
@@ -664,7 +726,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+200','Weekly homework','Play 3 games this week'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+50','Homework task','Every other weekly homework task'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 3 pm · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }

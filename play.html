@@ -126,6 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .hres.short{background:#c0392b;color:#fff}
 .invite .tx .warn{display:block;color:#c0392b;font-weight:700;font-size:13px;margin-top:2px}
 .hpts.neg{color:#c0392b}
+.tBanner{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;font-weight:800;font-size:14px;color:#5a3d00}.tBanner a{color:#1f6b45}.tBanner .tNext{display:block;margin-top:6px;padding:10px;border-radius:10px;background:#e3a72f;color:#1b1300;text-align:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -273,7 +274,7 @@ $('lobby').addEventListener('click',async e=>{const b=e.target.closest('button')
  finally{b.disabled=false}});
 
 let lastStatus={};
-async function refresh(){try{await Promise.all([loadPlayers(),loadGames()])}catch(e){console.warn(e);return}
+async function refresh(){tourneyTick();try{await Promise.all([loadPlayers(),loadGames()])}catch(e){console.warn(e);return}
  // a challenge I sent was accepted / declined
  for(const g of games){const before=lastStatus[g.id];
   if(before==='invited'&&g.status==='active'&&g.challenger===myId&&view==='lobby'){ding();toast(P(opp(g)).name+' said yes! Let\'s play!');openGame(g.id)}
@@ -287,7 +288,12 @@ function openGame(id,review){view='game';G={id,data:null,pos:null,sans:[],last:n
 function backToLobby(){view='lobby';G=null;$('game').hidden=true;$('lobby').hidden=false;document.querySelectorAll('.over').forEach(o=>o.remove());refresh()}
 $('lobbyBtn').onclick=backToLobby;
 
-async function loadGame(first){if(!G)return;let rows;try{rows=await CC.read('games?select=*&id=eq.'+G.id)}catch(e){return}
+var nextT=null,lastTick=0;
+async function tourneyTick(){if(!CC.tourneyWindow()||Date.now()-lastTick<12000)return;lastTick=Date.now();
+ try{await CC.rpc('cc_tourney_tick',{});const q='"'+myId.replace(/"/g,'')+'"';
+  const r=await CC.read('games?select=id,round,tid&status=eq.active&tid=not.is.null&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&limit=1');
+  const n=r[0]||null;if(n&&(!nextT||nextT.id!==n.id)&&(!G||G.id!==n.id))ding();nextT=n}catch(e){}}
+async function loadGame(first){if(!G)return;tourneyTick();let rows;try{rows=await CC.read('games?select=*&id=eq.'+G.id)}catch(e){return}
  const g=rows[0];if(!g||!G||sending)return;
  if(G.data&&g.moves.length<G.data.moves.length&&g.status===G.data.status)return; // our own move hasn't reached the server yet
  const changed=!G.data||g.moves.length!==G.data.moves.length||g.status!==G.data.status;
@@ -340,6 +346,9 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
  let out=[],n=1;G.sans.forEach((m,i)=>{if(i%2===0)out.push('<b>'+n+'.</b> '+m);else{out.push(m);n++}});
  $('moves').innerHTML=out.length?out.join(' '):'<span>No moves yet. White starts!</span>';
  const st=$('status');const o=P(opp(g)).name;
+ {let tb=$('tBanner');if(g.tid){if(!tb){tb=document.createElement('div');tb.id='tBanner';tb.className='tBanner';st.parentNode.insertBefore(tb,st)}
+   tb.innerHTML='🏆 Sunday tournament · Round '+(g.round||1)+(g.status==='finished'?' · <a href="index.html#tour">See the tournament table</a>':'')+(nextT&&nextT.id!==g.id?'<a class="tNext" href="play.html?game='+nextT.id+'">▶ Round '+nextT.round+' is ready: play now!</a>':'')}
+  else if(tb)tb.remove()}
  if(g.status==='finished'){st.className='status';st.textContent='Game over: '+(outcome(g)==='win'?'you won! 🏆':outcome(g)==='draw'?'it\'s a draw 🤝':o+' won')+(g.reason?' ('+reasonText(g.reason)+')':'')}
  else if(myTurn()){st.className='status '+(inCheck(pos)?'chk':'my');st.textContent=inCheck(pos)?'⚠️ Check! Your king is attacked. Save it!':'Your turn! Make a move.'}
  else{st.className='status';st.textContent='Waiting for '+o+' to move…'}

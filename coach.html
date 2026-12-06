@@ -174,7 +174,7 @@ const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
 async function load(){
  const data=await CC.rpc('cc_coach',{p_pass:pass});
  if(data===null)throw new Error('wrong');
- const gst=await CC.gameStats();
+ const [gst,tpl]=await Promise.all([CC.gameStats(),CC.tourneyPlaces()]);
  const d0=new Date();d0.setHours(0,0,0,0);const since=new Date(d0.getTime()-6*864e5);
  let vis=[];try{vis=await CC.read('events?select=player,at&kind=eq.visit&at=gte.'+since.toISOString()+'&order=at.asc')}catch(e){console.warn('visits',e)}
  const V={};for(const v of vis){const k=v.player,i=Math.floor((Date.parse(v.at)-since.getTime())/864e5);if(i<0||i>6)continue;(V[k]=V[k]||{days:[0,0,0,0,0,0,0],lastV:null}).days[i]++;V[k].lastV=v.at}
@@ -185,9 +185,9 @@ async function load(){
  let act=[];try{act=await CC.read('activity?select=player,day,seconds')}catch(e){console.warn('activity',e)}
  const T={};for(const a of act){const t=T[a.player]=T[a.player]||{today:0,week:0,total:0,days:0};t.total+=a.seconds;t.days++;if(a.day>=weekD)t.week+=a.seconds;if(a.day===todayD)t.today+=a.seconds}
  rows=data.map(p=>{
-  const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,shortDraws:0,...(gst[CC.idOf(p.name)]||{})};
+  const s={solved:p.solved||[],pscores:p.pscores||{},learned:p.learned||[],mem:p.mem||0,coord:p.coord||0,game:!!p.game,wins:0,draws:0,losses:0,weekGames:0,shortDraws:0,...(gst[CC.idOf(p.name)]||{}),places:tpl[CC.idOf(p.name)]||[]};
   const hw=CC.homework(s),hwPts=hw.filter(g=>g.d).reduce((t,g)=>t+(g.pts||CC.PTS.homeworkTask),0);
-  const parts=[['Lessons',CC.lessonCount(s.learned)*CC.PTS.lesson+CC.famousCount(s.learned)*CC.PTS.famous],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord*CC.PTS.raceSquare],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss+(s.shortDraws||0)*CC.GAME_PTS.shortDraw]];
+  const parts=[['Lessons',CC.lessonCount(s.learned)*CC.PTS.lesson+CC.famousCount(s.learned)*CC.PTS.famous],['Puzzles',CC.puzzlePoints(s)],['Memory',s.mem*10],['Race',s.coord*CC.PTS.raceSquare],['Homework',hwPts],['Games',s.wins*CC.GAME_PTS.win+s.draws*CC.GAME_PTS.draw+s.losses*CC.GAME_PTS.loss+(s.shortDraws||0)*CC.GAME_PTS.shortDraw],['Tournament',CC.tourneyBonus(s)]];
   const v=V[CC.idOf(p.name)]||{days:[0,0,0,0,0,0,0],lastV:null};
   const last=[p.updated,p.last_seen,v.lastV].filter(Boolean).sort().pop();
   return{...p,s,hw,parts,points:parts.reduce((t,x)=>t+x[1],0),last,visits:v.days,today:v.days[6],week:v.days.reduce((a,b)=>a+b,0),time:T[CC.idOf(p.name)]||{today:0,week:0,total:0,days:0}}});
@@ -200,7 +200,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
  const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
   const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar((L.sets.length>1?L.name+' · ':'')+set,d,ids.length,d+'/'+ids.length))}
  const games=s.wins+s.draws+s.losses;
- const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+ const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','#8e44ad'];
  const LC=window.COURSES||{},lessonBars=Object.values(LC).map(c=>{const ids=c.lessons.map(l=>l.id),d=ids.filter(i=>s.learned.includes(i)).length;return bar(c.title,d,ids.length,d+'/'+ids.length)}).join('')+(()=>{const d=s.learned.filter(i=>/^g\d+$/.test(i)).length;return bar('Famous games',d,100,d+'/100')})();
  return '<article class="card pc">'+
   '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
@@ -236,6 +236,7 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  lines.push('⚔️ Games vs friends: '+s.wins+' won, '+s.draws+' drawn, '+s.losses+' lost');
  lines.push('⏱️ Time on the platform: today '+hm(p.time.today)+', this week '+hm(p.time.week)+', total '+hm(p.time.total));
  if(s.shortDraws)lines.push('⚠️ Early draws (before move 5): '+s.shortDraws+' (−500 points each)');
+ if(s.places.length)lines.push('🏆 Sunday tournament: '+s.places.map(x=>x===1?'🥇 1st':x===2?'🥈 2nd':'🥉 3rd').join(', '));
  lines.push('📚 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done');
  const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
  if(todo.length)lines.push('','Still to do this week:',...todo);

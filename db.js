@@ -55,7 +55,7 @@
   // Famous games watched to the end (ids g1-g100)
   const famousCount = ids => (ids || []).filter(id => /^g([1-9]\d?|100)$/.test(id)).length;
   // ===== POINTS TABLE (change the numbers here) =====
-  const PTS = { lesson: 5, famous: 10, puzzle: 10, challenge: 50, superHard: 100, memoryLevel: 10, raceSquare: 2, homeworkTask: 50, homeworkGames: 200 };
+  const PTS = { lesson: 5, famous: 10, puzzle: 10, challenge: 50, superHard: 100, memoryLevel: 10, raceSquare: 2, homeworkTask: 50, homeworkGames: 200, tourney1: 500, tourney2: 300, tourney3: 200 };
   // Points earned per puzzle id (100 Super Hard, 50 Challenge, 10 others; minus 20 / 2 per wrong move or hint; fixed at the first solve)
   function readScores(name) {
     try { const o = JSON.parse(ls.get('cc_' + name + '_pscore') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
@@ -107,13 +107,23 @@
     ];
   }
   // Points: see PTS above. Games in the game room: win 200, draw 100, loss 50.
+  // Sunday tournament prizes (s.places = list of final places, e.g. [1, 3])
+  const tourneyBonus = s => (s.places || []).reduce((t, pl) => t + (pl === 1 ? PTS.tourney1 : pl === 2 ? PTS.tourney2 : pl === 3 ? PTS.tourney3 : 0), 0);
+  async function tourneyPlaces() {
+    const out = {};
+    if (!online) return out;
+    try { (await api('tourney_players?select=player,place&place=lte.3')).forEach(r => { (out[r.player] = out[r.player] || []).push(r.place); }); } catch (e) {}
+    return out;
+  }
+  // Sunday 14:58–19:30 Dubai time: pages keep the tournament moving
+  const tourneyWindow = () => { const d = new Date(Date.now() + 4 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCDay() === 0 && m >= 898 && m <= 1170; };
   const GAME_PTS = { win: 200, draw: 100, loss: 50, shortDraw: -500 };
   // A draw agreed before move 5 (fewer than 10 half-moves) is treated as trying to farm points: -500 for both players
   const isShortDraw = g => g.result === '1/2-1/2' && g.reason === 'agreed' && (g.moves || []).length < 10;
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || PTS.homeworkTask), 0);
     return puzzlePoints(s) + lessonCount(s.learned) * PTS.lesson + famousCount(s.learned) * PTS.famous + s.mem * PTS.memoryLevel + s.coord * PTS.raceSquare + hw
-      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw;
+      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw + tourneyBonus(s);
   }
   // Monday 00:00 of this week, on this device's clock
   function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -224,10 +234,10 @@
     } else {
       list = localPlayers().map(p => ({ ...p, ...localStats(p.name) }));
     }
-    const gst = await gameStats();
+    const [gst, tpl] = await Promise.all([gameStats(), tourneyPlaces()]);
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
-        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}) };
+        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [] };
       return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
@@ -238,5 +248,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

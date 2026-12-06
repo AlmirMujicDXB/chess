@@ -35,6 +35,16 @@
   function close() { if (box) box.remove(); box = null; showing = null; }
   function ding() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
 
+  async function showTourney(g) {
+    if (showing === 'tg' + g.id) return;
+    const o = await who(g.white === myId ? g.black : g.white);
+    close(); showing = 'tg' + g.id; ding();
+    box = document.createElement('div'); box.className = 'ccl'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Tournament game ready');
+    box.innerHTML = '<div class="top"><span class="av" style="background:' + esc(o.color) + '">' + esc(o.icon) + '&#xFE0E;</span><div><b>🏆 Round ' + (g.round || 1) + ': you play ' + esc(o.name) + '!</b><small>Sunday tournament · your clock is already running</small></div></div>' +
+      '<div class="row"><button class="yes">Play now</button></div>';
+    document.body.appendChild(box);
+    box.querySelector('.yes').onclick = () => { location.href = 'play.html?game=' + g.id; };
+  }
   async function showInvite(g) {
     if (showing === 'in' + g.id) return;
     const o = await who(g.challenger);
@@ -70,12 +80,15 @@
     if (!document.hidden) {
       try {
         const q = '"' + myId.replace(/"/g, '') + '"';
-        const gs = await CC.read('games?select=id,white,black,challenger,status,minutes,updated&status=in.(invited,active)&or=' + encodeURIComponent('(white.eq.' + q + ',black.eq.' + q + ')') + '&order=updated.desc&limit=6');
+        if (CC.tourneyWindow()) { try { await CC.rpc('cc_tourney_tick', {}); } catch (e) {} }
+        const gs = await CC.read('games?select=id,white,black,challenger,status,minutes,updated,tid,round&status=in.(invited,active)&or=' + encodeURIComponent('(white.eq.' + q + ',black.eq.' + q + ')') + '&order=updated.desc&limit=6');
         const sent = (ss.get('cc_live_sent') || '').split(',').filter(Boolean).map(Number);
         const accepted = gs.find(g => g.status === 'active' && g.challenger === myId && sent.includes(g.id));
         const incoming = gs.find(g => g.status === 'invited' && g.challenger !== myId);
         const waiting = gs.find(g => g.status === 'invited' && g.challenger === myId);
+        const tgame = gs.find(g => g.status === 'active' && g.tid);
         if (accepted) { location.href = 'play.html?game=' + accepted.id; return; }
+        if (tgame) { showTourney(tgame); fast = false; timer = setTimeout(poll, POLL_EVERY); return; }
         if (incoming) showInvite(incoming); else if (waiting) showWaiting(waiting); else if (showing) close();
         fast = !!waiting;
       } catch (e) { /* offline for a moment: try again later */ }
