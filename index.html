@@ -375,8 +375,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .tShare button,.tShare a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
 .tShare button:hover,.tShare a:hover{border-color:var(--green);color:var(--green)}
 .tShare i.wa{width:9px;height:9px;border-radius:50%;background:#25d366}
-.tCenter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 16px;min-height:56px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font:800 16px Archivo,sans-serif;transition:transform .15s}
-.tCenter:hover{transform:translateY(-1px)}.tCenter small{display:block;font:600 13px Inter,Archivo,sans-serif;opacity:.85}.tCenter b{font-size:20px;line-height:1}
 
 /* live games strip */
 .livebar{display:flex;align-items:center;gap:14px;background:#0f3a26;color:#fff;padding:0 0 0 16px;border-radius:14px;border-bottom:3px solid #c0392b;min-height:54px;overflow:hidden;margin:18px 0}
@@ -524,15 +522,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612061908"></script>
-<script src="puzzles-data.js?v=202612061908"></script>
-<script src="learn-data.js?v=202612061908"></script>
-<script src="tips-data.js?v=202612061908"></script>
-<script src="db.js?v=202612061908"></script>
-<script src="live.js?v=202612061908"></script>
-<script src="share.js?v=202612061908"></script>
-<script src="engine.js?v=202612061908"></script>
-<script src="bot.js?v=202612061908"></script>
+<script src="supabase-config.js?v=202612061911"></script>
+<script src="puzzles-data.js?v=202612061911"></script>
+<script src="learn-data.js?v=202612061911"></script>
+<script src="tips-data.js?v=202612061911"></script>
+<script src="db.js?v=202612061911"></script>
+<script src="live.js?v=202612061911"></script>
+<script src="share.js?v=202612061911"></script>
+<script src="engine.js?v=202612061911"></script>
+<script src="bot.js?v=202612061911"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -725,7 +723,6 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last Sunday: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
  }else h+='<p class="tMute">The next tournament will appear here soon.</p>';
  const ct=cur&&cur.status==='running'?cur:last;
- h+='<a class="tCenter" href="tournament.html'+(ct?'?id='+(+ct.id):'')+'"><span>📊 Open tournament center<small>All results, every game, crosstable and history</small></span><b aria-hidden="true">→</b></a>';
  box.innerHTML=h;tourShare(cur,last,myId,day)}
 var tShareInfo=null,tHashDone=false;
 $('tCopy').onclick=async()=>{if(!tShareInfo)return;try{await navigator.clipboard.writeText(tShareInfo.url);toast('🔗 Link copied. Paste it anywhere!')}catch(e){prompt('Copy this link:',tShareInfo.url)}};

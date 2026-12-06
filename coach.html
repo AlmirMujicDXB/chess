@@ -203,11 +203,9 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .otb .bv{display:inline-block;width:74px;text-align:right;font-variant-numeric:tabular-nums}
 .who3{display:inline-flex;align-items:center;gap:8px;font-weight:700}.who3 .av{width:26px;height:26px;font-size:14px}
 .ovgrid{align-items:start}
-.tcBtn{display:flex;align-items:center;gap:14px;margin:4px 0 16px;padding:12px 16px;min-height:60px;border-radius:14px;background:linear-gradient(135deg,#1f6b45,#14492e);color:#fff;text-decoration:none;box-shadow:0 8px 20px -10px rgba(20,73,46,.7);transition:transform .15s,box-shadow .15s}
-.tcBtn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(20,73,46,.8)}.tcBtn:focus-visible{outline:3px solid var(--gold,#e3a72f);outline-offset:2px}
-.tcBtn .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:20px}
-.tcBtn .tx{flex:1;min-width:0}.tcBtn b{display:block;font:800 16px Archivo,sans-serif}.tcBtn small{display:block;font-size:13px;opacity:.85}
-.tcBtn .ar{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e3a72f;color:#1b1300;font:900 18px Archivo,sans-serif;transition:transform .15s}.tcBtn:hover .ar{transform:translateX(3px)}
+.tcBtn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;padding:12px 16px;min-height:56px;border-radius:12px;background:#3a6b47;color:#fff!important;text-decoration:none!important;font:800 18px Archivo,sans-serif;transition:transform .15s}
+.tcBtn:hover{transform:translateY(-1px)}.tcBtn:focus-visible{outline:3px solid #e3a72f;outline-offset:2px}
+.tcBtn small{display:block;font:600 14px Inter,Archivo,sans-serif;opacity:.85;margin-top:2px}.tcBtn .ar{font:400 26px Archivo,sans-serif;line-height:1}
 </style>
 </head>
 <body>
@@ -285,13 +283,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612061908"></script>
-<script src="puzzles-data.js?v=202612061908"></script>
-<script src="learn-data.js?v=202612061908"></script>
-<script src="db.js?v=202612061908"></script>
-<script src="share.js?v=202612061908"></script>
-<script src="engine.js?v=202612061908"></script>
-<script src="bot.js?v=202612061908"></script>
+<script src="supabase-config.js?v=202612061911"></script>
+<script src="puzzles-data.js?v=202612061911"></script>
+<script src="learn-data.js?v=202612061911"></script>
+<script src="db.js?v=202612061911"></script>
+<script src="share.js?v=202612061911"></script>
+<script src="engine.js?v=202612061911"></script>
+<script src="bot.js?v=202612061911"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -578,7 +576,7 @@ function renderTours(){
  const ps=TPL.filter(r=>r.tid===t.id).sort((a,b)=>(a.place||99)-(b.place||99)||b.score-a.score||b.tb-a.tb),gs=GAMES.filter(g=>g.tid===t.id);
  const rec=id=>{let w=0,d=0,l=0;gs.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)).forEach(g=>{if(g.result==='1/2-1/2')d++;else if((g.result==='1-0')===(g.white===id))w++;else l++});return w+'-'+d+'-'+l};
  let h='<h2>'+new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+tm(t.starts)+'</h2><p class="muted small">Swiss · '+t.rounds+' rounds · '+t.minutes+' min · '+ps.length+'/'+t.max_players+' players · '+(t.status==='running'?'round '+t.round+' now':t.status)+'</p>';
- h+='<a class="tcBtn" href="tournament.html?id='+(+t.id)+'" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📊</span><span class="tx"><b>Open in the tournament center</b><small>Standings, every round, crosstable and history</small></span><span class="ar" aria-hidden="true">→</span></a>';
+ h+='<a class="tcBtn" href="tournament.html?id='+(+t.id)+'" target="_blank" rel="noopener"><span>📊 Open tournament center<small>All results, every game, crosstable and history</small></span><span class="ar" aria-hidden="true">→</span></a>';
  h+=ps.length?'<table class="ttab"><thead><tr><th>#</th><th>Player</th><th>W-D-L</th><th class="n">Pts</th><th class="n">Tie-break</th></tr></thead><tbody>'+ps.map((r,i)=>{const P=pid(r.player),pl=r.place||i+1;
   return '<tr><td>'+(r.place&&pl<=3?['🥇','🥈','🥉'][pl-1]:pl)+'</td><td>'+esc(P.name)+(r.withdrawn?' <small class="muted">(missed a game)</small>':'')+(r.byes?' <small class="muted">(bye)</small>':'')+'</td><td>'+rec(r.player)+'</td><td class="n"><b>'+half(r.score)+'</b></td><td class="n">'+half(r.tb)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Nobody has signed up yet.</p>';
  for(let r=1;r<=t.round;r++){const rg=gs.filter(g=>g.round===r);if(rg.length)h+='<div class="rnd"><h3>Round '+r+'</h3>'+rg.map(gameLine).join('')+'</div>'}
