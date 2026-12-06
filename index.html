@@ -375,6 +375,37 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .tShare button,.tShare a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Archivo,sans-serif;cursor:pointer}
 .tShare button:hover,.tShare a:hover{border-color:var(--green);color:var(--green)}
 .tShare i.wa{width:9px;height:9px;border-radius:50%;background:#25d366}
+
+/* live games strip */
+.livebar{display:flex;align-items:center;gap:14px;background:#0f3a26;color:#fff;padding:0 0 0 16px;border-radius:14px;border-bottom:3px solid #c0392b;min-height:54px;overflow:hidden;margin:18px 0}
+.livebar .lbl{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ff9a8f}
+.livebar .rec{width:10px;height:10px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 0 rgba(255,77,61,.6);animation:recp 1.6s ease-out infinite}
+@keyframes recp{to{box-shadow:0 0 0 10px rgba(255,77,61,0)}}
+.livebar .track{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.livebar .run{display:flex;width:max-content;animation:earnrun 30s linear infinite}.livebar .run.still{animation:none}
+.livebar:hover .run,.livebar:focus-within .run{animation-play-state:paused}
+.livebar .it{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;white-space:nowrap;font:600 15px Inter,sans-serif;color:#fff;background:transparent;border:0;border-right:1px solid rgba(255,255,255,.14);cursor:pointer}
+.livebar span.it{cursor:default;color:rgba(255,255,255,.85)}.livebar .it a{color:var(--gold)}
+.livebar .it .av{width:26px;height:26px;font-size:15px}.livebar .it i{font-style:normal;opacity:.7;font-size:13px}
+.livebar .it .go{margin-left:4px;padding:5px 11px;border-radius:99px;background:var(--gold);color:#1b1300;font:800 12px Archivo,sans-serif}
+.livebar button.it:hover .go{background:#fff}
+@media(prefers-reduced-motion:reduce){.livebar .run{animation:none}.livebar .track{overflow-x:auto}}
+/* watch dialog */
+#watch{border:0;border-radius:18px;padding:0;width:min(900px,96vw);background:var(--card);color:var(--ink)}#watch::backdrop{background:rgba(8,20,13,.65)}
+.wv{padding:16px}.whead{display:flex;align-items:center;gap:10px}.whead b{font-size:19px}
+.wlive{font-size:12px;font-weight:800;color:#fff;background:#c0392b;border-radius:99px;padding:3px 9px;animation:lvPulse 1.4s ease-in-out infinite}
+.wx{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+.wsub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.wbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}@media(max-width:720px){.wbody{grid-template-columns:1fr}}
+.wside{display:flex;align-items:center;gap:8px;padding:6px 2px}.wside .av{width:30px;height:30px;font-size:17px}.wside small{color:var(--mute)}
+.wside .clk{margin-left:auto;font:800 18px ui-monospace,Menlo,monospace;padding:4px 10px;border-radius:8px;background:light-dark(#eef3ee,#1f2f26)}
+.wside .clk.on{background:var(--green);color:#fff}.wside .clk.low{background:#c0392b;color:#fff}
+.wboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border:6px solid #5b3a21;border-radius:8px;overflow:hidden}
+.wboard div{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden}.wboard .l{background:#f0d9b5}.wboard .d{background:#b58863}
+.wboard .lm::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.5)}.wboard img{width:88%;height:88%;object-fit:contain;position:relative;display:block}
+.wstat{font-weight:800;font-size:16px;padding:10px 12px;border-radius:12px;background:light-dark(#fff6df,#2b2414)}
+.wmoves{margin-top:10px;max-height:320px;overflow:auto;font-size:14px;line-height:1.8}.wmoves b{color:var(--mute)}
+.wnote{font-size:12px;color:var(--mute);margin-top:10px}
 </style>
 </head>
 <body>
@@ -408,6 +439,14 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
   <h2 id="hi"></h2>
   <p class="hello">Pick a training station. Your progress is saved on this device.</p>
   <div class="stations" id="stations"></div>
+  <div class="livebar" id="livebar" role="region" aria-label="Live games"><span class="lbl"><i class="rec" aria-hidden="true"></i>Live games</span><div class="track"><div class="run" id="liveRun"></div></div></div>
+  <dialog id="watch" aria-label="Watch a live game"><div class="wv">
+   <div class="whead"><b id="wTitle">Live game</b><span class="wlive" id="wLive">● LIVE</span><button type="button" class="wx" id="wClose" aria-label="Close">✕</button></div>
+   <div class="wsub" id="wSub"></div>
+   <div class="wbody"><div class="wplay">
+     <div class="wside" id="wTop"></div><div class="wboard" id="wBoard"></div><div class="wside" id="wBot"></div></div>
+    <div class="winfo"><div class="wstat" id="wStat"></div><div class="wmoves" id="wMoves"></div><p class="wnote">The board updates by itself every 2 seconds.</p></div></div>
+  </div></dialog>
   <div class="two">
    <div class="card tour" id="tour">
     <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 3:00 pm · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
@@ -487,6 +526,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 <script src="db.js"></script>
 <script src="live.js"></script>
 <script src="share.js"></script>
+<script src="engine.js"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -716,11 +756,46 @@ function toast(t){const d=document.createElement('div');d.className='toastMsg';d
 // light check every 15 s: who was seen in the last minute, and which games are being played right now
 async function loadLive(){if(!CC.online||document.visibilityState!=='visible')return;try{const since=new Date(Date.now()-60000).toISOString();
  const [on,gs]=await Promise.all([CC.read('players?select=name,last_seen&last_seen=gt.'+since),
-  CC.read('games?select=id,white,black,minutes,updated&status=eq.active&updated=gt.'+new Date(Date.now()-15*60000).toISOString()+'&order=updated.desc&limit=6').catch(()=>[])]);
+  CC.read('games?select=id,white,black,minutes,updated,tid,round,moves&status=eq.active&updated=gt.'+new Date(Date.now()-15*60000).toISOString()+'&order=updated.desc&limit=6').catch(()=>[])]);
  const m={};on.forEach(x=>m[x.name]=x.last_seen);players.forEach(p=>{if(m[p.name])p.last_seen=m[p.name]});
- liveGames=gs.map(g=>({id:g.id,minutes:g.minutes,w:players.find(p=>CC.idOf(p.name)===g.white),b:players.find(p=>CC.idOf(p.name)===g.black)})).filter(g=>g.w&&g.b);
- renderOnline();renderPlaySlide()}catch(e){}}
+ liveGames=gs.map(g=>({id:g.id,minutes:g.minutes,tid:g.tid,round:g.round,n:(g.moves||[]).length,w:players.find(p=>CC.idOf(p.name)===g.white),b:players.find(p=>CC.idOf(p.name)===g.black)})).filter(g=>g.w&&g.b);
+ renderOnline();renderPlaySlide();renderLiveBar()}catch(e){}}
 setInterval(loadLive,15000);setTimeout(loadLive,1200);
+// ---- Live games strip + watch a game live ----
+var liveKey=null,liveW=0,W=null,wPoll=null,wClock=null;
+function renderLiveBar(){const run=$('liveRun');if(!run)return;
+ const key=liveGames.map(g=>g.id+':'+Math.floor(g.n/2)).join(',')+'|'+innerWidth;if(key===liveKey)return;liveKey=key;
+ if(!liveGames.length){run.className='run still';run.innerHTML='<span class="it">No games right now. <a href="play.html">Challenge a friend</a> and your game shows up here!</span>';return}
+ const items=liveGames.map(g=>'<button type="button" class="it" data-watch="'+g.id+'">'+av(g.w)+'<b>'+esc(g.w.name)+'</b><i>vs</i>'+av(g.b)+'<b>'+esc(g.b.name)+'</b><i>'+(g.tid?'🏆 Round '+g.round+' · ':'')+'move '+(Math.floor(g.n/2)+1)+' · '+g.minutes+' min</i><span class="go">Watch ▶</span></button>').join('');
+ run.className='run still';run.innerHTML='<span style="display:flex">'+items+'</span>';
+ const roll=liveGames.length>1||run.scrollWidth>run.parentNode.clientWidth;
+ if(roll){run.innerHTML+='<span style="display:flex" aria-hidden="true">'+items+'</span>';run.className='run';run.style.animationDuration=Math.max(14,liveGames.length*9)+'s'}}
+$('livebar').addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(b)openWatch(+b.dataset.watch)});
+const wName=id=>players.find(p=>CC.idOf(p.name)===id)||{name:id,icon:'♟',color:'#1f6b45'};
+async function openWatch(id){W={id,g:null};$('wBoard').innerHTML='';$('wStat').textContent='Loading…';$('watch').showModal();
+ await pollWatch();clearInterval(wPoll);clearInterval(wClock);wPoll=setInterval(pollWatch,2000);wClock=setInterval(drawClocks,500)}
+function closeWatch(){clearInterval(wPoll);clearInterval(wClock);W=null}
+$('wClose').onclick=()=>$('watch').close();$('watch').addEventListener('close',closeWatch);
+async function pollWatch(){if(!W||document.hidden)return;try{const r=await CC.read('games?select=*&id=eq.'+W.id);if(r[0]&&W){const ch=!W.g||(W.g.moves||[]).length!==(r[0].moves||[]).length||W.g.status!==r[0].status;W.g=r[0];if(ch)drawWatch();else drawClocks()}}catch(e){}}
+function wLeft(c){const g=W.g;if(!g||g.white_ms==null)return null;let ms=c==='w'?g.white_ms:g.black_ms;
+ if(g.status==='active'&&g.turn_started&&W.turn===c)ms-=Date.now()-Date.parse(g.turn_started);return Math.max(0,ms)}
+const wFmt=ms=>{if(ms==null)return '';const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function wSide(id,c){const p=wName(id),ms=wLeft(c),turn=W.g.status==='active'&&W.turn===c;
+ return av(p)+'<b>'+esc(p.name)+'</b><small>'+(c==='w'?'White':'Black')+(turn?' · to move':'')+'</small><span class="clk'+(turn?' on':'')+(ms!=null&&ms<60000?' low':'')+'" data-c="'+c+'">'+wFmt(ms)+'</span>'}
+function drawClocks(){if(!W||!W.g)return;document.querySelectorAll('#watch .clk').forEach(el=>{const ms=wLeft(el.dataset.c);el.textContent=wFmt(ms);el.classList.toggle('low',ms!=null&&ms<60000)})}
+function drawWatch(){const g=W.g;let pos=parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'),last=null;const sans=[];
+ for(const u of g.moves||[]){const m=legal(pos).find(x=>uci(x)===u||(uci(x)===u+'q'&&u.length===4));if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);last=m}
+ W.turn=pos.turn;const w=wName(g.white).name,b=wName(g.black).name,live=g.status==='active';
+ $('wTitle').textContent=w+' vs '+b;$('wLive').hidden=!live;
+ $('wSub').textContent=(g.tid?'🏆 Sunday tournament · Round '+g.round+' · ':'Friendly game · ')+g.minutes+' min per player';
+ let hb='';for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
+  hb+='<div class="'+((r+f)%2?'d':'l')+(hl?' lm':'')+'">'+(p?'<img alt="" src="pieces/'+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">':'')+'</div>'}
+ $('wBoard').innerHTML=hb;$('wTop').innerHTML=wSide(g.black,'b');$('wBot').innerHTML=wSide(g.white,'w');
+ let mv='',n=1;sans.forEach((m,i)=>{if(i%2===0)mv+='<b>'+n+'.</b> ';mv+=esc(m)+' ';if(i%2===1)n++});
+ $('wMoves').innerHTML=mv||'<span class="muted">No moves yet. White starts!</span>';$('wMoves').scrollTop=1e6;
+ $('wStat').textContent=live?(inCheck(pos)?'Check! ':'')+(pos.turn==='w'?w:b)+' is thinking…':'Game over: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+({checkmate:'checkmate',resigned:'resigned',time:'out of time',agreed:'draw agreed',stalemate:'stalemate',left:'player left',draw:'draw'}[g.reason]||g.reason)+')':'');
+ if(!live){clearInterval(wPoll);clearInterval(wClock)}}
+
 
 $('lbRefresh').onclick=async()=>{await loadPlayers();await loadPeriod();renderAll()};
 
