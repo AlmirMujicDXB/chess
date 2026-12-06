@@ -1,5 +1,5 @@
 // Kevin (about 1300–1600 Elo), Ranjith (about 1000–1300 Elo) and Eric (about 800–1000 Elo): move choice, a different level each day.
-// Uses engine.js (legal, makeMove, isMate, inCheck). Runs on the page of the child who plays against them.
+// Uses engine.js (legal, makeMove, inCheck): a small alpha-beta search with piece-square tables. Runs on the page of the child who plays against them.
 (function () {
   const BOTS = ['ranjith', 'eric', 'kevin'];
   const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
@@ -12,49 +12,106 @@
     const n = String(id).toLowerCase();
     return n === 'kevin' ? 1300 + (h % 301) : n === 'ranjith' ? 1000 + (h % 301) : 800 + (h % 201);
   }
-  function material(pos, side) {
-    let s = 0;
-    for (const p of pos.b) {
-      if (!p) continue;
-      const v = VAL[p.toLowerCase()] || 0;
-      s += ((p === p.toUpperCase()) === (side === 'w')) ? v : -v;
+  // alpha-beta search used by bot.js (needs engine.js: legal, makeMove, inCheck)
+  const SV = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  // piece-square tables, a8 = index 0, from White's view
+  const PST = {
+   p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+   n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+   b:[-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+   r:[0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+   q:[-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+   k:[-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+   ke:[-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50]
+  };
+  function evaluate(pos) {               // from the side to move
+    let s = 0, mat = 0;
+    for (const p of pos.b) if (p && p.toLowerCase() !== 'p' && p.toLowerCase() !== 'k') mat += SV[p.toLowerCase()];
+    const end = mat <= 2600;
+    for (let i = 0; i < 64; i++) {
+      const p = pos.b[i]; if (!p) continue;
+      const t = p.toLowerCase(), w = p !== t, tab = PST[t === 'k' && end ? 'ke' : t];
+      const v = SV[t] + tab[w ? i : (7 - (i >> 3)) * 8 + (i & 7)];
+      s += w ? v : -v;
     }
-    return s;
+    return pos.turn === 'w' ? s : -s;
   }
-  // score of a move = material after the opponent's best reply (one move of look-ahead)
-  function scoreMove(pos, m, side) {
-    const p1 = makeMove(pos, m);
-    const replies = legal(p1);
-    if (!replies.length) return inCheck(p1) ? 1e6 : -300 + material(p1, side) * 0; // mate wins; stalemate is avoided
-    let worst = Infinity;
-    for (const r of replies) {
-      const p2 = makeMove(p1, r);
-      if (inCheck(p2) && !legal(p2).length) return -1e6;   // walks into mate
-      const s = material(p2, side);
-      if (s < worst) worst = s;
+  const MATE = 1e5;
+  function order(pos, moves) {
+    return moves.map(m => { const c = pos.b[m.to]; return { m, k: (c ? 10 * SV[c.toLowerCase()] - SV[pos.b[m.from].toLowerCase()] / 10 : 0) + (m.promo ? 800 : 0) }; })
+      .sort((a, b) => b.k - a.k).map(x => x.m);
+  }
+  function quiesce(pos, a, b, budget, d) {
+    budget.n++;
+    const stand = evaluate(pos);
+    if (stand >= b) return stand;
+    if (stand > a) a = stand;
+    if (d > 4 || budget.n > budget.max * 2) return stand;
+    const caps = legal(pos).filter(m => pos.b[m.to] || m.promo);
+    for (const m of order(pos, caps)) {
+      const v = -quiesce(makeMove(pos, m), -b, -a, budget, d + 1);
+      if (v >= b) return v;
+      if (v > a) a = v;
     }
-    return worst;
+    return a;
+  }
+  function negamax(pos, depth, a, b, budget, ply) {
+    budget.n++;
+      const moves = legal(pos);
+    if (!moves.length) return inCheck(pos) ? -MATE + ply : 0;
+    if (depth <= 0) return quiesce(pos, a, b, budget, 0);
+    let best = -Infinity;
+    for (const m of order(pos, moves)) {
+      const v = -negamax(makeMove(pos, m), depth - 1, -b, -a, budget, ply + 1);
+      if (v > best) best = v;
+      if (v > a) a = v;
+      if (a >= b) break;
+    }
+    return best;
+  }
+  // every root move with its score. Iterative deepening: a deeper search only counts if it finished in its node budget
+  function rootScores(pos, depth, maxNodes) {
+    let moves = order(pos, legal(pos)), done = null;
+    for (let d = 1; d <= depth; d++) {
+      const budget = { n: 0, max: maxNodes, hit: false };
+      const res = [];
+      for (const m of moves) {
+        res.push({ m, s: -negamax(makeMove(pos, m), d - 1, -Infinity, Infinity, budget, 1) });
+        if (budget.n > maxNodes) { budget.hit = true; break; }
+      }
+      if (budget.hit && done) break;
+      done = res.length === moves.length ? res : (done || res);
+      moves = done.slice().sort((a, b) => b.s - a.s).map(x => x.m);
+      if (budget.hit) break;
+    }
+    return done;
+  }
+  // How each level plays (Elo of the day; tournament games are 30% weaker):
+  //   depth = how many moves ahead it looks · noise = random score wobble · slip = chance of a weaker move · blunder = chance of a random move
+  function style(e) {
+    if (e >= 1300) return { depth: 3, noise: 8 + (1600 - e) / 30, slip: 0.04, win: 60, blunder: 0 };
+    if (e >= 1000) return { depth: 2, noise: 20 + (1300 - e) / 15, slip: 0.10, win: 90, blunder: 0.01 };
+    if (e >= 800) return { depth: 2, noise: 40, slip: 0.16, win: 150, blunder: 0.03 };
+    return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
   }
   // tournament games: 30% weaker (Kevin about 910–1120, Ranjith 700–910, Eric 560–700)
   const TOURNEY_FACTOR = 0.7;
   function pick(pos, id, opts) {
     const moves = legal(pos);
     if (!moves.length) return null;
-    const e = elo(id) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), strong = e >= 1000, top = e >= 1300, low = e < 800;
-    const cl = x => Math.max(0, Math.min(1, x));
-    const skill = cl(top ? (e - 1300) / 300 : strong ? (e - 1000) / 300 : low ? (e - 500) / 300 : (e - 800) / 200);   // 0 … 1 inside the band
-    const side = pos.turn;
-    const scored = moves.map(m => ({ m, s: scoreMove(pos, m, side) + Math.random() * 40 }));
-    scored.sort((a, b) => b.s - a.s);
-    if (scored[0].s >= 1e6 && (strong || Math.random() < (low ? 0.55 + 0.45 * skill : 0.8 + 0.2 * skill))) return scored[0].m;  // sees mate in one
+    if (moves.length === 1) return moves[0];
+    const e = elo(id) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), st = style(e);
+    const sc = rootScores(pos, st.depth, st.depth >= 3 ? 18000 : 12000)
+      .map(x => ({ m: x.m, s: x.s + (Math.abs(x.s) > MATE / 2 ? 0 : (Math.random() * 2 - 1) * st.noise) }))
+      .sort((a, b) => b.s - a.s);
+    const best = sc[0];
+    if (best.s > MATE / 2) return best.m;                       // always takes a mate it sees
     const r = Math.random();
-    const best = top ? 0.95 + 0.05 * skill : strong ? 0.86 + 0.12 * skill : low ? 0.42 + 0.2 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
-    if (r < best) return scored[0].m;
-    const safe = scored.filter(x => x.s > -1e6);
-    if ((strong || r < best + 0.40) && safe.length) return safe[Math.floor(Math.random() * Math.min(top ? 2 : 4, safe.length))].m;  // a decent move
-    return (safe.length ? safe : scored)[Math.floor(Math.random() * (safe.length || scored.length))].m;       // a beginner's move
+    if (r < st.blunder) { const ok = sc.filter(x => x.s > -MATE / 2); return ok.length ? ok[Math.floor(Math.random() * ok.length)].m : best.m; }
+    if (r < st.blunder + st.slip) { const near = sc.filter(x => x.s >= best.s - st.win); return near[Math.floor(Math.random() * near.length)].m; }
+    return best.m;
   }
   // a short "thinking" pause so it feels like a person
-  const thinkMs = pos => 1200 + Math.random() * 2600 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
+  const thinkMs = pos => 600 + Math.random() * 1800 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
   window.CCBot = { BOTS, isBot, elo, pick, thinkMs };
 })();
