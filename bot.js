@@ -1,4 +1,4 @@
-// Ranjith (about 1000–1300 Elo) and Eric (about 500–800 Elo): move choice, a different level each day.
+// Ranjith (about 1000–1300 Elo) and Eric (about 800–1000 Elo): move choice, a different level each day.
 // Uses engine.js (legal, makeMove, isMate, inCheck). Runs on the page of the child who plays against them.
 (function () {
   const BOTS = ['ranjith', 'eric'];
@@ -9,8 +9,7 @@
     const day = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
     let h = 7;
     for (const c of id + '|' + day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const lo = String(id).toLowerCase() === 'ranjith' ? 1000 : 500;
-    return lo + (h % 301);
+    return String(id).toLowerCase() === 'ranjith' ? 1000 + (h % 301) : 800 + (h % 201);
   }
   function material(pos, side) {
     let s = 0;
@@ -39,13 +38,13 @@
     const moves = legal(pos);
     if (!moves.length) return null;
     const e = elo(id), strong = e >= 1000;
-    const skill = strong ? (e - 1000) / 300 : (e - 500) / 300;   // 0 … 1 inside the player's range
+    const skill = strong ? (e - 1000) / 300 : (e - 800) / 200;   // 0 … 1 inside the player's range
     const side = pos.turn;
     const scored = moves.map(m => ({ m, s: scoreMove(pos, m, side) + Math.random() * 40 }));
     scored.sort((a, b) => b.s - a.s);
-    if (scored[0].s >= 1e6 && (strong || Math.random() < 0.55 + 0.45 * skill)) return scored[0].m;  // sees mate in one
+    if (scored[0].s >= 1e6 && (strong || Math.random() < 0.8 + 0.2 * skill)) return scored[0].m;  // sees mate in one
     const r = Math.random();
-    const best = strong ? 0.86 + 0.12 * skill : 0.42 + 0.43 * skill;   // plays the best move this often
+    const best = strong ? 0.86 + 0.12 * skill : 0.62 + 0.2 * skill;   // plays the best move this often
     if (r < best) return scored[0].m;
     const safe = scored.filter(x => x.s > -1e6);
     if ((strong || r < best + 0.40) && safe.length) return safe[Math.floor(Math.random() * Math.min(4, safe.length))].m;  // a decent move
