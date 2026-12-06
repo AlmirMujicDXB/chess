@@ -179,11 +179,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612062345"></script>
-<script src="db.js?v=202612062345"></script>
-<script src="engine.js?v=202612062345"></script>
-<script src="bot.js?v=202612062345"></script>
-<script src="share.js?v=202612062345"></script>
+<script src="supabase-config.js?v=202612062347"></script>
+<script src="db.js?v=202612062347"></script>
+<script src="engine.js?v=202612062347"></script>
+<script src="bot.js?v=202612062347"></script>
+<script src="share.js?v=202612062347"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -370,7 +370,7 @@ $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if
 
 // Practice players (Ranjith, Eric, Kevin): when it is their turn, this page picks their move and sends it
 var botBusy=false;
-setInterval(()=>{try{if(G&&G.data&&window.CCBot&&CCBot.warm&&[G.data.white,G.data.black].includes('kevin')&&!G.data.tid)CCBot.warm()}catch(e){}},2000);
+setInterval(()=>{try{if(G&&G.data&&window.CCBot&&CCBot.warm&&(CCBot.isBot(G.data.white)||CCBot.isBot(G.data.black)))CCBot.warm()}catch(e){}},2000);
 function botToMove(){if(!G||!G.data||!G.pos||G.data.status!=='active'||!window.CCBot)return null;const g=G.data,id=G.pos.turn==='w'?g.white:g.black;return CCBot.isBot(id)&&id!==myId?id:null}
 function maybeBot(){const id=botToMove();if(!id||botBusy||sending)return;botBusy=true;const gid=G.data.id,ply=G.data.moves.length;
  setTimeout(async()=>{try{
