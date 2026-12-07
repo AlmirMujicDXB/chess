@@ -67,11 +67,11 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 <header>
  <a class="home" href="index.html">← Home</a>
  <h1>Practice room</h1>
- <p>Endgames, openings, the bot ladder, daily challenges and fun games. Finish something new for a few bonus points!</p>
+ <p>Endgames, the bot ladder, daily challenges, board vision and fun games. Finish something new for a few bonus points!</p>
 </header>
 <div class="wrap">
  <nav class="ptabs" id="ptabs">
-  <button data-t="end">♜ Endgames</button><button data-t="open">📖 Openings</button><button data-t="ladder">🪜 Bot ladder</button><button data-t="chal">⭐ Challenges</button><button data-t="fun">🎲 Fun games</button>
+  <button data-t="end">♜ Endgames</button><button data-t="ladder">🪜 Bot ladder</button><button data-t="chal">⭐ Challenges</button><button data-t="vision">👁 Board vision</button><button data-t="fun">🎲 Fun games</button>
  </nav>
  <div class="tabNote" id="tabNote"></div>
  <div class="opts" id="opts"></div>
@@ -96,10 +96,10 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612072153"></script>
-<script src="db.js?v=202612072153"></script>
-<script src="engine.js?v=202612072153"></script><script src="openings-data.js?v=202612072153"></script><script src="sf.js?v=202612072153"></script>
-<script src="bot.js?v=202612072153"></script>
+<script src="supabase-config.js?v=202612072155"></script>
+<script src="db.js?v=202612072155"></script>
+<script src="engine.js?v=202612072155"></script><script src="openings-data.js?v=202612072155"></script><script src="sf.js?v=202612072155"></script>
+<script src="bot.js?v=202612072155"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -130,12 +130,12 @@ async function reward(key,pts,why){const had=EXT[key]||0;if(!me||!window.CC){ret
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 const ladderTop=()=>{let n=0;for(let i=0;i<LADDER.length;i++)if(doneKey('ladder:'+(i+1)))n=i+1;return n};
 // ---------- tabs and tiles ----------
-let TAB=store.get('cc_prac_tab')||'end';
-const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',open:'The Opening school: 10 famous openings, every move explained. Learn, then play it yourself. Each new opening: +20 points.',
+let TAB=store.get('cc_prac_tab')||'end';if(TAB==='open')TAB='end'; // Openings now have their own station
+const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',vision:'See the board in your head: name squares fast and remember positions.',
  ladder:'Beat each level to unlock the next one and win its sticker. Each new level: +30 points.',chal:'A new challenge every day, play with your eyes closed, guess a champion\'s moves, or fix your own mistakes.',fun:'New ways to play with the pieces. Just for fun.'};
 function tiles(){const st=k=>{const p=PROG[k];return p&&p.stars?' '+'⭐'.repeat(p.stars):''},ck=k=>doneKey(k)?' done':'';let t='';
  if(TAB==='end')t=DRILLS.map(d=>'<button class="opt'+ck('drill:'+d.id)+(S&&S.key==='drill:'+d.id?' on':'')+'" data-k="drill:'+d.id+'" title="'+d.d+'"><b>'+d.t+'</b><small>'+d.s+st('drill:'+d.id)+'</small></button>').join('');
- if(TAB==='open')t=OPENINGS.map(o=>'<a class="opt'+ck('opening:'+o.id)+'" href="openings.html?o='+o.id+'"><b>'+o.ico+' '+o.t+'</b><small>'+(o.me==='w'?'White':'Black')+' · '+o.lvl+'</small></a>').join('');
+ if(TAB==='vision'){const MEM=['not started','Easy','Medium','Hard','Master'],co=+(store.get('cc_'+me+'_coord')||0),mm=+(store.get('cc_'+me+'_mem')||0);t='<a class="opt" href="coordinates.html"><b>🎯 Coordinates race</b><small>Best: '+co+'</small></a><a class="opt" href="memory.html"><b>🧠 Memory game</b><small>Best: '+MEM[mm]+'</small></a>'}
  if(TAB==='ladder'){const top=ladderTop();t=LADDER.map((l,i)=>{const open=i<=top,k='ladder:'+(i+1);return '<button class="opt lad'+ck(k)+(S&&S.key===k?' on':'')+'" data-k="'+k+'"'+(open?'':' disabled')+'><b>'+(open?l.k:'🔒')+' '+(i+1)+'. '+l.n+'</b><small>Level '+l.e+'</small></button>'}).join('')}
  if(TAB==='chal')t='<button class="opt'+ck('daily:'+today)+(S&&S.key==='daily:'+today?' on':'')+'" data-k="daily"><b>📅 Daily challenge</b><small>New every day</small></button>'+
   '<button class="opt'+(S&&S.mode==='blind'?' on':'')+'" data-k="blind"><b>🙈 Blindfold</b><small>Remember and move</small></button>'+
