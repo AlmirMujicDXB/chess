@@ -435,6 +435,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .sta.bv{gap:0;padding:14px 16px}.sta.bv .bvHead{gap:12px}.sta.bv .bvHead .ico{width:48px;height:48px;font-size:26px;border-radius:12px}.sta.bv .bvHead h3{font-size:19px}
 .bvRow{padding:8px 0 0;margin-top:8px;gap:2px}.bvT b{font-size:16px}.bvT em{font-size:13px}.bvD{font-size:13px}.bvB{margin-top:4px;gap:14px}.bvB i{height:8px}.bvB span{font-size:15px}
 .lcList{gap:5px}.lc{font-size:13px}
+.lbMore{display:block;margin:10px auto 0;font:800 15px Archivo,sans-serif;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;cursor:pointer}.lbMore:hover{border-color:var(--green)}
+#podium{display:none!important} /* the top-3 cards above the leaderboard are switched off */
 </style>
 </head>
 <body>
@@ -500,6 +502,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
    <thead id="lbHeadRow"><tr><th>#</th><th>Player</th><th class="num">Puzzles</th><th>Memory</th><th class="num">Race best</th><th class="num">Homework</th><th class="num">Games W-D-L</th><th class="num">Points</th></tr></thead>
    <tbody id="lbBody"></tbody>
   </table></div>
+  <button type="button" class="lbMore" id="lbMore" hidden></button>
   <p class="muted note" id="lbNote"></p>
   <div class="card tip strip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
     <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
@@ -548,15 +551,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070930"></script>
-<script src="puzzles-data.js?v=202612070930"></script><script src="puzzles-extra.js?v=202612070930"></script>
-<script src="learn-data.js?v=202612070930"></script>
-<script src="tips-data.js?v=202612070930"></script>
-<script src="db.js?v=202612070930"></script>
-<script src="live.js?v=202612070930"></script>
-<script src="share.js?v=202612070930"></script>
-<script src="engine.js?v=202612070930"></script><script src="sf.js?v=202612070930"></script>
-<script src="bot.js?v=202612070930"></script>
+<script src="supabase-config.js?v=202612070931"></script>
+<script src="puzzles-data.js?v=202612070931"></script><script src="puzzles-extra.js?v=202612070931"></script>
+<script src="learn-data.js?v=202612070931"></script>
+<script src="tips-data.js?v=202612070931"></script>
+<script src="db.js?v=202612070931"></script>
+<script src="live.js?v=202612070931"></script>
+<script src="share.js?v=202612070931"></script>
+<script src="engine.js?v=202612070931"></script><script src="sf.js?v=202612070931"></script>
+<script src="bot.js?v=202612070931"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -661,7 +664,7 @@ function renderBoard(){
  let rank=0,prev=null;const ranks=players.map((p,i)=>{if(p.points!==prev){rank=i+1;prev=p.points}return rank});
  const M=['🥇','🥈','🥉'];
  $('podium').innerHTML=players.slice(0,3).map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points</small></span></div>').join('');
- $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(p)+'</td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/'+p.hwTotal+'</td><td class="num">'+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
+ $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(p)+'</td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/'+p.hwTotal+'</td><td class="num">'+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</td><td class="num pts">'+p.points+'</td></tr>').join('');lbFold()}
 
 function renderPeriod(){const list=periodRows;
  $('lbWrap').hidden=!list.length;$('lbEmpty').hidden=!!list.length;
@@ -671,7 +674,14 @@ function renderPeriod(){const list=periodRows;
  $('podium').innerHTML=top.length?top.map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points '+label+'</small></span></div>').join(''):'<p class="muted" style="grid-column:1/-1;margin:0">No points '+label+' yet. Who will be first?</p>';
  $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, famous games, training games and games with friends. Homework and tournament prizes count in All time. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.';
  $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">⚡ Rating</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Famous games</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
- $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(players.find(x=>x.name===p.name)||p)+'</td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+(p.fam||0)+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('')}
+ $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(players.find(x=>x.name===p.name)||p)+'</td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+(p.fam||0)+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('');lbFold()}
+
+// the leaderboard shows the top 3 (and you) until "Show all" is pressed
+var lbAll=false;
+function lbFold(){const rows=[...document.querySelectorAll('#lbBody tr')],b=$('lbMore');if(!b)return;
+ rows.forEach((r,i)=>{r.hidden=!lbAll&&i>=3&&!r.classList.contains('me')});
+ b.hidden=rows.length<=3;b.textContent=lbAll?'Show top 3 only ▴':'Show all '+rows.length+' players ▾';b.setAttribute('aria-expanded',lbAll)}
+$('lbMore').onclick=()=>{lbAll=!lbAll;lbFold()};
 function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide();renderTour()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
