@@ -58,7 +58,7 @@
   const famousCount = ids => (ids || []).filter(id => /^g([1-9]\d?|100)$/.test(id)).length;
   // ===== POINTS TABLE (change the numbers here) =====
   const PTS = { lesson: 5, famous: 10, puzzle: 10, challenge: 50, superHard: 100, memoryLevel: 10, raceSquare: 2, homeworkTask: 50, homeworkGames: 200, tourney1: 500, tourney2: 300, tourney3: 200 };
-  // Points earned per puzzle id (100 Super Hard, 50 Challenge, 10 others; minus 20 / 2 per wrong move or hint; fixed at the first solve)
+  // Points earned per puzzle id (by level: 2, 5, 10, 20, 50, 100; minus 0, 1, 2, 5, 10, 20 per wrong move or hint; fixed at the first solve)
   function readScores(name) {
     try { const o = JSON.parse(ls.get('cc_' + name + '_pscore') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }

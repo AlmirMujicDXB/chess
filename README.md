@@ -17,7 +17,7 @@ A small training site for my chess students.
 ## Competition and leaderboard
 
 Every registered player appears on the leaderboard with puzzles solved, memory level, best coordinates race, homework done and total points
-(10 per puzzle, 10 per memory level, 1 per square in the best race, 5 per homework task).
+(puzzles: Level 1 = 2, Level 2 = 5, Level 3 = 10, Level 4 = 20, Level 5 = 50, Level 6 = 100 points, minus 0/1/2/5/10/20 per wrong move or hint; 10 per memory level, 1 per square in the best race, 5 per homework task).
 
 Players and scores are stored in a free **Supabase** project (`chess-competition`), so everyone sees the same leaderboard.
 The project URL and public (publishable) key are in `supabase-config.js`; the table and its rules are in `supabase-setup.sql`.

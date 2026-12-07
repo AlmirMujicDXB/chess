@@ -207,7 +207,7 @@ window.PUZZLES = [
  {id:24, level:9, set:'Challenge', cat:'Best move',fen:'3k4/8/4K3/3P4/8/8/8/8 w - - 0 1',sol:['e6d6'],goal:'Find the winning move',
   hint:'Don\'t rush the pawn. Use your king to take the opposition.',hintSq:'e6',
   why:'Kd6! keeps the opposition. White\'s king walks to c7 or e7 and the pawn becomes a queen. A pawn move like d6? lets Black draw (often by stalemate).'},
- // ---------- Super Hard (100 points, -20 per hint or wrong move) ----------
+ // ---------- Level 6, Super Hard (100 points, -20 per hint or wrong move) ----------
  {id:900, level:10, set:'Super Hard', cat:'Mate',fen:'2kr3r/pRp1b1p1/2n2n2/2N5/5q2/BQP2Pp1/P5P1/4R1K1 w - - 0 1',sol:['b7b8','c6b8','b3b7'],goal:'Checkmate in 2 moves',mate:true,
   hint:'Give away your rook with check to pull a black piece onto b8. Then where can your queen land?',hintSq:'b7',
   why:'Rb8+! The king can\'t take (your queen on b3 guards b8), so Black must play Nxb8. That opens b7, and Qb7# is checkmate: the c5 knight protects the queen.'},
