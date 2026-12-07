@@ -444,6 +444,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .lcList{gap:5px}.lc{font-size:13px}
 .lbMore{display:block;margin:10px auto 0;font:800 15px Archivo,sans-serif;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;cursor:pointer}.lbMore:hover{border-color:var(--green)}
 #podium{display:none!important} /* the top-3 cards above the leaderboard are switched off */
+/* medal: no avatar; rank, name ribbon, then three stats side by side */
+.mStats.mGrid{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:0 .9em;margin-top:.35em;line-height:1}
+.mGrid .mst{display:flex;flex-direction:column;align-items:center;gap:.25em}.mGrid .mst b{font-size:1.35em;font-weight:900;letter-spacing:-.3px}.mGrid .mst small{font-size:.72em;font-weight:700;opacity:.85;white-space:nowrap}
+.mGrid .mst+.mst{border-left:1px solid currentColor;border-left-color:rgba(255,255,255,.35);padding-left:.9em}.mWrap.gold .mGrid .mst+.mst,.mWrap.silver .mGrid .mst+.mst,.mWrap.bronze .mGrid .mst+.mst{border-left-color:rgba(0,0,0,.2)}
+.mInner{gap:6px}.mRank{margin-top:.1em}
 </style>
 </head>
 <body>
@@ -558,15 +563,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612072122"></script>
-<script src="puzzles-data.js?v=202612072122"></script><script src="puzzles-extra.js?v=202612072122"></script>
-<script src="learn-data.js?v=202612072122"></script>
-<script src="tips-data.js?v=202612072122"></script>
-<script src="db.js?v=202612072122"></script>
-<script src="live.js?v=202612072122"></script>
-<script src="share.js?v=202612072122"></script>
-<script src="engine.js?v=202612072122"></script><script src="sf.js?v=202612072122"></script>
-<script src="bot.js?v=202612072122"></script>
+<script src="supabase-config.js?v=202612072133"></script>
+<script src="puzzles-data.js?v=202612072133"></script><script src="puzzles-extra.js?v=202612072133"></script>
+<script src="learn-data.js?v=202612072133"></script>
+<script src="tips-data.js?v=202612072133"></script>
+<script src="db.js?v=202612072133"></script>
+<script src="live.js?v=202612072133"></script>
+<script src="share.js?v=202612072133"></script>
+<script src="engine.js?v=202612072133"></script><script src="sf.js?v=202612072133"></script>
+<script src="bot.js?v=202612072133"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -600,9 +605,9 @@ function renderHero(){const p=players.find(x=>x.name===me);
   const rank=p?players.filter(x=>x.points>p.points).length+1:0,tier=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'green';
   const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
   $('meBox').innerHTML='<div class="mWrap '+tier+'"><div class="mRib" aria-hidden="true"><i></i><i></i></div>'+
-   '<div class="mDisc" role="group" aria-label="'+esc(me)+(rank?', rank '+rank+' of '+players.length:'')+'"><div class="mInner">'+av(info)+
+   '<div class="mDisc" role="group" aria-label="'+esc(me)+(rank?', rank '+rank+' of '+players.length:'')+'"><div class="mInner">'+
    (rank?'<span class="mRank">'+ord(rank)+'<small>of '+players.length+'</small></span>':'')+
-   '<b class="mName">'+esc(me)+'</b><span class="mStats"><span>🧩 '+info.solved.length+' puzzles</span><span>⭐ '+info.points+' points</span><span>⚡ '+((players.find(x=>x.name===me)||{}).rating||1000)+' rating</span></span><button class="switch" id="switchBtn" type="button">Log out</button></div></div></div>';
+   '<b class="mName">'+esc(me)+'</b><span class="mStats mGrid"><span class="mst"><b>'+info.points+'</b><small>⭐ points</small></span><span class="mst"><b>'+((players.find(x=>x.name===me)||{}).rating||1000)+'</b><small>⚡ rating</small></span><span class="mst"><b>'+info.solved.length+'</b><small>🧩 puzzles</small></span></span><button class="switch" id="switchBtn" type="button">Log out</button></div></div></div>';
   $('switchBtn').onclick=()=>{CC.logout();me=null;setMode('log');renderAll()}}}
 
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
