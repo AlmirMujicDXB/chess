@@ -411,6 +411,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .psBusy{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}
 .tSec{margin-top:4px}.tSec.more{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tSec h4{margin:0 0 10px;font:800 18px Archivo,sans-serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tSec h4 small{font:600 13px Inter,Archivo,sans-serif;color:var(--mute)}
 .rtc{font-weight:800;color:var(--ink)}.rtg{font-weight:800}
+.lcList{display:grid;gap:7px;margin-top:2px}.lc{display:grid;grid-template-columns:minmax(0,1fr) 70px 40px;align-items:center;gap:8px;font-size:14px}.lc b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc i{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.lc em{display:block;height:100%;background:var(--gold,#e3a72f)}.lc small{text-align:right;color:var(--mute)}.lc.now b{color:var(--green,#1f6b45)}
 </style>
 </head>
 <body>
@@ -524,15 +525,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070903"></script>
-<script src="puzzles-data.js?v=202612070903"></script><script src="puzzles-extra.js?v=202612070903"></script>
-<script src="learn-data.js?v=202612070903"></script>
-<script src="tips-data.js?v=202612070903"></script>
-<script src="db.js?v=202612070903"></script>
-<script src="live.js?v=202612070903"></script>
-<script src="share.js?v=202612070903"></script>
-<script src="engine.js?v=202612070903"></script><script src="sf.js?v=202612070903"></script>
-<script src="bot.js?v=202612070903"></script>
+<script src="supabase-config.js?v=202612070910"></script>
+<script src="puzzles-data.js?v=202612070910"></script><script src="puzzles-extra.js?v=202612070910"></script>
+<script src="learn-data.js?v=202612070910"></script>
+<script src="tips-data.js?v=202612070910"></script>
+<script src="db.js?v=202612070910"></script>
+<script src="live.js?v=202612070910"></script>
+<script src="share.js?v=202612070910"></script>
+<script src="engine.js?v=202612070910"></script><script src="sf.js?v=202612070910"></script>
+<script src="bot.js?v=202612070910"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -596,8 +597,10 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   {href:'train.html',ico:'♝',t:'Practice room',p:'Play Eric, Ranjith or Kevin from any position, with 3 hints. Train the endgames every player must know.',prog:'Practice games don\'t count for points',pc:0},
   {href:'coordinates.html',ico:'♜',t:'Coordinates race',p:'Find as many squares as you can in 30 seconds.',prog:'Best score: '+t.coord,pc:Math.min(t.coord/25,1)*100},
   {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Games won: '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week: '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
-  ...['basics','castle','tactics','mates'].map(k=>{const c=window.COURSES[k],lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=c.lessons.filter(l=>lp[l.id]).length;
-   return {href:'learn.html?c='+k,ico:{basics:'♙',tactics:'♘',castle:'♚',mates:'♛'}[k],t:c.title,p:{basics:'Every piece step by step: alone in the middle, then exercises. Then the king\'s safety rules, check and checkmate.',tactics:'Forks, pins, skewers and discovered attacks: 25 examples to try.',castle:'Stalemate, draws, castling, promotion, en passant and the other rules of a real game.',mates:'Fool\'s mate, Scholar\'s mate and other famous traps: 25 short games.'}[k],prog:n+' of '+c.lessons.length+' lessons · +5 points each',pc:n/c.lessons.length*100,cls:'learn'}})];
+  (()=>{const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),ks=['basics','castle','tactics','mates'],ico={basics:'♙',castle:'♚',tactics:'♘',mates:'♛'};
+   const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>lp[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});
+   const done=cs.reduce((t,c)=>t+c.n,0),all=cs.reduce((t,c)=>t+c.all,0),next=cs.find(c=>c.n<c.all)||cs[0];
+   return {href:'learn.html?c='+next.k,ico:'♘',t:'Learning Corner',p:'<span class="lcList">'+cs.map(c=>'<span class="lc'+(c===next&&done<all?' now':'')+'"><b>'+ico[c.k]+'&#xFE0E; '+c.t+'</b><i><em style="width:'+(c.n/c.all*100)+'%"></em></i><small>'+c.n+'/'+c.all+'</small></span>').join('')+'</span>',prog:done+' of '+all+' lessons · +5 points each',pc:done/all*100,cls:'learn'}})()];
  st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Learning Corner next
  st.sort((a,b)=>(b.href==='play.html')-(a.href==='play.html')); // Play a friend: first, top left
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
