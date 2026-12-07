@@ -427,13 +427,20 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 #slides.strip .slBar{position:absolute;left:0;right:0;bottom:0;height:3px;margin:0;border-radius:0}
 #slides.strip .slNav{flex:none;gap:6px}#slides.strip .slNav button{min-height:34px;min-width:34px;font-size:13px;padding:0}
 @media (max-width:640px){#slides.strip{flex-wrap:wrap}#slides.strip .slView{flex-basis:100%;order:3}}
-/* compact stations: icon beside the title, Start always at the bottom */
-.sta{display:flex;flex-direction:column;gap:7px;padding:14px 16px}
+/* stations: all the same height; head, body, and a foot with progress and Start */
+.stations{grid-auto-rows:1fr}
+.sta{display:flex;flex-direction:column;gap:10px;padding:16px}
 .sHead{display:flex;align-items:center;gap:12px}.sHead .ico{width:48px;height:48px;font-size:26px;border-radius:12px;flex:none}.sta.learn .sHead .ico{font-size:24px}
 .sHead h3{margin:0;font-size:19px;line-height:1.2}
-.sta p{font-size:14px;line-height:1.4}.sta .prog{font-size:13px;margin-top:auto}.sta .bar{height:8px;margin-top:0}.sta .go{font-size:15px}
-.sta.bv{gap:0;padding:14px 16px}.sta.bv .bvHead{gap:12px}.sta.bv .bvHead .ico{width:48px;height:48px;font-size:26px;border-radius:12px}.sta.bv .bvHead h3{font-size:19px}
-.bvRow{padding:8px 0 0;margin-top:8px;gap:2px}.bvT b{font-size:16px}.bvT em{font-size:13px}.bvD{font-size:13px}.bvB{margin-top:4px;gap:14px}.bvB i{height:8px}.bvB span{font-size:15px}
+.sBody{display:flex;flex-direction:column;gap:8px}.sta p{font-size:14px;line-height:1.45}
+.sFoot{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding-top:12px;border-top:1px solid var(--line)}
+.sFoot .bar{grid-column:1/-1;height:8px;margin:0}.sFoot .prog{font-size:13px;font-weight:700;color:var(--mute);margin:0}
+.sFoot .go{background:var(--green);color:#fff;padding:7px 16px;border-radius:99px;font-size:14px;white-space:nowrap}.sta:hover .sFoot .go{background:#185a39}
+:root:not([data-theme=light]) .sFoot .go{color:#fff}
+.pzGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.pz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px}.pz b{font-weight:700;white-space:nowrap}.pz i{height:5px;border-radius:99px;background:var(--line);overflow:hidden}.pz em{display:block;height:100%;background:var(--gold)}.pz small{color:var(--mute)}
+.feat{display:flex;flex-wrap:wrap;gap:6px}.feat span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft,#f2f6f2);border:1px solid var(--line)}
+.sta.bv{gap:0;padding:16px}.sta.bv .bvHead{gap:12px}.sta.bv .bvHead .ico{width:48px;height:48px;font-size:26px;border-radius:12px}.sta.bv .bvHead h3{font-size:19px}
+.bvRow{padding:8px 0 0;margin-top:8px;gap:2px}.bvT b{font-size:16px}.bvT em{font-size:13px}.bvD{font-size:13px}.bvB{margin-top:4px;gap:14px}.bvB i{height:8px}.bvB span{font-size:13px;background:var(--green);color:#fff!important;padding:5px 12px;border-radius:99px}
 .lcList{gap:5px}.lc{font-size:13px}
 .lbMore{display:block;margin:10px auto 0;font:800 15px Archivo,sans-serif;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;cursor:pointer}.lbMore:hover{border-color:var(--green)}
 #podium{display:none!important} /* the top-3 cards above the leaderboard are switched off */
@@ -551,15 +558,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070931"></script>
-<script src="puzzles-data.js?v=202612070931"></script><script src="puzzles-extra.js?v=202612070931"></script>
-<script src="learn-data.js?v=202612070931"></script>
-<script src="tips-data.js?v=202612070931"></script>
-<script src="db.js?v=202612070931"></script>
-<script src="live.js?v=202612070931"></script>
-<script src="share.js?v=202612070931"></script>
-<script src="engine.js?v=202612070931"></script><script src="sf.js?v=202612070931"></script>
-<script src="bot.js?v=202612070931"></script>
+<script src="supabase-config.js?v=202612070946"></script>
+<script src="puzzles-data.js?v=202612070946"></script><script src="puzzles-extra.js?v=202612070946"></script>
+<script src="learn-data.js?v=202612070946"></script>
+<script src="tips-data.js?v=202612070946"></script>
+<script src="db.js?v=202612070946"></script>
+<script src="live.js?v=202612070946"></script>
+<script src="share.js?v=202612070946"></script>
+<script src="engine.js?v=202612070946"></script><script src="sf.js?v=202612070946"></script>
+<script src="bot.js?v=202612070946"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -618,21 +625,21 @@ const MEM=['not started','Easy','Medium','Hard','Master'];
 function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;const t=CC.localStats(me);
  $('hi').textContent='Hi '+me+'! What do you want to train today?';
  const st=[
-  {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'Checkmates, free pieces and saving your pieces. Three sets in every level!',prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
-  {href:'train.html',ico:'♝',t:'Practice room',p:'Play Eric, Ranjith or Kevin from any position, with 3 hints. Train the endgames every player must know.',prog:'Practice games don\'t count for points',pc:-1},
+  {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'',extra:(()=>{const L=window.PUZZLE_LEVELS||[],P=window.PUZZLES||[],sv=new Set(t.solved);return '<span class="pzGrid">'+L.filter(l=>l.level<20).map(l=>{const ps=P.filter(x=>x.level===l.level),d=ps.filter(x=>sv.has(x.id)).length;return '<span class="pz"><b>'+esc(l.name)+'</b><i><em style="width:'+(ps.length?d/ps.length*100:0)+'%"></em></i><small>'+d+'/'+ps.length+'</small></span>'}).join('')+'</span>'})(),prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
+  {href:'train.html',ico:'♝',t:'Practice room',p:'Play Eric, Ranjith or Kevin from any position.',extra:'<span class="feat"><span>♟&#xFE0E; Any position</span><span>♔&#xFE0E; 5 endgame drills</span><span>💡 3 hints a game</span><span>↩ Take backs</span></span>',prog:'Just practice: no points',pc:-1},
   {href:'coordinates.html',div:true,bv:true,ico:'♜',t:'Board vision',p:'',html:'<div class="bvHead"><span class="ico">♜&#xFE0E;</span><div><h3>Board vision</h3><small>2 drills · ~2 min</small></div></div>'+
    '<a class="bvRow" href="coordinates.html"><span class="bvT" title="Find as many squares as you can in 30 seconds"><b>Coordinates race</b><em>Best: '+t.coord+'</em></span><span class="bvB"><i><u style="width:'+Math.min(t.coord/25,1)*100+'%"></u></i><span>Start →</span></span></a>'+
    '<a class="bvRow" href="memory.html"><span class="bvT" title="Study a position, then rebuild it from memory"><b>Memory game</b><em>Best: '+MEM[t.mem]+'</em></span><span class="bvB"><i><u style="width:'+t.mem/4*100+'%"></u></i><span>Start →</span></span></a>',prog:'',pc:-1},
-  {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Games won: '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week: '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
+  {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   (()=>{const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),ks=['basics','castle','tactics','mates'],ico={basics:'♙',castle:'♚',tactics:'♘',mates:'♛'};
    const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>lp[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});
    const done=cs.reduce((t,c)=>t+c.n,0),all=cs.reduce((t,c)=>t+c.all,0),next=cs.find(c=>c.n<c.all)||cs[0];
-   return {href:'learn.html?c='+next.k,ico:'♘',t:'Learning Corner',p:'<span class="lcList">'+cs.map(c=>'<span class="lc'+(c===next&&done<all?' now':'')+'"><b>'+ico[c.k]+'&#xFE0E; '+c.t+'</b><i><em style="width:'+(c.n/c.all*100)+'%"></em></i><small>'+c.n+'/'+c.all+'</small></span>').join('')+'</span>',prog:done+' of '+all+' lessons · +5 points each',pc:done/all*100,cls:'learn'}})()];
+   return {href:'learn.html?c='+next.k,ico:'♘',t:'Learning Corner',p:'<span class="lcList">'+cs.map(c=>'<span class="lc'+(c===next&&done<all?' now':'')+'"><b>'+ico[c.k]+'&#xFE0E; '+c.t+'</b><i><em style="width:'+(c.n/c.all*100)+'%"></em></i><small>'+c.n+'/'+c.all+'</small></span>').join('')+'</span>',prog:done+'/'+all+' lessons · +5 each',pc:done/all*100,cls:'learn'}})()];
  st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Learning Corner next
  st.sort((a,b)=>(b.href==='play.html')-(a.href==='play.html')); // Play a friend: first, top left
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
-  st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+' of 100 games watched · +10 points each',pc:n,cls:'famous'})} // always the last station
- $('stations').innerHTML=st.map(s=>s.html?'<div class="sta bv">'+s.html+'</div>':(s.div?'<div class="sta">':s.href==='play.html'?'<div class="sta'+(s.cls?' '+s.cls:'')+'" data-href="'+s.href+'">':'<a class="sta'+(s.cls?' '+s.cls:'')+'" href="'+s.href+'">')+'<div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div><p>'+s.p+'</p>'+(s.href==='play.html'?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+(s.div?'':'<span class="prog">'+s.prog+'</span>'+(s.pc<0?'':'<span class="bar"><i style="width:'+s.pc+'%"></i></span>'))+(s.div?'</div>':s.href==='play.html'?'<a class="go" href="play.html">Start →</a></div>':'<span class="go">Start →</span></a>')).join('');
+  st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+'/100 watched · +10 each',pc:n,cls:'famous'})} // always the last station
+ $('stations').innerHTML=st.map(staHTML).join('');
 }
 
 // ---- leaderboard ----
@@ -682,6 +689,15 @@ function lbFold(){const rows=[...document.querySelectorAll('#lbBody tr')],b=$('l
  rows.forEach((r,i)=>{r.hidden=!lbAll&&i>=3&&!r.classList.contains('me')});
  b.hidden=rows.length<=3;b.textContent=lbAll?'Show top 3 only ▴':'Show all '+rows.length+' players ▾';b.setAttribute('aria-expanded',lbAll)}
 $('lbMore').onclick=()=>{lbAll=!lbAll;lbFold()};
+
+// one station card: head (icon + title), body, foot (bar, progress, Start) always at the bottom
+function staHTML(s){if(s.html)return '<div class="sta bv">'+s.html+'</div>';
+ const cls=s.cls?' '+s.cls:'',play=s.href==='play.html';
+ return (play?'<div class="sta'+cls+'" data-href="play.html">':'<a class="sta'+cls+'" href="'+s.href+'">')+
+  '<div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div>'+
+  '<div class="sBody">'+(s.p?'<p>'+s.p+'</p>':'')+(play?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+(s.extra||'')+'</div>'+
+  '<div class="sFoot">'+(s.pc<0?'':'<span class="bar"><i style="width:'+s.pc+'%"></i></span>')+'<span class="prog">'+s.prog+'</span>'+(play?'<a class="go" href="play.html">Start →</a>':'<span class="go">Start →</span>')+'</div>'+
+  (play?'</div>':'</a>')}
 function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide();renderTour()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
 var onlPick=null;
