@@ -121,6 +121,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <button class="btn" id="flip">⇅ Turn the board</button>
     <button class="btn" id="speed" aria-label="Playing speed">Speed: normal</button>
    </div>
+   <button class="btn pri" id="fromHere" style="width:100%">▶ Play from here against Kevin</button>
    <div class="share" aria-label="Share this game">
     <span>Share this game</span>
     <div class="row2">
@@ -154,12 +155,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="games" id="games"></div>
  </section>
 </div>
-<script src="supabase-config.js?v=202612070856"></script>
-<script src="db.js?v=202612070856"></script>
-<script src="live.js?v=202612070856"></script>
-<script src="engine.js?v=202612070856"></script>
-<script src="famous-data.js?v=202612070856"></script>
-<script src="share.js?v=202612070856"></script>
+<script src="supabase-config.js?v=202612070859"></script>
+<script src="db.js?v=202612070859"></script>
+<script src="live.js?v=202612070859"></script>
+<script src="engine.js?v=202612070859"></script>
+<script src="famous-data.js?v=202612070859"></script>
+<script src="share.js?v=202612070859"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -258,6 +259,9 @@ $('seek').oninput=e=>{stop();go(+e.target.value)};
 $('moves').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.k)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();render()}}); // pause when the page is not visible
 $('flip').onclick=()=>{flip=!flip;render()};
+// take the position on the board to the practice room
+$('fromHere').onclick=()=>{const p=pos[ply],sq=s=>'abcdefgh'[s&7]+(8-(s>>3));let rows=[];for(let r=0;r<8;r++){let s='',e=0;for(let f=0;f<8;f++){const x=p.b[r*8+f];if(!x)e++;else{if(e)s+=e;e=0;s+=x}}if(e)s+=e;rows.push(s)}
+ const fen=rows.join('/')+' '+p.turn+' '+(p.castle||'-')+' '+(p.ep>=0?sq(p.ep):'-')+' 0 1';try{localStorage.setItem('cc_train_opp','kevin')}catch(e){}location.href='train.html?fen='+encodeURIComponent(fen)+'&title='+encodeURIComponent('From: '+(G[gi].title||G[gi].white+' vs '+G[gi].black))};
 const showSpeed=()=>{$('speed').textContent='Speed: '+SPEEDS[speed][0]};showSpeed();
 $('speed').onclick=()=>{speed=(speed+1)%SPEEDS.length;store.set('cc_fg_speed',speed);showSpeed();if(timer){stop();play()}};
 if(navigator.share)$('shNative').hidden=false;

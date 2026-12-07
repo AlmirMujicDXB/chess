@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Practice room: play Eric, Ranjith or Kevin from any position, endgame drills, 3 hints a game. Nothing here counts for points. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
+ --light:#f0d9b5;--dark:#b58863;--soft:light-dark(#f2f6f2,#122019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.boardbox{width:100%;max-width:600px;margin:0 auto}
+.frame{background:#5b3a21;padding:clamp(12px,2.6vw,22px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(31,107,69,.45)}
+.sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--gold);z-index:2}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,30,.35);z-index:2}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,40,30,.35);z-index:2}
+.pc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pc img{width:90%;height:90%;object-fit:contain;display:block}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:8px 2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:20px}.panel h3{margin:6px 0 0;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.status{padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:700}
+.status.ok{background:#e1f5e7;color:#14532d}.status.no{background:#fdecea;color:#7f1d1d}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:700 15px Archivo,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.btn:disabled{opacity:.5;cursor:default}
+.drill{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.drill small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.muted{color:var(--mute)}.small{font-size:13px}
+.moves{font-size:14px;max-height:120px;overflow:auto}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <a class="home" href="index.html">← Home</a>
+ <h1>Practice room</h1>
+ <p>Play Eric, Ranjith or Kevin from any position, or train the endgames every chess player must know. Practice games don't count for points or rating.</p>
+</header>
+<div class="wrap">
+ <div class="main">
+  <div class="boardbox">
+   <div class="who" id="topWho"></div>
+   <div class="frame"><div class="board" id="board"></div></div>
+   <div class="who" id="botWho"></div>
+  </div>
+  <div class="panel">
+   <h2 id="title">Practice</h2>
+   <div class="status" id="status">Choose a drill or an opponent.</div>
+   <div class="row">
+    <button class="btn gold" id="hintBtn">💡 Hint (3 left)</button>
+    <button class="btn" id="backBtn">↩ Take back</button>
+    <button class="btn" id="againBtn">↻ Start again</button>
+   </div>
+   <div class="moves muted" id="moves"></div>
+   <h3>Opponent</h3>
+   <div class="row" id="opps"></div>
+   <h3>Endgame drills</h3>
+   <div id="drills"></div>
+   <p class="muted small">Opening from a famous game or lesson? Use its "Play from here" button and the position comes here.</p>
+  </div>
+ </div>
+</div>
+<script src="supabase-config.js?v=202612070859"></script>
+<script src="db.js?v=202612070859"></script>
+<script src="engine.js?v=202612070859"></script><script src="sf.js?v=202612070859"></script>
+<script src="bot.js?v=202612070859"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const me=store.get('cc_student')||'',myId=me&&window.CC?CC.idOf(me):'';
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const DRILLS=[
+ {id:'kq',t:'♛ Queen and king checkmate',d:'Push the king to the edge, then checkmate.',fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',goal:'mate'},
+ {id:'kr',t:'♜ Rook and king checkmate',d:'The rook makes a wall, the king helps.',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',goal:'mate'},
+ {id:'rr',t:'♜♜ Two rooks: the ladder',d:'Rooks take turns pushing the king back.',fen:'4k3/8/8/8/8/8/8/R3K2R w - - 0 1',goal:'mate'},
+ {id:'kp',t:'♙ King and pawn: make a queen',d:'Walk your king in front of the pawn.',fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',goal:'queen'},
+ {id:'qp',t:'♛ Queen against a pawn',d:'Stop the black pawn from becoming a queen.',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate'}];
+const OPPS=[{id:'eric',n:'Eric'},{id:'ranjith',n:'Ranjith'},{id:'kevin',n:'Kevin'}];
+const q=new URLSearchParams(location.search);
+let S=null,opp=store.get('cc_train_opp')||'kevin',flipped=false,thinking=false;
+function newGame(fen,title,goal){const pos=parseFEN(fen);S={start:fen,pos,hist:[],sans:[],last:null,sel:-1,hint:[],hints:3,me:pos.turn,title,goal,over:false};
+ flipped=S.me==='b';$('title').textContent=title;render();status(goal==='mate'?'Checkmate the black king!':goal==='queen'?'Make a new queen!':(S.me==='w'?'You play White.':'You play Black.')+' Your move!')}
+function status(t,c){const s=$('status');s.textContent=t;s.className='status'+(c?' '+c:'')}
+const fenNow=()=>CCSF.toFEN(S.pos,S.sans.length);
+function render(){const pos=S.pos,targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[];
+ let ck=-1;if(inCheck(pos))ck=pos.b.findIndex(p=>p===(pos.turn==='w'?'K':'k'));let h='';
+ for(let k=0;k<64;k++){const s=flipped?63-k:k,r=s>>3,f=s&7;let c='sq '+((r+f)%2?'d':'l');
+  if(S.last&&(S.last.from===s||S.last.to===s))c+=' last';if(s===S.sel)c+=' sel';if(s===ck)c+=' chk';if(S.hint.includes(s))c+=' hint';
+  const t=targets.find(m=>m.to===s);if(t)c+=pos.b[s]?' cap':' dot';const p=pos.b[s];
+  h+='<div class="'+c+'" data-sq="'+s+'">'+(p?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
+ $('board').innerHTML=h;const oName=S.goal?'Stockfish (defends perfectly)':OPPS.find(o=>o.id===opp).n;
+ $('topWho').textContent=(S.me==='w'?'⚫ ':'⚪ ')+oName;$('botWho').textContent=(S.me==='w'?'⚪ ':'⚫ ')+(me||'You');
+ let mv='',n=1;S.sans.forEach((m,i)=>{if(i%2===0)mv+=n+'. ';mv+=m+' ';if(i%2===1)n++});$('moves').textContent=mv;
+ $('hintBtn').textContent='💡 Hint ('+S.hints+' left)';$('hintBtn').disabled=!S.hints||S.over||pos.turn!==S.me;
+ $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp&&!S.goal?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('');
+ $('drills').innerHTML=DRILLS.map(d=>'<button class="btn drill'+(S.title===d.t?' on':'')+'" data-d="'+d.id+'"><span>'+d.t+'<small>'+d.d+'</small></span></button>').join('<div style="height:6px"></div>')}
+function play(m){S.hist.push({pos:S.pos,last:S.last,sans:S.sans.slice()});S.sans.push(san(S.pos,m));S.pos=makeMove(S.pos,m);S.last=m;S.sel=-1;S.hint=[];render();return check()}
+function check(){const pos=S.pos,moves=legal(pos);
+ if(S.goal==='queen'&&S.last&&S.last.promo&&S.pos.turn!==S.me){S.over=true;status('👑 A new queen! You did it!','ok');return true}
+ if(!moves.length){S.over=true;if(inCheck(pos))status(pos.turn===S.me?'Checkmate. Good fight! Try again.':'🏆 Checkmate! You won!',pos.turn===S.me?'no':'ok');else status('Stalemate: a draw. '+(S.goal?'Leave the king a square to move! Try again.':''),'no');return true}
+ const ps=pos.b.filter(p=>p&&p.toLowerCase()!=='k');if(!ps.length){S.over=true;status('Only the kings are left: a draw.'+(S.goal?' Try again!':''),'no');return true}
+ if(S.goal&&!pos.b.some(p=>p&&colorOf(p)===S.me&&p.toLowerCase()!=='k')){S.over=true;status('Your last piece is gone. Try again!','no');return true}
+ return false}
+async function botMove(){if(S.over||S.pos.turn===S.me)return;thinking=true;status('Thinking…');const fen=fenNow(),pos=S.pos;let m=null;
+ try{if(S.goal){const r=await CCSF.analyse(fen,{depth:14,ms:800});m=r&&legal(pos).find(x=>CCSF.uciOf(x)===r.best)}
+  else{await new Promise(r=>setTimeout(r,400));m=await CCBot.pickAsync(pos,opp,{opp:myId||null},fen)}}catch(e){}
+ if(!m)m=CCBot.pick(pos,S.goal?'kevin':opp,{});thinking=false;if(S.pos!==pos)return;
+ if(!play(m))status('Your move!')}
+$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||!S||S.over||thinking||S.pos.turn!==S.me)return;const s=+q.dataset.sq,pos=S.pos;
+ if(S.sel>=0){const m=legal(pos).find(x=>x.from===S.sel&&x.to===s&&(!x.promo||'qQ'.includes(x.promo)));if(m){if(!play(m))botMove();return}}
+ S.sel=pos.b[s]&&colorOf(pos.b[s])===S.me?s:-1;render()});
+$('hintBtn').onclick=async()=>{if(!S.hints||S.over)return;$('hintBtn').disabled=true;status('💡 Looking for a good move…');const r=await CCSF.analyse(fenNow(),{depth:14,ms:1200});
+ if(!r){status('The hint could not run on this device.','no');return}const u=r.best;S.hints--;S.hint=[(8-+u[1])*8+'abcdefgh'.indexOf(u[0]),(8-+u[3])*8+'abcdefgh'.indexOf(u[2])];render();status('💡 Try the piece and the square in gold.')};
+$('backBtn').onclick=()=>{if(thinking||!S.hist.length)return;let h=S.hist.pop();if(S.hist.length&&h.pos.turn!==S.me)h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.over=false;S.sel=-1;S.hint=[];render();status('Your move!')};
+$('againBtn').onclick=()=>{newGame(S.start,S.title,S.goal);botMove()};
+$('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=b.dataset.o;store.set('cc_train_opp',opp);if(S.goal)newGame(START,'Practice game','');else render()});
+$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=DRILLS.find(x=>x.id===b.dataset.d);newGame(d.fen,d.t,d.goal)});
+CCSF.start();
+// start: a position sent from a famous game or a lesson, a drill, or a normal game
+{const fen=q.get('fen'),d=DRILLS.find(x=>x.id===q.get('drill'));let ok=false;
+ if(fen){try{const p=parseFEN(fen);ok=legal(p).length>0}catch(e){}}
+ if(ok)newGame(fen,q.get('title')||'Play from here','');else if(d)newGame(d.fen,d.t,d.goal);else newGame(START,'Practice game','');}
+</script>
+</body>
+</html>

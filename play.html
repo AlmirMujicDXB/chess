@@ -136,6 +136,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .mtag{display:inline-block;min-width:24px;text-align:center;font-weight:900;border-radius:6px;padding:0 4px;margin-right:6px;color:#fff;background:#e08e0b}.mtag.blunder{background:#c0392b}.mtag.inaccuracy{background:#8a978f}
 .mshow{padding:4px 0 10px}.mshow p{font-size:13px;margin:6px 0 0}.lg{font-weight:800}.lg.r{color:#c0392b}.lg.g{color:#1f6b45}
 .mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:260px;aspect-ratio:1;border-radius:6px;overflow:hidden}.msq{position:relative}.msq.l{background:#f0d9b5}.msq.d{background:#b58863}.msq img{width:100%;height:100%;display:block}.msq.bad{box-shadow:inset 0 0 0 3px #c0392b}.msq.good{box-shadow:inset 0 0 0 3px #1f9d55}
+.sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #e3a72f;z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
@@ -178,6 +179,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <button class="btn ghost" id="lobbyBtn">← Game room</button>
     <button class="btn ghost" id="drawBtn">Offer draw 🤝</button>
     <button class="btn red" id="resignBtn">Resign</button>
+    <button class="btn gold" id="hintBtn" hidden>💡 Hint</button>
    </div>
    <div class="invite" id="drawBox" hidden></div>
    <a class="btn wa" id="waGame" href="#" target="_blank" rel="noopener">Share this game on WhatsApp</a>
@@ -187,11 +189,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612070856"></script>
-<script src="db.js?v=202612070856"></script>
-<script src="engine.js?v=202612070856"></script><script src="sf.js?v=202612070856"></script>
-<script src="bot.js?v=202612070856"></script>
-<script src="share.js?v=202612070856"></script>
+<script src="supabase-config.js?v=202612070859"></script>
+<script src="db.js?v=202612070859"></script>
+<script src="engine.js?v=202612070859"></script><script src="sf.js?v=202612070859"></script>
+<script src="bot.js?v=202612070859"></script>
+<script src="share.js?v=202612070859"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -350,7 +352,7 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
  let h='';
  for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='sq '+((r+f)%2?'d':'l');
   if(G.last&&(G.last.from===s||G.last.to===s))cls+=' last';
-  if(s===sel)cls+=' sel';if(s===chk)cls+=' chk';
+  if(s===sel)cls+=' sel';if(s===chk)cls+=' chk';if(G.hint&&G.hint.ply===(g.moves||[]).length&&G.hint.sq.includes(s))cls+=' hint';
   const tg=targets.find(m=>m.to===s);if(tg)cls+=pos.b[s]?' cap':' dot';
   let inner='';const p=pos.b[s];
   if(p){const c=colorOf(p),t=p.toLowerCase();inner='<div class="pc '+c+'">'+'<img src="pieces/'+c+t.toUpperCase()+'.svg" alt="" draggable="false">'+'</div>'}
@@ -369,7 +371,7 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
  else if(myTurn()){st.className='status '+(inCheck(pos)?'chk':'my');st.textContent=inCheck(pos)?'⚠️ Check! Your king is attacked. Save it!':'Your turn! Make a move.'}
  else{st.className='status';st.textContent='Waiting for '+o+' to move…'}
  $('resignBtn').hidden=g.status!=='active';$('resignBtn').textContent='Resign';delete $('resignBtn').dataset.sure;
- renderSides();maybeBot();renderReview()}
+ renderSides();maybeBot();renderReview();renderHint()}
 
 $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if(!q||!G||sending)return;const s=+q.dataset.sq;
  if(!myTurn())return;const pos=G.pos;
@@ -429,6 +431,19 @@ function gameShare(g){const w=P(g.white).name,b=P(g.black).name,s=G.sans||[];
  gameInfo={text,url,card:{title:res.replace(/^Result: /,''),sub:'⚪ '+w+' vs ⚫ '+b,lines:pgn?['Moves: '+pgn.trim()]:[],board:G.pos?G.pos.b:null,fen:G.pos?null:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',last:G.last?[G.last.from,G.last.to]:null,flip:G.color==='b'}};
  return 'https://wa.me/?text='+encodeURIComponent(text+' '+url)}
 let gameInfo=null,prepGame=null;
+
+// ---------- hints: 3 per game against a practice player (not in tournaments) ----------
+const hintKey=id=>'cc_hints_'+id;
+function hintsLeft(){try{const v=sessionStorage.getItem(hintKey(G.id));return v==null?3:+v}catch(e){return 3}}
+function renderHint(){const b=$('hintBtn'),g=G&&G.data;if(!b)return;
+ const ok=g&&g.status==='active'&&!g.tid&&window.CCBot&&window.CCSF&&(CCBot.isBot(g.white)||CCBot.isBot(g.black));
+ b.hidden=!ok;if(!ok)return;const n=hintsLeft();b.textContent='💡 Hint ('+n+' left)';b.disabled=!n||!myTurn()}
+$('hintBtn').onclick=async()=>{const g=G&&G.data;if(!g||!myTurn()||!hintsLeft())return;const b=$('hintBtn');b.disabled=true;b.textContent='💡 Thinking…';
+ const ply=(g.moves||[]).length,r=await CCSF.analyse(toFEN(G.pos,ply),{depth:12,ms:1200});
+ if(!r||!G||!G.data||(G.data.moves||[]).length!==ply){renderHint();if(!r)toast('The hint could not run on this device.');return}
+ try{sessionStorage.setItem(hintKey(G.id),String(hintsLeft()-1))}catch(e){}
+ const u=r.best,ix=x=>(8-+x[1])*8+'abcdefgh'.indexOf(x[0]);G.hint={ply,sq:[ix(u.slice(0,2)),ix(u.slice(2,4))]};renderGame();toast('💡 Move the piece on the gold square to the other gold square.')};
+
 // ---------- game review: Stockfish checks every move of a finished game ----------
 var REV={id:null,busy:false,data:null,open:-1};
 const KIND_TXT={missedMate:'You had a checkmate here!',walkedIntoMate:'This move let your opponent checkmate.',material:''};
