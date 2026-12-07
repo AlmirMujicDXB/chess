@@ -248,7 +248,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) visit(); });
   }
 
-  // Advanced School points (drills, openings, bot ladder, daily challenge, guesses, blindfold): totals per child
+  // Practice room points (drills, openings, bot ladder, daily challenge, guesses, blindfold): totals per child
   async function extraTotals() {
     const out = {};
     if (!online) return out;
