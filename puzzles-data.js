@@ -11,8 +11,8 @@ window.PUZZLE_LEVELS = [
   { level: 2, name: 'Level 2', tag: 'Two-move puzzles', sets: ['Set A', 'Set B', 'Set C'] },
   { level: 3, name: 'Level 3', tag: 'Tactics', sets: ['Set A', 'Set B', 'Set C'] },
   { level: 4, name: 'Level 4', tag: 'Sharp tactics', sets: ['Set A', 'Set B', 'Set C'] },
-  { level: 9, name: 'Challenge', tag: 'Harder puzzles', sets: ['Challenge'] },
-  { level: 10, name: 'Super Hard', tag: '100 points each', sets: ['Super Hard'] }
+  { level: 9, name: 'Level 5', tag: 'Harder puzzles', sets: ['Challenge'] },
+  { level: 10, name: 'Level 6', tag: '100 points each', sets: ['Super Hard'] }
 ];
 window.PUZZLES = [
  // ---------- Level 1 · Set A ----------
