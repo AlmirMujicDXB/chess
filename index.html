@@ -417,6 +417,16 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .bvT{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bvT b{font-size:19px}.bvT em{font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}
 .bvD{color:var(--mute);font-size:15px}.bvB{display:flex;align-items:center;gap:22px;margin-top:8px}.bvB i{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bvB u{display:block;height:100%;background:var(--gold,#e3a72f);text-decoration:none}
 .bvB span{font-weight:800;font-size:18px;color:var(--green,#1f6b45);white-space:nowrap}.bvRow:hover .bvB span{text-decoration:underline}
+.tourRow{margin-top:30px}
+.tSecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.tSecs .tSec,.tSecs .tSec.more{margin:0;padding:14px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px}
+.tSecs .tSec h4{margin:0 0 8px}.tSecs .tIn{margin:8px 0 6px;font-size:14px}.tBtn.sm{min-height:36px;padding:6px 12px;font-size:14px}.tSecs .tCount{margin-top:8px}
+/* tips & quotes: a slim strip under the leaderboard */
+#slides.strip{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:10px 14px;margin-top:18px;border-radius:14px}
+#slides.strip .slTop{flex:none}#slides.strip .slCount{display:none}#slides.strip .slKind{font-size:12px;padding:4px 10px;white-space:nowrap}
+#slides.strip .slView{flex:1;padding:0;min-height:44px}#slides.strip .slide p#tip{font-size:16px;line-height:1.35}#slides.strip .slBy{font-size:12px;margin:2px 0 0}
+#slides.strip .slBar{position:absolute;left:0;right:0;bottom:0;height:3px;margin:0;border-radius:0}
+#slides.strip .slNav{flex:none;gap:6px}#slides.strip .slNav button{min-height:34px;min-width:34px;font-size:13px;padding:0}
+@media (max-width:640px){#slides.strip{flex-wrap:wrap}#slides.strip .slView{flex-basis:100%;order:3}}
 </style>
 </head>
 <body>
@@ -458,18 +468,13 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
      <div class="wside" id="wTop"></div><div class="wboard" id="wBoard"></div><div class="wside" id="wBot"></div></div>
     <div class="winfo"><div class="evb" id="wEval"></div><div class="wstat" id="wStat"></div><div class="wmoves" id="wMoves"></div><p class="wnote">The board updates by itself every 2 seconds.</p></div></div>
   </div></dialog>
-  <div class="two">
+  <div class="tourRow">
    <div class="card tour" id="tour">
     <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
     <div id="tourBody"><p class="tMute">Loading…</p></div>
     <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
    </div>
-   <div class="card tip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
-    <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
-    <div class="slView"><div class="slide" id="slide" aria-live="polite"><p id="tip"></p><p class="slBy" id="slBy"></p></div></div>
-    <div class="slBar"><i id="slBar"></i></div>
-    <div class="slNav"><button id="slPrev" aria-label="Previous">◀</button><button id="slPause" aria-label="Pause">❚❚</button><button id="slNext" aria-label="Next">▶</button></div>
-   </div>
+  </div>
   </div>
  </section>
  <section id="pick" class="card" style="text-align:center">
@@ -488,7 +493,12 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
    <tbody id="lbBody"></tbody>
   </table></div>
   <p class="muted note" id="lbNote"></p>
- </section>
+  <div class="card tip strip" id="slides" aria-roledescription="carousel" aria-label="Chess tips, facts and quotes">
+    <div class="slTop"><span class="slKind" id="slKind"></span><span class="slCount" id="slCount"></span></div>
+    <div class="slView"><div class="slide" id="slide" aria-live="polite"><p id="tip"></p><p class="slBy" id="slBy"></p></div></div>
+    <div class="slBar"><i id="slBar"></i></div>
+    <div class="slNav"><button id="slPrev" aria-label="Previous">◀</button><button id="slPause" aria-label="Pause">❚❚</button><button id="slNext" aria-label="Next">▶</button></div>
+  </section>
 
  <section class="corner">
   <h2>Coaching corner</h2>
@@ -530,15 +540,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070923"></script>
-<script src="puzzles-data.js?v=202612070923"></script><script src="puzzles-extra.js?v=202612070923"></script>
-<script src="learn-data.js?v=202612070923"></script>
-<script src="tips-data.js?v=202612070923"></script>
-<script src="db.js?v=202612070923"></script>
-<script src="live.js?v=202612070923"></script>
-<script src="share.js?v=202612070923"></script>
-<script src="engine.js?v=202612070923"></script><script src="sf.js?v=202612070923"></script>
-<script src="bot.js?v=202612070923"></script>
+<script src="supabase-config.js?v=202612070925"></script>
+<script src="puzzles-data.js?v=202612070925"></script><script src="puzzles-extra.js?v=202612070925"></script>
+<script src="learn-data.js?v=202612070925"></script>
+<script src="tips-data.js?v=202612070925"></script>
+<script src="db.js?v=202612070925"></script>
+<script src="live.js?v=202612070925"></script>
+<script src="share.js?v=202612070925"></script>
+<script src="engine.js?v=202612070925"></script><script src="sf.js?v=202612070925"></script>
+<script src="bot.js?v=202612070925"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -721,6 +731,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
  {const hd=document.querySelector('#tour .tHead');if(hd){hd.querySelector('h3').textContent=items.length>1?'Tournaments':items[0]?tName(items[0].t):'Sunday tournament';
   hd.querySelector('small').textContent=items.length>1?items.length+' tournaments open · Swiss system · 4 rounds · up to 20 players':items[0]?(tDay(items[0].t)==='Sunday'?'Every Sunday at 10:00 am':'Extra tournament')+' · Swiss system · '+items[0].t.rounds+' rounds · '+items[0].t.minutes+' min per player · up to '+items[0].t.max_players+' players':'Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players'}}
  let h='';
+ if(items.length>1)h+='<div class="tSecs">';
  items.forEach(({t:cur,tp,games},k)=>{const TD=tDay(cur);
   if(items.length>1)h+='<div class="tSec'+(k?' more':'')+'"><h4>🏆 '+esc(tName(cur))+'<small>'+cur.minutes+' min per player</small></h4>';
   if(cur.status==='running'){
@@ -734,7 +745,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   }else{
    const inIt=tp.some(r=>r.player===myId),n=tp.length,full=n>=cur.max_players;
    h+='<div class="tWhen"><b>'+day(cur.starts)+' · '+tm(cur.starts)+'</b><span>starts '+left(Date.parse(cur.starts)-Date.now())+'</span></div>';
-   h+=inIt?'<p class="tIn ok">✅ You are in the '+esc(tName(cur))+'! Be online on '+day(cur.starts)+' at '+tm(cur.starts)+'. Your first game pops up by itself.</p><button type="button" class="tBtn ghost" data-t="leave" data-tid="'+cur.id+'">Leave the '+esc(tName(cur))+'</button>'
+   h+=inIt?'<p class="tIn ok">✅ You\'re in! Your first game pops up by itself.</p><button type="button" class="tBtn ghost sm" data-t="leave" data-tid="'+cur.id+'">Leave the '+esc(tName(cur))+'</button>'
     :full?'<p class="tIn">The '+esc(tName(cur))+' is full ('+cur.max_players+' players).</p>'
     :'<button type="button" class="tBtn" data-t="join" data-tid="'+cur.id+'">🏆 Join the '+esc(tName(cur))+'</button>';
    h+='<div class="tCount"><b>'+n+' / '+cur.max_players+'</b> players signed up</div>';
@@ -742,6 +753,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   }
   if(items.length>1)h+='</div>';
  });
+ if(items.length>1)h+='</div>';
  if(!items.length)h+='<p class="tMute">The next tournament will appear here soon.</p>';
  else h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points in every tournament. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
  if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last tournament: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
