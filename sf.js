@@ -97,7 +97,7 @@
       const before = winPct(sign * ev[i]), after = winPct(sign * ev[i + 1]), drop = Math.max(0, before - after);
       acc[side].push(moveAcc(drop));
       const b = best[i];
-      if (drop >= 10 && b && b.u !== played[i].u) {
+      if (drop >= (i < 8 ? 20 : 10) && b && b.u !== played[i].u) {   // opening moves: only real mistakes
         const bm = findMove(poss[i], b.u);
         mistakes.push({
           ply: i, side, fen: fens[i], played: played[i].u, playedSan: played[i].san, best: b.u, bestSan: bm ? san(poss[i], bm) : b.u,
