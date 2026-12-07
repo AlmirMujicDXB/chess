@@ -558,15 +558,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612071903"></script>
-<script src="puzzles-data.js?v=202612071903"></script><script src="puzzles-extra.js?v=202612071903"></script>
-<script src="learn-data.js?v=202612071903"></script>
-<script src="tips-data.js?v=202612071903"></script>
-<script src="db.js?v=202612071903"></script>
-<script src="live.js?v=202612071903"></script>
-<script src="share.js?v=202612071903"></script>
-<script src="engine.js?v=202612071903"></script><script src="sf.js?v=202612071903"></script>
-<script src="bot.js?v=202612071903"></script>
+<script src="supabase-config.js?v=202612071911"></script>
+<script src="puzzles-data.js?v=202612071911"></script><script src="puzzles-extra.js?v=202612071911"></script>
+<script src="learn-data.js?v=202612071911"></script>
+<script src="tips-data.js?v=202612071911"></script>
+<script src="db.js?v=202612071911"></script>
+<script src="live.js?v=202612071911"></script>
+<script src="share.js?v=202612071911"></script>
+<script src="engine.js?v=202612071911"></script><script src="sf.js?v=202612071911"></script>
+<script src="bot.js?v=202612071911"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -626,7 +626,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  $('hi').textContent='Hi '+me+'! What do you want to train today?';
  const st=[
   {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'',extra:(()=>{const L=window.PUZZLE_LEVELS||[],P=window.PUZZLES||[],sv=new Set(t.solved);return '<span class="pzGrid">'+L.filter(l=>l.level<20).map(l=>{const ps=P.filter(x=>x.level===l.level),d=ps.filter(x=>sv.has(x.id)).length;return '<span class="pz"><b>'+esc(l.name)+'</b><i><em style="width:'+(ps.length?d/ps.length*100:0)+'%"></em></i><small>'+d+'/'+ps.length+'</small></span>'}).join('')+'</span>'})(),prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
-  {href:'train.html',ico:'♝',t:'Practice room',p:'Play Eric, Ranjith or Kevin from any position.',extra:'<span class="feat"><span>♟&#xFE0E; Any position</span><span>♔&#xFE0E; 5 endgame drills</span><span>💡 3 hints a game</span><span>🔄 Antichess</span></span>',prog:'Just practice: no points',pc:-1},
+  {href:'train.html',ico:'♝',t:'Practice room',p:'Play Eric, Ranjith or Kevin from any position.',extra:'<span class="feat"><span>♟&#xFE0E; Any position</span><span>♔&#xFE0E; 5 endgame drills</span><span>💡 3 hints a game</span><span>🎲 5 fun games</span></span>',prog:'Just practice: no points',pc:-1},
   {href:'coordinates.html',div:true,bv:true,ico:'♜',t:'Board vision',p:'',html:'<div class="bvHead"><span class="ico">♜&#xFE0E;</span><div><h3>Board vision</h3><small>2 drills · ~2 min</small></div></div>'+
    '<a class="bvRow" href="coordinates.html"><span class="bvT" title="Find as many squares as you can in 30 seconds"><b>Coordinates race</b><em>Best: '+t.coord+'</em></span><span class="bvB"><i><u style="width:'+Math.min(t.coord/25,1)*100+'%"></u></i><span>Start →</span></span></a>'+
    '<a class="bvRow" href="memory.html"><span class="bvT" title="Study a position, then rebuild it from memory"><b>Memory game</b><em>Best: '+MEM[t.mem]+'</em></span><span class="bvB"><i><u style="width:'+t.mem/4*100+'%"></u></i><span>Start →</span></span></a>',prog:'',pc:-1},

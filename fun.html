@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fun chess games · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Fun chess games: Pawn wars, Capture the king, Knight's tour. Just for fun: no points. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
+ --light:#f0d9b5;--dark:#b58863;--soft:light-dark(#f2f6f2,#122019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.boardbox{width:100%;max-width:600px;margin:0 auto}
+.frame{background:#5b3a21;padding:clamp(12px,2.6vw,22px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(31,107,69,.45)}
+.sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--gold);z-index:2}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,30,.35);z-index:2}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,40,30,.35);z-index:2}
+.pc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pc img{width:90%;height:90%;object-fit:contain;display:block}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:8px 2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:20px}.panel h3{margin:6px 0 0;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.status{padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:700}
+.status.ok{background:#e1f5e7;color:#14532d}.status.no{background:#fdecea;color:#7f1d1d}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:700 15px Archivo,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.btn:disabled{opacity:.5;cursor:default}
+.drill{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.drill small{display:block;color:var(--mute);font-weight:600;font-size:13px}.btn.on small{color:#d9efe1}
+.muted{color:var(--mute)}.small{font-size:13px}
+.moves{font-size:14px;max-height:120px;overflow:auto}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:18px;font-size:14px}.rules li{margin:3px 0}.score{display:flex;gap:10px}.score span{flex:1;background:var(--soft);border-radius:10px;padding:6px 10px;text-align:center;font-weight:800}.score small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.sq.must::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #c0392b;z-index:2;pointer-events:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tabs a{font:800 15px Archivo,sans-serif;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}.tabs a.on{background:var(--green);color:#fff;border-color:var(--green)}
+.sq .num{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(12px,2.4vw,20px) Archivo,sans-serif;color:#1f6b45;z-index:1}.sq.vis{filter:saturate(.4) brightness(1.08)}.sq.next::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(31,107,69,.55);z-index:2}
+.sq.next.hint::after{inset:auto;width:34%;height:34%;border-radius:50%;background:#e3a72f;box-shadow:0 0 0 3px rgba(227,167,47,.45)}
+.board.n5{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,minmax(0,1fr))}.board.n6{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,minmax(0,1fr))}
+</style>
+</head>
+<body>
+<header>
+ <a class="home" href="train.html">← Practice room</a>
+ <h1>🎲 Fun chess games</h1>
+ <p>New ways to play with the chess pieces. Just for fun: no points.</p>
+</header>
+<div class="wrap">
+ <nav class="tabs" id="tabs">
+  <a href="?g=pawnwars" data-g="pawnwars">♟ Pawn wars</a>
+  <a href="?g=kingcap" data-g="kingcap">👑 Capture the king</a>
+  <a href="?g=queenpawns" data-g="queenpawns">♛ Queen vs pawns</a>
+  <a href="?g=knight" data-g="knight">♞ Knight's tour</a>
+  <a href="antichess.html">🔄 Antichess</a>
+ </nav>
+ <div class="main">
+  <div class="boardbox">
+   <div class="who" id="topWho"></div>
+   <div class="frame"><div class="board" id="board"></div></div>
+   <div class="who" id="botWho"></div>
+  </div>
+  <div class="panel">
+   <h2 id="gTitle"></h2>
+   <ul class="rules" id="rules"></ul>
+   <div class="status" id="status"></div>
+   <div class="row" id="ctrl"></div>
+   <div class="moves muted" id="moves"></div>
+   <h3 id="oppH">Opponent</h3>
+   <div class="row" id="opps"></div>
+  </div>
+ </div>
+</div>
+<script src="supabase-config.js?v=202612071911"></script>
+<script src="db.js?v=202612071911"></script>
+<script src="engine.js?v=202612071911"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const me=store.get('cc_student')||'';
+const G=new URLSearchParams(location.search).get('g')||'pawnwars';
+document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.g===G)a.classList.add('on')});
+const OPPS=[{id:'eric',n:'Eric',d:1,slip:.3},{id:'ranjith',n:'Ranjith',d:2,slip:.15},{id:'kevin',n:'Kevin',d:3,slip:.03},{id:'friend',n:'👫 A friend here'}];
+const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
+// ---------- the two-player games ----------
+const GAMES={
+ pawnwars:{title:'♟ Pawn wars',fen:'4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
+  rules:['Only kings and pawns.','🏆 The first pawn to reach the other side <b>wins at once</b>.','Normal chess moves: pawns go forward and take diagonally, kings cannot walk into check.','No moves left and not in check: a draw.'],
+  moves:pos=>legal(pos).filter(m=>!m.promo||m.promo==='q'),
+  winner:pos=>{if(pos.b.includes('Q'))return 'w';if(pos.b.includes('q'))return 'b';if(!legal(pos).length)return inCheck(pos)?(pos.turn==='w'?'b':'w'):'draw';return null},
+  eval:pos=>{let s=0;pos.b.forEach((p,i)=>{if(p==='P'){const adv=6-(i>>3);s+=100+adv*adv*6}else if(p==='p'){const adv=(i>>3)-1;s-=100+adv*adv*6}});return pos.turn==='w'?s:-s}},
+ queenpawns:{title:'♛ Queen against pawns',fen:'8/pppppppp/8/8/8/8/8/3Q4 w - - 0 1',
+  rules:['White has one queen, Black has 8 pawns. No kings!','🏆 The queen wins by <b>taking every pawn</b>.','🏆 The pawns win if <b>one pawn reaches the last row</b>.','Tip for the queen: stop the pawn that is furthest forward first.'],
+  moves:pos=>pseudo({...pos,castle:''}).filter(m=>!m.promo||m.promo==='q'),
+  winner:pos=>{if(!pos.b.includes('p')&&!pos.b.includes('q'))return 'w';if(pos.b.includes('q')||!pos.b.includes('Q'))return 'b';if(!pseudo({...pos,castle:''}).length)return 'draw';return null},
+  eval:pos=>{let s=0;pos.b.forEach((p,i)=>{if(p==='p'){const adv=(i>>3)-1;s-=100+adv*adv*10}});return pos.turn==='w'?s:-s}},
+ kingcap:{title:'👑 Capture the king',fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1',
+  rules:['All the pieces move as normal.','🏆 <b>Take the other king</b> and you win!','There is no check: you may move your king into danger, so watch out.','No castling in this game.'],
+  moves:pos=>pseudo({...pos,castle:''}).filter(m=>!m.promo||m.promo==='q'),
+  winner:pos=>{if(!pos.b.includes('K'))return 'b';if(!pos.b.includes('k'))return 'w';return null},
+  eval:pos=>{let s=0;pos.b.forEach(p=>{if(p){const v=VAL[p.toLowerCase()]*100;s+=p===p.toUpperCase()?v:-v}});return pos.turn==='w'?s:-s}}};
+let R=GAMES[G],opp=OPPS.find(o=>o.id===store.get('cc_fun_opp'))||OPPS[0],myColor='w',S=null,thinking=false;
+const friend=()=>opp.id==='friend';
+function search(pos,d,a,b,n){n.c++;const w=R.winner(pos);if(w)return w==='draw'?0:(w===pos.turn?1e5+d:-1e5-d);if(d===0||n.c>9000)return R.eval(pos);
+ const ms=R.moves(pos);ms.sort((x,y)=>(pos.b[y.to]?VAL[pos.b[y.to].toLowerCase()]+(pos.b[y.to].toLowerCase()==='k'?100:0):0)-(pos.b[x.to]?VAL[pos.b[x.to].toLowerCase()]+(pos.b[x.to].toLowerCase()==='k'?100:0):0));
+ let best=-Infinity;for(const m of ms){const v=-search(makeMove(pos,m),d-1,-b,-a,n);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
+function botPick(pos){const ms=R.moves(pos);if(ms.length===1)return ms[0];
+ const sc=ms.map(m=>({m,s:-search(makeMove(pos,m),opp.d,-Infinity,Infinity,{c:0})+Math.random()*15})).sort((x,y)=>y.s-x.s);
+ if(Math.abs(sc[0].s)<5e4&&Math.random()<opp.slip)return sc[Math.floor(Math.random()*Math.min(3,sc.length))].m;return sc[0].m}
+const sanF=(pos,m)=>{const p=pos.b[m.from].toUpperCase(),cap=pos.b[m.to]||m.flag==='ep';return (p==='P'?(cap?'abcdefgh'[m.from&7]+'x':''):p+(cap?'x':''))+sqName(m.to)+(m.promo?'=Q':'')};
+function status(t,c){const s=$('status');s.innerHTML=t;s.className='status'+(c?' '+c:'')}
+const humanTurn=()=>friend()||S.pos.turn===myColor;
+const turnText=()=>friend()?(S.pos.turn==='w'?'White':'Black')+' to move.':S.pos.turn===myColor?'Your move!':'Thinking…';
+function newGame(){S={pos:parseFEN(R.fen),hist:[],sans:[],last:null,sel:-1,over:false};render();status(turnText());if(!friend()&&S.pos.turn!==myColor)setTimeout(botMove,500)}
+function render(){const pos=S.pos,ms=R.moves(pos),flip=!friend()&&myColor==='b',tg=S.sel>=0?ms.filter(m=>m.from===S.sel):[];let h='';
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let c='sq '+((r+f)%2?'d':'l');if(S.last&&(S.last.from===s||S.last.to===s))c+=' last';if(s===S.sel)c+=' sel';
+  const t=tg.find(m=>m.to===s);if(t)c+=pos.b[s]||t.flag==='ep'?' cap':' dot';const p=pos.b[s];
+  h+='<div class="'+c+'" data-sq="'+s+'">'+(p?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
+ $('board').className='board';$('board').innerHTML=h;const mc=friend()?'w':myColor,oc=mc==='w'?'b':'w';
+ $('topWho').textContent=(oc==='w'?'⚪ ':'⚫ ')+(friend()?'Black':opp.n);$('botWho').textContent=(mc==='w'?'⚪ ':'⚫ ')+(friend()?'White':(me||'You'));
+ let mv='',n=1;S.sans.forEach((m,i)=>{if(i%2===0)mv+=n+'. ';mv+=m+' ';if(i%2===1)n++});$('moves').textContent=mv;
+ $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp.id?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('');
+ $('ctrl').innerHTML='<button class="btn" data-c="back">↩ Take back</button><button class="btn" data-c="new">↻ New game</button>'+(friend()?'':'<button class="btn" data-c="color">⇅ Play '+(G==='queenpawns'?(myColor==='w'?'the pawns':'the queen'):(myColor==='w'?'Black':'White'))+'</button>')}
+function play(m){S.hist.push({pos:S.pos,last:S.last,sans:S.sans.slice()});S.sans.push(sanF(S.pos,m));S.pos=makeMove(S.pos,m);S.last=m;S.sel=-1;render();
+ const w=R.winner(S.pos);if(w){S.over=true;
+  if(w==='draw')status('No moves left: a draw!');else if(friend())status('🏆 '+(w==='w'?'White':'Black')+' wins!','ok');else status(w===myColor?'🏆 You won!':opp.n+' won this time. Try again!',w===myColor?'ok':'no');return true}
+ status(turnText());return false}
+async function botMove(){if(S.over||friend()||S.pos.turn===myColor)return;thinking=true;status('Thinking…');await new Promise(r=>setTimeout(r,450));const pos=S.pos,m=botPick(pos);thinking=false;if(S.pos===pos)play(m)}
+// ---------- Knight's tour ----------
+const KJ=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+let K={n:+(store.get('cc_kt_size')||5),path:[],hints:0};
+const kNext=(sq,vis)=>{const r=Math.floor(sq/K.n),f=sq%K.n;return KJ.map(([a,b])=>[r+a,f+b]).filter(([x,y])=>x>=0&&y>=0&&x<K.n&&y<K.n).map(([x,y])=>x*K.n+y).filter(s=>!vis.has(s))};
+function kRender(){const vis=new Set(K.path),cur=K.path[K.path.length-1],nx=cur==null?[]:kNext(cur,vis);let h='';
+ for(let s=0;s<K.n*K.n;s++){const r=Math.floor(s/K.n),f=s%K.n;let c='sq '+((r+f)%2?'d':'l');if(vis.has(s)&&s!==cur)c+=' vis';if(nx.includes(s))c+=' next';if(K.hint===s)c+=' hint';
+  const i=K.path.indexOf(s);h+='<div class="'+c+'" data-sq="'+s+'">'+(s===cur?'<div class="pc"><img alt="" src="pieces/wN.svg"></div>':i>=0?'<span class="num">'+(i+1)+'</span>':'')+'</div>'}
+ $('board').className='board n'+K.n;$('board').innerHTML=h;$('moves').textContent='';
+ $('ctrl').innerHTML=[5,6,8].map(n=>'<button class="btn'+(n===K.n?' on':'')+'" data-size="'+n+'">'+n+'×'+n+'</button>').join('')+'<button class="btn gold" data-c="hint">💡 Hint</button><button class="btn" data-c="kback">↩ Back</button><button class="btn" data-c="knew">↻ Start again</button>';
+ const all=K.n*K.n;if(!K.path.length)status('Tap any square to put your knight there.');
+ else if(K.path.length===all)status('🏆 Amazing! The knight visited all '+all+' squares!'+(K.hints?' ('+K.hints+' hint'+(K.hints>1?'s':'')+')':''),'ok');
+ else if(!nx.length)status('No jumps left! You visited <b>'+K.path.length+' of '+all+'</b> squares. Go back or start again.','no');
+ else status('Jumps: <b>'+K.path.length+' of '+all+'</b> squares visited. Green dots show where the knight can jump.')}
+function kHint(){const vis=new Set(K.path),cur=K.path[K.path.length-1];if(cur==null)return;const nx=kNext(cur,vis);if(!nx.length)return;
+ // Warnsdorff's rule: go where the knight will have the fewest jumps afterwards
+ nx.sort((a,b)=>{const va=new Set(vis).add(a),vb=new Set(vis).add(b);return kNext(a,va).length-kNext(b,vb).length});K.hint=nx[0];K.hints++;kRender();status('💡 Try the square with the gold border: go where the knight has the fewest jumps left.')}
+// ---------- start ----------
+if(G==='knight'){$('gTitle').textContent="♞ Knight's tour";$('oppH').hidden=true;$('opps').hidden=true;$('topWho').textContent='';$('botWho').textContent='';
+ $('rules').innerHTML="<li>Put your knight on any square.</li><li>Jump like a knight: an <b>L-shape</b>.</li><li>🏆 Visit <b>every square exactly once</b>!</li><li>Start with the small board, then try 6×6 and the real 8×8.</li>";kRender()}
+else{if(!R){location.search='?g=pawnwars'}$('gTitle').textContent=R.title;$('rules').innerHTML=R.rules.map(x=>'<li>'+x+'</li>').join('');newGame()}
+$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q)return;const s=+q.dataset.sq;
+ if(G==='knight'){const cur=K.path[K.path.length-1];if(cur==null||kNext(cur,new Set(K.path)).includes(s)){K.path.push(s);K.hint=null;kRender()}return}
+ if(S.over||thinking||!humanTurn())return;const pos=S.pos,ms=R.moves(pos);
+ if(S.sel>=0){const m=ms.find(x=>x.from===S.sel&&x.to===s);if(m){if(!play(m))botMove();return}}
+ S.sel=pos.b[s]&&colorOf(pos.b[s])===pos.turn&&ms.some(m=>m.from===s)?s:-1;render()});
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.size){K.n=+b.dataset.size;store.set('cc_kt_size',K.n);K.path=[];K.hints=0;K.hint=null;kRender();return}
+ const c=b.dataset.c;if(c==='hint')kHint();else if(c==='kback'){K.path.pop();K.hint=null;kRender()}else if(c==='knew'){K.path=[];K.hints=0;K.hint=null;kRender()}
+ else if(c==='new')newGame();else if(c==='color'){myColor=myColor==='w'?'b':'w';newGame()}
+ else if(c==='back'){if(thinking||!S.hist.length)return;let h=S.hist.pop();if(!friend()&&S.hist.length&&h.pos.turn!==myColor)h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.over=false;S.sel=-1;render();status(turnText())}});
+$('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=OPPS.find(o=>o.id===b.dataset.o);store.set('cc_fun_opp',opp.id);newGame()});
+</script>
+</body>
+</html>
