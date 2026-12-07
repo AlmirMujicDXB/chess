@@ -101,7 +101,7 @@
     const moves = legal(pos);
     if (!moves.length) return null;
     if (moves.length === 1) return moves[0];
-    const e = elo(id, opts && opts.opp) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), st = style(e);
+    const e = ((opts && opts.elo) || elo(id, opts && opts.opp)) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), st = style(e);
     const sc = rootScores(pos, st.depth, st.depth >= 3 ? 18000 : 12000)
       .map(x => ({ m: x.m, s: x.s + (Math.abs(x.s) > MATE / 2 ? 0 : (Math.random() * 2 - 1) * st.noise) }))
       .sort((a, b) => b.s - a.s);
@@ -134,7 +134,7 @@
   async function pickAsync(pos, id, opts, fen) {
     if (isBot(id) && fen) {
       warm();
-      const e = elo(id, opts && opts.opp) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), L = sfLevel(e);
+      const e = ((opts && opts.elo) || elo(id, opts && opts.opp)) * (opts && opts.tournament ? TOURNEY_FACTOR : 1), L = sfLevel(e);
       const lines = await sfMove(fen, L.depth, e >= 1700 ? 900 : 450);
       const all = legal(pos);
       const sc = (lines || []).map(x => ({ m: all.find(m => uciOf(m) === x.u), s: x.s + (Math.abs(x.s) > MATE / 2 ? 0 : (Math.random() * 2 - 1) * L.noise) })).filter(x => x.m).sort((a, b) => b.s - a.s);

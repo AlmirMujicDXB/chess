@@ -147,7 +147,7 @@
   function points(s) {
     const hw = homework(s).filter(g => g.d).reduce((t, g) => t + (g.pts || PTS.homeworkTask), 0);
     return puzzlePoints(s) + lessonCount(s.learned) * PTS.lesson + famousCount(s.learned) * PTS.famous + s.mem * PTS.memoryLevel + s.coord * PTS.raceSquare + hw
-      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw + tourneyBonus(s) + (s.bonus || 0);
+      + (s.wins || 0) * GAME_PTS.win + (s.draws || 0) * GAME_PTS.draw + (s.losses || 0) * GAME_PTS.loss + (s.shortDraws || 0) * GAME_PTS.shortDraw + tourneyBonus(s) + (s.bonus || 0) + (s.extra || 0);
   }
   // Monday 00:00 of this week, on this device's clock
   function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -248,6 +248,22 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) visit(); });
   }
 
+  // Practice room points (drills, openings, bot ladder, daily challenge, guesses, blindfold): totals per child
+  async function extraTotals() {
+    const out = {};
+    if (!online) return out;
+    try { (await api('extra_points?select=player,pts')).forEach(r => { out[r.player] = (out[r.player] || 0) + r.pts; }); } catch (e) {}
+    return out;
+  }
+  // claim practice points once per key; the server caps them
+  async function extra(name, key, pts) {
+    if (!online || !name) return 0;
+    try { return await api('rpc/cc_extra', { p_name: name, p_pin: pinOf(name), p_key: key, p_pts: pts }); } catch (e) { return 0; }
+  }
+  async function myExtras(name) {
+    if (!online || !name) return {};
+    try { const o = {}; (await api('extra_points?select=key,pts&player=eq.' + encodeURIComponent(idOf(name)))).forEach(r => { o[r.key] = r.pts; }); return o; } catch (e) { return {}; }
+  }
   async function listPlayers() {
     let list;
     if (online) {
@@ -260,10 +276,10 @@
     } else {
       list = localPlayers().map(p => ({ ...p, ...localStats(p.name) }));
     }
-    const [gst, tpl] = await Promise.all([gameStats(), tourneyPlaces()]);
+    const [gst, tpl, ext] = await Promise.all([gameStats(), tourneyPlaces(), extraTotals()]);
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
-        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0 };
+        wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0, extra: ext[idOf(p.name)] || 0 };
       return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
@@ -274,5 +290,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

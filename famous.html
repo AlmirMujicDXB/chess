@@ -87,6 +87,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sq.gsel::before{content:"";position:absolute;inset:0;background:rgba(31,107,69,.5)}
+.guess{background:var(--soft,#f2f6f2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.guess p{margin:6px 0 0}.guess .gs{float:right;font-weight:800;color:var(--green,#1f6b45)}
 </style>
 </head>
 <body>
@@ -122,6 +124,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <button class="btn" id="speed" aria-label="Playing speed">Speed: normal</button>
    </div>
    <button class="btn pri" id="fromHere" style="width:100%">▶ Play from here against Kevin</button>
+   <button class="btn" id="guessBtn" style="width:100%">🎯 Guess the move</button>
+   <div class="guess" id="guessBox" hidden></div>
    <div class="share" aria-label="Share this game">
     <span>Share this game</span>
     <div class="row2">
@@ -155,12 +159,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="games" id="games"></div>
  </section>
 </div>
-<script src="supabase-config.js?v=202612072053"></script>
-<script src="db.js?v=202612072053"></script>
-<script src="live.js?v=202612072053"></script>
-<script src="engine.js?v=202612072053"></script>
-<script src="famous-data.js?v=202612072053"></script>
-<script src="share.js?v=202612072053"></script>
+<script src="supabase-config.js?v=202612072116"></script>
+<script src="db.js?v=202612072116"></script>
+<script src="live.js?v=202612072116"></script>
+<script src="engine.js?v=202612072116"></script>
+<script src="famous-data.js?v=202612072116"></script>
+<script src="share.js?v=202612072116"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -189,6 +193,7 @@ function load(i,scroll){stop();gi=Math.max(0,Math.min(G.length-1,i));const g=G[g
  history.replaceState(null,'','?g='+(gi+1));
  $('shWa').href='https://wa.me/?text='+encodeURIComponent(shareText());$('shCopy').textContent='Copy link';
  render();renderList();
+ if(typeof GM!=='undefined'&&GM.on)setTimeout(gmStart);
  if(scroll)$('viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 
 function resultText(g){const p=pos[pos.length-1],mate=isMate(p);
@@ -206,7 +211,8 @@ function render(){const g=G[gi],p=pos[ply],last=lasts[ply];let chk=-1;
   const col=(r+f)%2?'#f0d9b5':'#b58863';
   if(k%8===0)inner+='<span class="coord" style="left:3px;top:2px;color:'+col+'">'+(8-r)+'</span>';
   if(k>=56)inner+='<span class="coord" style="right:3px;bottom:1px;color:'+col+'">'+FILES[f]+'</span>';
-  h+='<div class="'+cls+'">'+inner+'</div>'}
+  if(typeof GM!=='undefined'&&GM.on&&GM.sel===s)cls+=' gsel';
+  h+='<div class="'+cls+'" data-sq="'+s+'">'+inner+'</div>'}
  $('board').innerHTML=h;
  const W='<span class="dot w"></span>'+esc(g.white),B='<span class="dot b"></span>'+esc(g.black);
  $('topName').innerHTML=flip?W:B;$('botName').innerHTML=flip?B:W;
@@ -274,8 +280,27 @@ $('search').oninput=e=>{query=e.target.value.trim().toLowerCase();renderList()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
  if(e.key==='ArrowRight'){stop();go(ply+1);e.preventDefault()}else if(e.key==='ArrowLeft'){stop();go(ply-1);e.preventDefault()}
  else if(e.key==='Home'){stop();go(0)}else if(e.key==='End'){stop();go(sans.length)}});
-const q=+new URLSearchParams(location.search).get('g');
+
+// ---------- Guess the move: play the winner's moves yourself ----------
+var GM={on:false,side:'w',score:0,tries:0,sel:-1,busy:false};
+function gmSide(){const g=G[gi];return g.result==='0-1'?'b':'w'}
+function gmBox(msg){const b=$('guessBox');if(!GM.on){b.hidden=true;return}b.hidden=false;const g=G[gi];
+ b.innerHTML='<b>🎯 You are '+(GM.side==='w'?g.white+' (White)':g.black+' (Black)')+'.</b> Guess each move! <span class="gs">'+GM.score+' / '+GM.tries+' right</span>'+(msg?'<p>'+msg+'</p>':'<p>Tap a piece, then the square where the champion moved it.</p>')}
+function gmStart(){GM.on=true;GM.side=gmSide();GM.score=0;GM.tries=0;GM.sel=-1;flip=GM.side==='b';$('guessBtn').textContent='■ Stop guessing';go(0);gmBox();gmAuto()}
+function gmStop(){GM.on=false;GM.sel=-1;$('guessBtn').textContent='🎯 Guess the move';gmBox();render()}
+// the other side's moves play by themselves
+function gmAuto(){if(!GM.on||ply>=sans.length)return gmEnd();if(pos[ply].turn!==GM.side){GM.busy=true;setTimeout(()=>{GM.busy=false;if(GM.on){go(ply+1);gmAuto()}},700)}}
+function gmEnd(){if(!GM.on||ply<sans.length)return;const g=G[gi],pts=Math.min(30,GM.score*2);gmBox('🏁 Game over! You guessed <b>'+GM.score+' of '+GM.tries+'</b> moves like the champion.'+(pts&&window.CC&&CC.extra?' +'+pts+' points (up to 30 per game).':''));
+ const me=(()=>{try{return localStorage.getItem('cc_student')}catch(e){return null}})();if(me&&pts&&window.CC&&CC.extra)CC.extra(me,'guess:'+g.id,pts)}
+$('guessBtn').onclick=()=>GM.on?gmStop():gmStart();
+$('board').addEventListener('click',e=>{if(!GM.on||GM.busy||ply>=sans.length)return;const q=e.target.closest('.sq');if(!q)return;const s=+q.dataset.sq,p=pos[ply];if(p.turn!==GM.side)return;
+ if(GM.sel>=0){const m=legal(p).find(x=>x.from===GM.sel&&x.to===s&&(!x.promo||'qQ'.includes(x.promo)));if(m){const real=lasts[ply+1],ok=real&&real.from===m.from&&real.to===m.to;GM.tries++;GM.sel=-1;
+  if(ok){GM.score++;gmBox('✅ Yes! <b>'+sans[ply]+'</b> is what the champion played.')}else gmBox('❌ You chose '+san(p,m)+'. The champion played <b>'+sans[ply]+'</b>.');
+  go(ply+1);gmAuto();return}}
+ GM.sel=p.b[s]&&colorOf(p.b[s])===GM.side?s:-1;render()});
+const q=+new URLSearchParams(location.search).get('g'),wantGuess=!!new URLSearchParams(location.search).get('guess');
 load(q>=1&&q<=G.length?q-1:(G.findIndex(g=>!done[g.id])+1||1)-1,false);
+if(wantGuess)gmStart();
 }
 </script>
 </body>

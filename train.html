@@ -53,25 +53,28 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 .opt b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt small{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt:hover{border-color:var(--green)}.opt.on{background:var(--green);border-color:var(--green);color:#fff}.opt.on small{color:#d7f0df}
 @media(max-width:820px){.opts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.opt{flex:0 0 150px;scroll-snap-align:start}}
+.ptabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.ptabs button{font:800 15px Archivo,sans-serif;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.ptabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.tabNote{font-size:13px;color:var(--mute);margin:0 0 8px}
+.opt{position:relative}.opt.done::after{content:"✓";position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1300;font-size:12px;font-weight:900;display:grid;place-items:center}
+.opt:disabled{opacity:.45;cursor:not-allowed}.opts{grid-template-columns:repeat(5,minmax(0,1fr))}
+.how{margin:0;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}.small{font-size:13px}
+.sticker{font-size:54px;text-align:center;line-height:1.1}.sticker small{display:block;font-size:14px;font-weight:800;color:var(--green)}
+.mlist{display:grid;gap:6px}.mitem{text-align:left}.mitem small{display:block;color:var(--mute);font-weight:600;font-size:12px}.mitem.done{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
 <header>
  <a class="home" href="index.html">← Home</a>
  <h1>Practice room</h1>
- <p>Play Eric, Ranjith or Kevin from any position, or train the endgames every chess player must know. Practice games don't count for points or rating.</p>
+ <p>Endgames, openings, the bot ladder, daily challenges and fun games. Finish something new for a few bonus points!</p>
 </header>
 <div class="wrap">
- <div class="rowH">Endgame drills <small>Stockfish defends perfectly</small></div>
- <div class="opts" id="drills"></div>
- <div class="rowH">Fun games <small>new ways to play · no points</small></div>
- <div class="opts">
-  <a class="opt" href="antichess.html"><b>🔄 Antichess</b><small>Lose all your pieces</small></a>
-  <a class="opt" href="fun.html?g=pawnwars"><b>♟ Pawn wars</b><small>First to make a queen</small></a>
-  <a class="opt" href="fun.html?g=kingcap"><b>👑 Capture the king</b><small>No check, take the king</small></a>
-  <a class="opt" href="fun.html?g=queenpawns"><b>♛ Queen vs pawns</b><small>Take all 8 pawns</small></a>
-  <a class="opt" href="fun.html?g=knight"><b>♞ Knight's tour</b><small>Visit every square</small></a>
- </div>
+ <nav class="ptabs" id="ptabs">
+  <button data-t="end">♜ Endgames</button><button data-t="open">📖 Openings</button><button data-t="ladder">🪜 Bot ladder</button><button data-t="chal">⭐ Challenges</button><button data-t="fun">🎲 Fun games</button>
+ </nav>
+ <div class="tabNote" id="tabNote"></div>
+ <div class="opts" id="opts"></div>
  <div class="main">
   <div class="boardbox">
    <div class="who" id="topWho"></div>
@@ -80,78 +83,182 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
   <div class="panel">
    <h2 id="title">Practice</h2>
-   <div class="status" id="status">Choose a drill or an opponent.</div>
-   <div class="row">
+   <div class="status" id="status">Choose something to play.</div>
+   <div class="row" id="ctrls">
     <button class="btn gold" id="hintBtn">💡 Hint (3 left)</button>
     <button class="btn" id="backBtn">↩ Take back</button>
     <button class="btn" id="againBtn">↻ Start again</button>
+    <button class="btn" id="nextBtn" hidden>Next ▶</button>
    </div>
    <div class="moves muted" id="moves"></div>
-   <h3>Opponent</h3>
-   <div class="row" id="opps"></div>
+   <div id="extraBox"></div>
+   <div id="oppBox"><h3>Free game against</h3><div class="row" id="opps"></div></div>
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612072053"></script>
-<script src="db.js?v=202612072053"></script>
-<script src="engine.js?v=202612072053"></script><script src="sf.js?v=202612072053"></script>
-<script src="bot.js?v=202612072053"></script>
+<script src="supabase-config.js?v=202612072116"></script>
+<script src="db.js?v=202612072116"></script>
+<script src="engine.js?v=202612072116"></script><script src="sf.js?v=202612072116"></script>
+<script src="bot.js?v=202612072116"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const me=store.get('cc_student')||'',myId=me&&window.CC?CC.idOf(me):'';
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const today=new Date(Date.now()+4*36e5).toISOString().slice(0,10);   // Dubai date
+// ---------- what can be played ----------
 const DRILLS=[
- {id:'kq',t:'♛ Queen mate',d:'Push the king to the edge, then checkmate.',s:'Queen + king',fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',goal:'mate'},
- {id:'kr',t:'♜ Rook mate',d:'The rook makes a wall, the king helps.',s:'Rook + king',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',goal:'mate'},
- {id:'rr',t:'♜♜ Two rooks',d:'Rooks take turns pushing the king back.',s:'The ladder',fen:'4k3/8/8/8/8/8/8/R3K2R w - - 0 1',goal:'mate'},
- {id:'kp',t:'♙ Make a queen',d:'Walk your king in front of the pawn.',s:'King + pawn',fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',goal:'queen'},
- {id:'qp',t:'♛ Queen vs pawn',d:'Stop the black pawn from becoming a queen.',s:'Stop the pawn',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate'}];
+ {id:'kq',t:'♛ Queen mate',s:'Queen + king',d:'Push the king to the edge with the queen, bring your king, then checkmate.',fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',goal:'mate',st:[10,15,22]},
+ {id:'kr',t:'♜ Rook mate',s:'Rook + king',d:'Make a "box" with the rook, shrink it with the help of your king, then checkmate on the edge.',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',goal:'mate',st:[16,22,30]},
+ {id:'rr',t:'♜♜ Two rooks',s:'The ladder',d:'The rooks take turns giving check, one row at a time, like climbing a ladder.',fen:'4k3/8/8/8/8/8/8/R3K2R w - - 0 1',goal:'mate',st:[7,10,14]},
+ {id:'bb',t:'♝♝ Two bishops',s:'Bishops + king',d:'The bishops side by side make a wall. Push the king into a corner and mate there.',fen:'7k/8/8/8/8/8/8/2B1KB2 w - - 0 1',goal:'mate',st:[18,25,35]},
+ {id:'bn',t:'♝♞ Bishop + knight',s:'For strong players',d:'The hardest basic mate: drive the king to a corner of your bishop\'s colour.',fen:'7k/8/8/8/8/8/8/4KBN1 w - - 0 1',goal:'mate',st:[30,40,55]},
+ {id:'kp',t:'♙ Make a queen',s:'King + pawn',d:'Walk your king in front of the pawn, then push.',fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',goal:'queen',st:[10,14,20]},
+ {id:'opp',t:'♔ The opposition',s:'King + pawn',d:'Kings face each other with one square between: whoever does NOT have to move wins the fight.',fen:'4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',goal:'queen',st:[5,8,12]},
+ {id:'rp',t:'♜ Rook vs pawn',s:'Win the pawn',d:'Stop the pawn with your rook, bring your king, and take it.',fen:'8/8/3K4/8/1pk5/8/8/7R w - - 0 1',goal:'take',st:[6,10,15]},
+ {id:'qp',t:'♛ Queen vs pawn',s:'Stop the pawn',d:'Give checks to bring your king closer, then win the pawn and checkmate.',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate',st:[10,15,22]}];
+const OPENINGS=[
+ {id:'italian',t:'🇮🇹 Italian Game',s:'White · e4',me:'w',line:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d4'],tip:'Centre pawn, knight out, bishop aims at f7, then c3 and d4 to build a big centre.'},
+ {id:'london',t:'🇬🇧 London System',s:'White · d4',me:'w',line:['d2d4','d7d5','c1f4','g8f6','e2e3','e7e6','g1f3','c7c5','c2c3','b8c6','b1d2'],tip:'The same easy setup almost every game: d4, Bf4, e3, Nf3, c3, Nbd2.'},
+ {id:'qgd',t:'👑 Queen\'s Gambit',s:'White · d4 c4',me:'w',line:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7','e2e3','e8g8','g1f3'],tip:'Offer the c-pawn to pull Black\'s pawn away from the centre.'},
+ {id:'twok',t:'♞ Two Knights',s:'Black · e5',me:'b',line:['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6','d2d3','f8e7','e1g1','e8g8'],tip:'As Black: answer e4 with e5, knights out, bishop out, castle.'},
+ {id:'sicil',t:'🐉 Sicilian',s:'Black · c5',me:'b',line:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6','b1c3','a7a6'],tip:'As Black: fight for the centre from the side with c5.'}];
+const LADDER=[{n:'Baby Eric',b:'eric',e:400,k:'🐣'},{n:'Little Eric',b:'eric',e:550,k:'🐥'},{n:'Eric',b:'eric',e:700,k:'🐤'},{n:'Young Ranjith',b:'ranjith',e:850,k:'🦊'},{n:'Ranjith',b:'ranjith',e:1000,k:'🐺'},
+ {n:'Smart Ranjith',b:'ranjith',e:1150,k:'🦉'},{n:'Young Kevin',b:'kevin',e:1300,k:'🐯'},{n:'Kevin',b:'kevin',e:1450,k:'🦁'},{n:'Super Kevin',b:'kevin',e:1600,k:'🐲'},{n:'Kevin Max',b:'kevin',e:1800,k:'👑'}];
 const OPPS=[{id:'eric',n:'Eric'},{id:'ranjith',n:'Ranjith'},{id:'kevin',n:'Kevin'}];
-const q=new URLSearchParams(location.search);
+// ---------- progress: this device + bonus points saved on the server ----------
+const PKEY='cc_'+(me||'guest')+'_prac';
+let PROG=(()=>{try{return JSON.parse(store.get(PKEY)||'{}')}catch(e){return {}}})(),EXT={};
+const saveProg=()=>store.set(PKEY,JSON.stringify(PROG));
+const doneKey=k=>!!(PROG[k]||EXT[k]);
+async function reward(key,pts,why){const had=EXT[key]||0;if(!me||!window.CC){return}const v=await CC.extra(me,key,pts);if(v>had){EXT[key]=v;toast('⭐ +'+(v-had)+' points: '+why)}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const ladderTop=()=>{let n=0;for(let i=0;i<LADDER.length;i++)if(doneKey('ladder:'+(i+1)))n=i+1;return n};
+// ---------- tabs and tiles ----------
+let TAB=store.get('cc_prac_tab')||'end';
+const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',open:'Play the book moves of famous openings. The bot answers. Finish the line: +20 points.',
+ ladder:'Beat each level to unlock the next one and win its sticker. Each new level: +30 points.',chal:'A new challenge every day, play with your eyes closed, guess a champion\'s moves, or fix your own mistakes.',fun:'New ways to play with the pieces. Just for fun.'};
+function tiles(){const st=k=>{const p=PROG[k];return p&&p.stars?' '+'⭐'.repeat(p.stars):''},ck=k=>doneKey(k)?' done':'';let t='';
+ if(TAB==='end')t=DRILLS.map(d=>'<button class="opt'+ck('drill:'+d.id)+(S&&S.key==='drill:'+d.id?' on':'')+'" data-k="drill:'+d.id+'" title="'+d.d+'"><b>'+d.t+'</b><small>'+d.s+st('drill:'+d.id)+'</small></button>').join('');
+ if(TAB==='open')t=OPENINGS.map(o=>'<button class="opt'+ck('opening:'+o.id)+(S&&S.key==='opening:'+o.id?' on':'')+'" data-k="opening:'+o.id+'"><b>'+o.t+'</b><small>'+o.s+'</small></button>').join('');
+ if(TAB==='ladder'){const top=ladderTop();t=LADDER.map((l,i)=>{const open=i<=top,k='ladder:'+(i+1);return '<button class="opt lad'+ck(k)+(S&&S.key===k?' on':'')+'" data-k="'+k+'"'+(open?'':' disabled')+'><b>'+(open?l.k:'🔒')+' '+(i+1)+'. '+l.n+'</b><small>Level '+l.e+'</small></button>'}).join('')}
+ if(TAB==='chal')t='<button class="opt'+ck('daily:'+today)+(S&&S.key==='daily:'+today?' on':'')+'" data-k="daily"><b>📅 Daily challenge</b><small>New every day</small></button>'+
+  '<button class="opt'+(S&&S.mode==='blind'?' on':'')+'" data-k="blind"><b>🙈 Blindfold</b><small>Remember and move</small></button>'+
+  '<a class="opt" href="famous.html?guess=1"><b>🎯 Guess the move</b><small>Play like a champion</small></a>'+
+  '<button class="opt'+(S&&S.mode==='mistake'?' on':'')+'" data-k="mistakes"><b>🔁 From my mistakes</b><small>Replay your own games</small></button>';
+ if(TAB==='fun')t='<a class="opt" href="antichess.html"><b>🔄 Antichess</b><small>Lose all your pieces</small></a><a class="opt" href="fun.html?g=pawnwars"><b>♟ Pawn wars</b><small>First to make a queen</small></a><a class="opt" href="fun.html?g=kingcap"><b>👑 Capture the king</b><small>No check, take the king</small></a><a class="opt" href="fun.html?g=queenpawns"><b>♛ Queen vs pawns</b><small>Take all 8 pawns</small></a><a class="opt" href="fun.html?g=knight"><b>♞ Knight\'s tour</b><small>Visit every square</small></a>';
+ $('opts').innerHTML=t;$('tabNote').textContent=NOTES[TAB];document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB))}
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;store.set('cc_prac_tab',TAB);tiles()});
+// ---------- one game on the board ----------
 let S=null,opp=store.get('cc_train_opp')||'kevin',flipped=false,thinking=false;
-function newGame(fen,title,goal){const pos=parseFEN(fen);S={start:fen,pos,hist:[],sans:[],last:null,sel:-1,hint:[],hints:3,me:pos.turn,title,goal,over:false};
- flipped=S.me==='b';$('title').textContent=title;render();status(goal==='mate'?'Checkmate the black king!':goal==='queen'?'Make a new queen!':(S.me==='w'?'You play White.':'You play Black.')+' Your move!')}
-function status(t,c){const s=$('status');s.textContent=t;s.className='status'+(c?' '+c:'')}
+function newGame(fen,title,o){o=o||{};const pos=parseFEN(fen);
+ S={start:fen,pos,hist:[],sans:[],last:null,sel:-1,hint:[],hints:o.hints==null?3:o.hints,me:o.me||pos.turn,title,goal:o.goal||'',over:false,mode:o.mode||'free',key:o.key||'',book:o.book||null,stars:o.stars||null,elo:o.elo||0,bot:o.bot||opp,blind:false,extra:o.extra||null,ply0:o.ply0||0,ladder:o.ladder||0};
+ flipped=S.me==='b';$('title').textContent=title;$('nextBtn').hidden=true;$('extraBox').innerHTML=o.box||'';$('oppBox').hidden=S.mode!=='free';
+ render();tiles();
+ status(o.intro||(S.goal==='mate'?'Checkmate the black king!':S.goal==='queen'?'Make a new queen!':S.goal==='take'?'Win the black pawn!':(S.me==='w'?'You play White.':'You play Black.')+' Your move!'));
+ if(S.pos.turn!==S.me)setTimeout(botMove,600)}
+function status(t,c){const s=$('status');s.innerHTML=t;s.className='status'+(c?' '+c:'')}
 const fenNow=()=>CCSF.toFEN(S.pos,S.sans.length);
-function render(){const pos=S.pos,targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[];
+const myMoves=()=>Math.ceil(S.sans.length/2);
+function render(){const pos=S.pos,targets=S.sel>=0?legal(pos).filter(m=>m.from===S.sel):[],hide=S.blind;
  let ck=-1;if(inCheck(pos))ck=pos.b.findIndex(p=>p===(pos.turn==='w'?'K':'k'));let h='';
  for(let k=0;k<64;k++){const s=flipped?63-k:k,r=s>>3,f=s&7;let c='sq '+((r+f)%2?'d':'l');
-  if(S.last&&(S.last.from===s||S.last.to===s))c+=' last';if(s===S.sel)c+=' sel';if(s===ck)c+=' chk';if(S.hint.includes(s))c+=' hint';
-  const t=targets.find(m=>m.to===s);if(t)c+=pos.b[s]?' cap':' dot';const p=pos.b[s];
-  h+='<div class="'+c+'" data-sq="'+s+'">'+(p?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
- $('board').innerHTML=h;const oName=S.goal?'Stockfish (defends perfectly)':OPPS.find(o=>o.id===opp).n;
- $('topWho').textContent=(S.me==='w'?'⚫ ':'⚪ ')+oName;$('botWho').textContent=(S.me==='w'?'⚪ ':'⚫ ')+(me||'You');
- let mv='',n=1;S.sans.forEach((m,i)=>{if(i%2===0)mv+=n+'. ';mv+=m+' ';if(i%2===1)n++});$('moves').textContent=mv;
- $('hintBtn').textContent='💡 Hint ('+S.hints+' left)';$('hintBtn').disabled=!S.hints||S.over||pos.turn!==S.me;
- $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp&&!S.goal?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('');
- $('drills').innerHTML=DRILLS.map(d=>'<button class="opt'+(S.title===d.t?' on':'')+'" data-d="'+d.id+'" title="'+d.d+'"><b>'+d.t+'</b><small>'+d.s+'</small></button>').join('')}
+  if(S.last&&(S.last.from===s||S.last.to===s))c+=' last';if(s===S.sel)c+=' sel';if(s===ck&&!hide)c+=' chk';if(S.hint.includes(s))c+=' hint';
+  const t=targets.find(m=>m.to===s);if(t&&!hide)c+=pos.b[s]?' cap':' dot';const p=pos.b[s];
+  h+='<div class="'+c+'" data-sq="'+s+'">'+(p&&!hide?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
+ $('board').innerHTML=h;
+ const oName=S.mode==='ladder'?LADDER[S.ladder].k+' '+LADDER[S.ladder].n:S.mode==='opening'?'📖 The book':S.goal?'Stockfish (defends perfectly)':S.mode==='blind'?'':(OPPS.find(o=>o.id===S.bot)||{n:'Kevin'}).n;
+ $('topWho').textContent=oName?(S.me==='w'?'⚫ ':'⚪ ')+oName:'';$('botWho').textContent=(S.me==='w'?'⚪ ':'⚫ ')+(me||'You');
+ let mv='',n=Math.floor(S.ply0/2)+1;S.sans.forEach((m,i)=>{const pl=S.ply0+i;if(pl%2===0)mv+=n+'. ';else if(i===0)mv+=n+'… ';mv+=m+' ';if(pl%2===1)n++});$('moves').textContent=mv;
+ $('hintBtn').textContent='💡 Hint ('+S.hints+' left)';$('hintBtn').disabled=!S.hints||S.over||pos.turn!==S.me;$('hintBtn').hidden=S.mode==='blind';
+ $('backBtn').hidden=S.mode==='blind'||S.mode==='opening'||S.mode==='ladder';
+ $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp&&S.mode==='free'?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('')}
 function play(m){S.hist.push({pos:S.pos,last:S.last,sans:S.sans.slice()});S.sans.push(san(S.pos,m));S.pos=makeMove(S.pos,m);S.last=m;S.sel=-1;S.hint=[];render();return check()}
-function check(){const pos=S.pos,moves=legal(pos);
- if(S.goal==='queen'&&S.last&&S.last.promo&&S.pos.turn!==S.me){S.over=true;status('👑 A new queen! You did it!','ok');return true}
- if(!moves.length){S.over=true;if(inCheck(pos))status(pos.turn===S.me?'Checkmate. Good fight! Try again.':'🏆 Checkmate! You won!',pos.turn===S.me?'no':'ok');else status('Stalemate: a draw. '+(S.goal?'Leave the king a square to move! Try again.':''),'no');return true}
- const ps=pos.b.filter(p=>p&&p.toLowerCase()!=='k');if(!ps.length){S.over=true;status('Only the kings are left: a draw.'+(S.goal?' Try again!':''),'no');return true}
- if(S.goal&&!pos.b.some(p=>p&&colorOf(p)===S.me&&p.toLowerCase()!=='k')){S.over=true;status('Your last piece is gone. Try again!','no');return true}
+function finish(ok,msg){S.over=true;status(msg,ok?'ok':'no');if(ok)success()}
+function check(){const pos=S.pos,moves=legal(pos),mine=c=>c===S.me;
+ if(S.goal==='queen'&&S.last&&S.last.promo&&S.pos.turn!==S.me){finish(true,'👑 A new queen in '+myMoves()+' moves! You did it!');return true}
+ if(S.goal==='take'&&!pos.b.some(p=>p&&colorOf(p)!==S.me&&p.toLowerCase()!=='k')){finish(true,'🎉 You won the pawn in '+myMoves()+' moves!');return true}
+ if(!moves.length){if(inCheck(pos)){const won=pos.turn!==S.me;finish(won,won?'🏆 Checkmate in '+myMoves()+' moves! You won!':'Checkmate. Good fight! Try again.')}else finish(false,'Stalemate: a draw. '+(S.goal?'Leave the king a square to move! Try again.':''));return true}
+ const ps=pos.b.filter(p=>p&&p.toLowerCase()!=='k');if(!ps.length){finish(false,'Only the kings are left: a draw.'+(S.goal?' Try again!':''));return true}
+ if(S.goal&&!pos.b.some(p=>p&&mine(colorOf(p))&&p.toLowerCase()!=='k')){finish(false,'Your last piece is gone. Try again!');return true}
  return false}
-async function botMove(){if(S.over||S.pos.turn===S.me)return;thinking=true;status('Thinking…');const fen=fenNow(),pos=S.pos;let m=null;
- try{if(S.goal){const r=await CCSF.analyse(fen,{depth:14,ms:800});m=r&&legal(pos).find(x=>CCSF.uciOf(x)===r.best)}
-  else{await new Promise(r=>setTimeout(r,400));m=await CCBot.pickAsync(pos,opp,{opp:myId||null},fen)}}catch(e){}
- if(!m)m=CCBot.pick(pos,S.goal?'kevin':opp,{});thinking=false;if(S.pos!==pos)return;
- if(!play(m))status('Your move!')}
+// rewards when something is finished
+function success(){const k=S.key;
+ if(S.mode==='drill'||S.mode==='daily'){const n=myMoves(),st=S.stars,stars=n<=st[0]?3:n<=st[1]?2:n<=st[2]?1:0;
+  const p=PROG[k]||{};if(!p.best||n<p.best)p.best=n;p.stars=Math.max(p.stars||0,stars);PROG[k]=p;saveProg();
+  status($('status').innerHTML+' '+(stars?'⭐'.repeat(stars):'(finish in '+st[2]+' moves or fewer for a star)'),'ok');
+  reward(k,S.mode==='daily'?30:20,S.mode==='daily'?'daily challenge':'new endgame drill')}
+ if(S.mode==='ladder'){PROG[k]={done:1};saveProg();reward(k,30,'new ladder level');const nx=S.ladder+1;
+  $('extraBox').innerHTML='<div class="sticker">'+LADDER[S.ladder].k+'<small>Sticker won: '+LADDER[S.ladder].n+'</small></div>';
+  if(nx<LADDER.length){$('nextBtn').hidden=false;$('nextBtn').textContent='Next level: '+LADDER[nx].n+' ▶';$('nextBtn').onclick=()=>startLadder(nx)}}
+ if(S.mode==='mistake'){reward(k,10,'you fixed your mistake')}
+ tiles()}
+async function botMove(){if(S.over||S.pos.turn===S.me)return;thinking=true;const fen=fenNow(),pos=S.pos;let m=null;
+ try{if(S.mode==='opening'){await new Promise(r=>setTimeout(r,500));const u=S.book[S.sans.length];m=legal(pos).find(x=>uci(x)===u)}
+  else if(S.goal){status('Thinking…');const r=await CCSF.analyse(fen,{depth:14,ms:800});m=r&&legal(pos).find(x=>CCSF.uciOf(x)===r.best)}
+  else{status('Thinking…');await new Promise(r=>setTimeout(r,400));m=await CCBot.pickAsync(pos,S.bot,S.elo?{elo:S.elo}:{opp:myId||null},fen)}}catch(e){}
+ if(!m)m=CCBot.pick(pos,S.bot||'kevin',S.elo?{elo:S.elo}:{});thinking=false;if(S.pos!==pos)return;
+ if(!play(m)){if(S.mode==='opening')status('Your move! Play the book move.');else status('Your move!')}}
+function userMove(m){
+ if(S.mode==='opening'){const want=S.book[S.sans.length];if(uci(m)!==want){S.sel=-1;render();status('Good idea, but the book plays something else here. Try again! (💡 shows it)','no');return}
+  play(m);if(S.sans.length>=S.book.length){const o=OPENINGS.find(x=>'opening:'+x.id===S.key);finish(true,'✅ You know the '+o.t.replace(/^\S+ /,'')+'! '+o.tip);PROG[S.key]={done:1};saveProg();reward(S.key,20,'new opening');tiles();return}
+  status('✅ Book move! '+(S.sans.length<S.book.length?'':''));botMove();return}
+ if(S.mode==='blind'){blindAnswer(m);return}
+ if(!play(m))botMove()}
 $('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||!S||S.over||thinking||S.pos.turn!==S.me)return;const s=+q.dataset.sq,pos=S.pos;
- if(S.sel>=0){const m=legal(pos).find(x=>x.from===S.sel&&x.to===s&&(!x.promo||'qQ'.includes(x.promo)));if(m){if(!play(m))botMove();return}}
+ if(S.sel>=0){const m=legal(pos).find(x=>x.from===S.sel&&x.to===s&&(!x.promo||'qQ'.includes(x.promo)));if(m){userMove(m);return}}
  S.sel=pos.b[s]&&colorOf(pos.b[s])===S.me?s:-1;render()});
-$('hintBtn').onclick=async()=>{if(!S.hints||S.over)return;$('hintBtn').disabled=true;status('💡 Looking for a good move…');const r=await CCSF.analyse(fenNow(),{depth:14,ms:1200});
- if(!r){status('The hint could not run on this device.','no');return}const u=r.best;S.hints--;S.hint=[(8-+u[1])*8+'abcdefgh'.indexOf(u[0]),(8-+u[3])*8+'abcdefgh'.indexOf(u[2])];render();status('💡 Try the piece and the square in gold.')};
+$('hintBtn').onclick=async()=>{if(!S.hints||S.over)return;$('hintBtn').disabled=true;let u=null;
+ if(S.mode==='opening')u=S.book[S.sans.length];else{status('💡 Looking for a good move…');const r=await CCSF.analyse(fenNow(),{depth:14,ms:1200});u=r&&r.best}
+ if(!u){status('The hint could not run on this device.','no');return}S.hints--;S.hint=[(8-+u[1])*8+'abcdefgh'.indexOf(u[0]),(8-+u[3])*8+'abcdefgh'.indexOf(u[2])];render();status('💡 Try the piece and the square in gold.')};
 $('backBtn').onclick=()=>{if(thinking||!S.hist.length)return;let h=S.hist.pop();if(S.hist.length&&h.pos.turn!==S.me)h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.over=false;S.sel=-1;S.hint=[];render();status('Your move!')};
-$('againBtn').onclick=()=>{newGame(S.start,S.title,S.goal);botMove()};
-$('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=b.dataset.o;store.set('cc_train_opp',opp);if(S.goal)newGame(START,'Practice game','');else render()});
-$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=DRILLS.find(x=>x.id===b.dataset.d);newGame(d.fen,d.t,d.goal)});
+$('againBtn').onclick=()=>{if(S.mode==='blind')return blindNext(true);if(S.mode==='ladder')return startLadder(S.ladder);if(S.mode==='opening')return startOpening(S.key.split(':')[1]);
+ newGame(S.start,S.title,{goal:S.goal,mode:S.mode,key:S.key,stars:S.stars,me:S.me,bot:S.bot,box:$('extraBox').innerHTML,ply0:S.ply0})};
+$('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=b.dataset.o;store.set('cc_train_opp',opp);newGame(START,'Practice game',{bot:opp})});
+// ---------- starting each mode ----------
+function startDrill(id){const d=DRILLS.find(x=>x.id===id);newGame(d.fen,d.t,{goal:d.goal,mode:'drill',key:'drill:'+id,stars:d.st,box:'<p class="how">💡 <b>How:</b> '+d.d+'</p><p class="small muted">⭐⭐⭐ in '+d.st[0]+' moves · ⭐⭐ in '+d.st[1]+' · ⭐ in '+d.st[2]+(PROG['drill:'+id]&&PROG['drill:'+id].best?' · your best: '+PROG['drill:'+id].best:'')+'</p>'})}
+function startOpening(id){const o=OPENINGS.find(x=>x.id===id);newGame(START,o.t,{mode:'opening',key:'opening:'+id,book:o.line,me:o.me,hints:9,intro:o.me==='w'?'You are White. Play the first book move!':'You are Black. The book plays White first…',box:'<p class="how">📖 '+o.tip+'</p>'})}
+function startLadder(i){const l=LADDER[i],c=i%2===0?'w':'b';newGame(START,'🪜 Level '+(i+1)+': '+l.n,{mode:'ladder',ladder:i,key:'ladder:'+(i+1),elo:l.e,bot:l.b,me:c,intro:'Beat '+l.n+' (level '+l.e+') to win the '+l.k+' sticker! You play '+(c==='w'?'White.':'Black.')})}
+// daily challenge: the same position for everyone today, made from the date
+function seeded(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%1e6)/1e6}}
+function startDaily(){const rnd=seeded(today),kinds=[{t:'Queen mate',pcs:'Q',st:[8,12,18]},{t:'Rook mate',pcs:'R',st:[14,20,28]},{t:'Two rooks',pcs:'RR',st:[6,9,13]},{t:'Queen and rook',pcs:'QR',st:[5,8,12]},{t:'Two bishops',pcs:'BB',st:[16,22,32]}];
+ const kd=kinds[Math.floor(rnd()*kinds.length)];let fen=null;
+ for(let tries=0;tries<500&&!fen;tries++){const b=Array(64).fill(null),put=p=>{let s;do{s=Math.floor(rnd()*64)}while(b[s]);b[s]=p;return s};
+  const wk=put('K'),bk=put('k');if(Math.abs((wk>>3)-(bk>>3))<=1&&Math.abs((wk&7)-(bk&7))<=1)continue;for(const p of kd.pcs)put(p);
+  const rows=[];for(let r=0;r<8;r++){let s='',e=0;for(let f=0;f<8;f++){const x=b[r*8+f];if(!x)e++;else{if(e)s+=e;e=0;s+=x}}if(e)s+=e;rows.push(s)}
+  const f2=rows.join('/')+' w - - 0 1',p=parseFEN(f2);if(inCheck(p,'b')||!legal(p).length||!legal({...p,turn:'b'}).length)continue;fen=f2}
+ newGame(fen,'📅 Daily challenge · '+kd.t,{goal:'mate',mode:'daily',key:'daily:'+today,stars:kd.st,intro:'Today\'s challenge for everyone: checkmate with '+kd.t.toLowerCase()+'!',box:'<p class="how">📅 Everyone in the club gets this same position today. ⭐⭐⭐ in '+kd.st[0]+' moves or fewer. First finish today: +30 points.</p>'})}
+// blindfold: see the puzzle for 5 seconds, then find the move without seeing the pieces
+let BL={list:null,i:0,right:0,tries:0};
+async function startBlind(){if(!window.PUZZLES){await new Promise(r=>{const s=document.createElement('script');s.src='puzzles-data.js';s.onload=r;s.onerror=r;document.head.appendChild(s)})}
+ if(!window.PUZZLES){status('Could not load the puzzles.','no');return}
+ const rnd=seeded(today+me);BL.list=PUZZLES.filter(p=>p.level===1&&p.ok).map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);BL.i=0;BL.right=+(store.get('cc_blind_'+today)||0);blindNext()}
+function blindNext(same){if(!same)BL.i++;const P=BL.list[BL.i%BL.list.length];
+ newGame(P.fen,'🙈 Blindfold',{mode:'blind',hints:0,intro:'👀 Look carefully… the pieces disappear in <b id="cd">5</b>!',box:'<p class="how">'+(P.kind==='mate'?'Find the <b>checkmate</b>.':'Find the move that <b>wins a piece</b>.')+' Right today: <b>'+BL.right+'</b> (+2 points each, up to 20 a day)</p>'});S.pz=P;
+ let n=5;const t=setInterval(()=>{n--;const e=$('cd');if(e)e.textContent=n;if(n<=0||!S||S.pz!==P){clearInterval(t);if(S&&S.pz===P&&!S.over){S.blind=true;render();status('🙈 The pieces are hidden. Tap the piece, then its square!')}}},1000)}
+function blindAnswer(m){const P=S.pz,ok=(P.ok||[]).includes(uci(m))||(P.kind==='mate'&&isMate(makeMove(S.pos,m)));S.blind=false;play(m);S.over=true;
+ if(ok){BL.right++;store.set('cc_blind_'+today,BL.right);status('✅ Right! '+(P.why||''),'ok');reward('blind:'+today,Math.min(20,BL.right*2),'blindfold')}else status('❌ Not this time. '+(P.why||''),'no');
+ $('nextBtn').hidden=false;$('nextBtn').textContent='Next position ▶';$('nextBtn').onclick=()=>blindNext()}
+// from my mistakes: start where you went wrong in a real game, against Kevin
+async function startMistakes(){$('title').textContent='🔁 From my mistakes';$('oppBox').hidden=true;
+ if(!me||!window.CC||!CC.online){status('Log in on the home page to see your own games.','no');return}
+ status('Looking at your reviewed games…');const id=CC.idOf(me);let gs=[];
+ try{const q='"'+id.replace(/"/g,'')+'"';gs=await CC.read('games?select=id,white,black,review&status=eq.finished&review=not.is.null&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=30')}catch(e){}
+ const L=[];gs.forEach(g=>{const side=g.white===id?'w':'b';(g.review.mistakes||[]).forEach((m,k)=>{if(m.side===side&&m.drop>=20)L.push({g,m,k,side})})});
+ if(!L.length){status('No big mistakes found in your reviewed games yet. Play games, and they show up here!','ok');$('extraBox').innerHTML='';return}
+ status('Pick a position. You play from the moment you went wrong, against Kevin. Win it for +10 points!');
+ $('extraBox').innerHTML='<div class="mlist">'+L.slice(0,12).map((x,i)=>{const o=x.g.white===id?x.g.black:x.g.white;return '<button class="btn mitem'+(doneKey('mistake:'+x.g.id+':'+x.k)?' done':'')+'" data-mi="'+i+'">vs '+(CC.cap?CC.cap(o):o)+' · move '+(Math.floor(x.m.ply/2)+1)+'<small>you played '+x.m.playedSan+'</small></button>'}).join('')+'</div>';
+ $('extraBox').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;const x=L[+b.dataset.mi];
+  newGame(x.m.fen,'🔁 vs '+(x.g.white===id?x.g.black:x.g.white)+' · move '+(Math.floor(x.m.ply/2)+1),{mode:'mistake',key:'mistake:'+x.g.id+':'+x.k,me:x.side,bot:'kevin',ply0:x.m.ply,intro:'In your game you played <b>'+x.m.playedSan+'</b> here. Find something better and win it!'});$('extraBox').onclick=null}}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k.startsWith('drill:'))startDrill(k.slice(6));else if(k.startsWith('opening:'))startOpening(k.slice(8));else if(k.startsWith('ladder:'))startLadder(+k.slice(7)-1);
+ else if(k==='daily')startDaily();else if(k==='blind')startBlind();else if(k==='mistakes')startMistakes()});
 CCSF.start();
 // start: a position sent from a famous game or a lesson, a drill, or a normal game
-{const fen=q.get('fen'),d=DRILLS.find(x=>x.id===q.get('drill'));let ok=false;
+{const q=new URLSearchParams(location.search),fen=q.get('fen'),d=DRILLS.find(x=>x.id===q.get('drill'));let ok=false;
  if(fen){try{const p=parseFEN(fen);ok=legal(p).length>0}catch(e){}}
- if(ok)newGame(fen,q.get('title')||'Play from here','');else if(d)newGame(d.fen,d.t,d.goal);else newGame(START,'Practice game','');}
+ if(ok)newGame(fen,q.get('title')||'Play from here',{bot:'kevin'});else if(d)startDrill(d.id);else newGame(START,'Practice game',{bot:opp});tiles();
+ if(me&&window.CC)CC.myExtras(me).then(x=>{EXT=x||{};tiles()});}
 </script>
 </body>
 </html>
