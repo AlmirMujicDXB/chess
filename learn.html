@@ -123,11 +123,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </aside>
  </div>
 </div>
-<script src="supabase-config.js?v=202612072134"></script>
-<script src="db.js?v=202612072134"></script>
-<script src="live.js?v=202612072134"></script>
-<script src="engine.js?v=202612072134"></script>
-<script src="learn-data.js?v=202612072134"></script>
+<script src="supabase-config.js?v=202612072141"></script>
+<script src="db.js?v=202612072141"></script>
+<script src="live.js?v=202612072141"></script>
+<script src="engine.js?v=202612072141"></script>
+<script src="learn-data.js?v=202612072141"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -151,7 +151,7 @@ const sq=n=>sqIdx(n);
 
 // ---------- courses and lesson list ----------
 function renderCourses(){$('courses').innerHTML=ORDER.map(k=>{const c=C[k],n=c.lessons.filter(l=>done[l.id]).length;
- return '<a href="?c='+k+'" class="'+(k===cid?'on':'')+'" data-c="'+k+'">'+c.icon+' '+c.title+' <small>'+n+'/'+c.lessons.length+'</small></a>'}).join('');const on=$('courses').querySelector('.on');if(on)$('courses').scrollLeft=on.offsetLeft-16}
+ return '<a href="?c='+k+'" class="'+(k===cid?'on':'')+'" data-c="'+k+'">'+c.icon+' '+c.title+' <small>'+n+'/'+c.lessons.length+'</small></a>'}).join('')+'<a href="openings.html">📖 Openings <small>10</small></a>';const on=$('courses').querySelector('.on');if(on)$('courses').scrollLeft=on.offsetLeft-16}
 function renderList(){const n=course.lessons.filter(l=>done[l.id]).length;
  $('cTitle').textContent=course.title;$('cCount').textContent=n+'/'+course.lessons.length+' done';$('cBar').style.width=(n/course.lessons.length*100)+'%';
  $('cIntro').textContent=course.intro;
@@ -163,7 +163,7 @@ function renderList(){const n=course.lessons.filter(l=>done[l.id]).length;
  $('tiles').innerHTML='<p class="rnd">Lessons '+(off+1)+'–'+(off+show.length)+' · Round '+(lPage+1)+' of '+np+'</p><div class="pager"><button class="pg" data-pg="'+(lPage-1)+'"'+(lPage>0?'':' disabled')+' aria-label="Previous 10 lessons">‹</button><div class="tiles">'+t+'</div><button class="pg" data-pg="'+(lPage+1)+'"'+(lPage<np-1?'':' disabled')+' aria-label="Next 10 lessons">›</button></div>'+dots}
 var lPage=null;
 $('tiles').addEventListener('click',e=>{const pg=e.target.closest('[data-pg]');if(pg){if(!pg.disabled){lPage=+pg.dataset.pg;renderList()}return}const t=e.target.closest('.tile');if(t&&t.dataset.i!=null)openLesson(+t.dataset.i)});
-$('courses').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();cid=a.dataset.c;course=C[cid];lPage=null;history.replaceState(null,'','?c='+cid);
+$('courses').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!a.dataset.c)return;e.preventDefault();cid=a.dataset.c;course=C[cid];lPage=null;history.replaceState(null,'','?c='+cid);
  const first=course.lessons.findIndex(l=>!done[l.id]);openLesson(first<0?0:first)});
 
 function finish(msg){if(S.finished)return;S.finished=true;const first=!done[L.id];done[L.id]=1;store.set(PKEY,JSON.stringify(done));

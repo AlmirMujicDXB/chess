@@ -96,10 +96,10 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612072134"></script>
-<script src="db.js?v=202612072134"></script>
-<script src="engine.js?v=202612072134"></script><script src="sf.js?v=202612072134"></script>
-<script src="bot.js?v=202612072134"></script>
+<script src="supabase-config.js?v=202612072141"></script>
+<script src="db.js?v=202612072141"></script>
+<script src="engine.js?v=202612072141"></script><script src="openings-data.js?v=202612072141"></script><script src="sf.js?v=202612072141"></script>
+<script src="bot.js?v=202612072141"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -117,12 +117,7 @@ const DRILLS=[
  {id:'opp',t:'♔ The opposition',s:'King + pawn',d:'Kings face each other with one square between: whoever does NOT have to move wins the fight.',fen:'4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',goal:'queen',st:[5,8,12]},
  {id:'rp',t:'♜ Rook vs pawn',s:'Win the pawn',d:'Stop the pawn with your rook, bring your king, and take it.',fen:'8/8/3K4/8/1pk5/8/8/7R w - - 0 1',goal:'take',st:[6,10,15]},
  {id:'qp',t:'♛ Queen vs pawn',s:'Stop the pawn',d:'Give checks to bring your king closer, then win the pawn and checkmate.',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate',st:[10,15,22]}];
-const OPENINGS=[
- {id:'italian',t:'🇮🇹 Italian Game',s:'White · e4',me:'w',line:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d4'],tip:'Centre pawn, knight out, bishop aims at f7, then c3 and d4 to build a big centre.'},
- {id:'london',t:'🇬🇧 London System',s:'White · d4',me:'w',line:['d2d4','d7d5','c1f4','g8f6','e2e3','e7e6','g1f3','c7c5','c2c3','b8c6','b1d2'],tip:'The same easy setup almost every game: d4, Bf4, e3, Nf3, c3, Nbd2.'},
- {id:'qgd',t:'👑 Queen\'s Gambit',s:'White · d4 c4',me:'w',line:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7','e2e3','e8g8','g1f3'],tip:'Offer the c-pawn to pull Black\'s pawn away from the centre.'},
- {id:'twok',t:'♞ Two Knights',s:'Black · e5',me:'b',line:['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6','d2d3','f8e7','e1g1','e8g8'],tip:'As Black: answer e4 with e5, knights out, bishop out, castle.'},
- {id:'sicil',t:'🐉 Sicilian',s:'Black · c5',me:'b',line:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6','b1c3','a7a6'],tip:'As Black: fight for the centre from the side with c5.'}];
+const OPENINGS=window.OPENINGS||[];   // openings-data.js: the Opening school (openings.html)
 const LADDER=[{n:'Baby Eric',b:'eric',e:400,k:'🐣'},{n:'Little Eric',b:'eric',e:550,k:'🐥'},{n:'Eric',b:'eric',e:700,k:'🐤'},{n:'Young Ranjith',b:'ranjith',e:850,k:'🦊'},{n:'Ranjith',b:'ranjith',e:1000,k:'🐺'},
  {n:'Smart Ranjith',b:'ranjith',e:1150,k:'🦉'},{n:'Young Kevin',b:'kevin',e:1300,k:'🐯'},{n:'Kevin',b:'kevin',e:1450,k:'🦁'},{n:'Super Kevin',b:'kevin',e:1600,k:'🐲'},{n:'Kevin Max',b:'kevin',e:1800,k:'👑'}];
 const OPPS=[{id:'eric',n:'Eric'},{id:'ranjith',n:'Ranjith'},{id:'kevin',n:'Kevin'}];
@@ -136,11 +131,11 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 const ladderTop=()=>{let n=0;for(let i=0;i<LADDER.length;i++)if(doneKey('ladder:'+(i+1)))n=i+1;return n};
 // ---------- tabs and tiles ----------
 let TAB=store.get('cc_prac_tab')||'end';
-const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',open:'Play the book moves of famous openings. The bot answers. Finish the line: +20 points.',
+const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',open:'The Opening school: 10 famous openings, every move explained. Learn, then play it yourself. Each new opening: +20 points.',
  ladder:'Beat each level to unlock the next one and win its sticker. Each new level: +30 points.',chal:'A new challenge every day, play with your eyes closed, guess a champion\'s moves, or fix your own mistakes.',fun:'New ways to play with the pieces. Just for fun.'};
 function tiles(){const st=k=>{const p=PROG[k];return p&&p.stars?' '+'⭐'.repeat(p.stars):''},ck=k=>doneKey(k)?' done':'';let t='';
  if(TAB==='end')t=DRILLS.map(d=>'<button class="opt'+ck('drill:'+d.id)+(S&&S.key==='drill:'+d.id?' on':'')+'" data-k="drill:'+d.id+'" title="'+d.d+'"><b>'+d.t+'</b><small>'+d.s+st('drill:'+d.id)+'</small></button>').join('');
- if(TAB==='open')t=OPENINGS.map(o=>'<button class="opt'+ck('opening:'+o.id)+(S&&S.key==='opening:'+o.id?' on':'')+'" data-k="opening:'+o.id+'"><b>'+o.t+'</b><small>'+o.s+'</small></button>').join('');
+ if(TAB==='open')t=OPENINGS.map(o=>'<a class="opt'+ck('opening:'+o.id)+'" href="openings.html?o='+o.id+'"><b>'+o.ico+' '+o.t+'</b><small>'+(o.me==='w'?'White':'Black')+' · '+o.lvl+'</small></a>').join('');
  if(TAB==='ladder'){const top=ladderTop();t=LADDER.map((l,i)=>{const open=i<=top,k='ladder:'+(i+1);return '<button class="opt lad'+ck(k)+(S&&S.key===k?' on':'')+'" data-k="'+k+'"'+(open?'':' disabled')+'><b>'+(open?l.k:'🔒')+' '+(i+1)+'. '+l.n+'</b><small>Level '+l.e+'</small></button>'}).join('')}
  if(TAB==='chal')t='<button class="opt'+ck('daily:'+today)+(S&&S.key==='daily:'+today?' on':'')+'" data-k="daily"><b>📅 Daily challenge</b><small>New every day</small></button>'+
   '<button class="opt'+(S&&S.mode==='blind'?' on':'')+'" data-k="blind"><b>🙈 Blindfold</b><small>Remember and move</small></button>'+
