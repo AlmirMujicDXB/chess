@@ -245,6 +245,10 @@
   }
   if (typeof document !== 'undefined' && !/coach\.html/.test(location.pathname)) {
     setTimeout(visit, 1500);
+    // heartbeat: Mujo, Mak and Almir play as bots only while the real person is away (supabase-update-28)
+    const here = () => { const n = ls.get('cc_student'), p = n && ls.get('cc_pin_' + idOf(n)); if (online && p && !document.hidden) api('rpc/cc_here', { p_name: n, p_pin: p }).catch(() => {}); };
+    setTimeout(here, 2000); setInterval(here, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) here(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) visit(); });
   }
 
