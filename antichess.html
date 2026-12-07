@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antichess · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Antichess: lose all your pieces to win. Captures are forced, the king is a normal piece. Just for fun: no points. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
+ --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
+ --light:#f0d9b5;--dark:#b58863;--soft:light-dark(#f2f6f2,#122019)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
+header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.boardbox{width:100%;max-width:600px;margin:0 auto}
+.frame{background:#5b3a21;padding:clamp(12px,2.6vw,22px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,205,60,.45)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(31,107,69,.45)}
+.sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--gold);z-index:2}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.85),rgba(230,40,30,0) 70%)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,30,.35);z-index:2}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,40,30,.35);z-index:2}
+.pc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pc img{width:90%;height:90%;object-fit:contain;display:block}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:8px 2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:20px}.panel h3{margin:6px 0 0;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.status{padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:700}
+.status.ok{background:#e1f5e7;color:#14532d}.status.no{background:#fdecea;color:#7f1d1d}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:700 15px Archivo,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.btn:disabled{opacity:.5;cursor:default}
+.drill{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.drill small{display:block;color:var(--mute);font-weight:600;font-size:13px}.btn.on small{color:#d9efe1}
+.muted{color:var(--mute)}.small{font-size:13px}
+.moves{font-size:14px;max-height:120px;overflow:auto}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:18px;font-size:14px}.rules li{margin:3px 0}.score{display:flex;gap:10px}.score span{flex:1;background:var(--soft);border-radius:10px;padding:6px 10px;text-align:center;font-weight:800}.score small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.sq.must::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #c0392b;z-index:2;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+ <a class="home" href="train.html">← Practice room</a>
+ <h1>🔄 Antichess</h1>
+ <p>The upside-down chess game: the first player to lose all their pieces wins! Just for fun, no points.</p>
+</header>
+<div class="wrap">
+ <div class="main">
+  <div class="boardbox">
+   <div class="who" id="topWho"></div>
+   <div class="frame"><div class="board" id="board"></div></div>
+   <div class="who" id="botWho"></div>
+  </div>
+  <div class="panel">
+   <h2>How to play</h2>
+   <ul class="rules">
+    <li>🏆 <b>Lose all your pieces</b> (or have no move left) and you win.</li>
+    <li>⚠️ <b>If you can take, you must take.</b> Squares in red show what must capture.</li>
+    <li>👑 The king is a normal piece: <b>no check, no checkmate</b>, no castling.</li>
+    <li>♟ A pawn on the last row can become any piece, even a king.</li>
+   </ul>
+   <div class="status" id="status">Your move!</div>
+   <div class="score"><span id="myLeft">16<small>your pieces</small></span><span id="opLeft">16<small>opponent's pieces</small></span></div>
+   <div class="row">
+    <button class="btn" id="backBtn">↩ Take back</button>
+    <button class="btn" id="againBtn">↻ New game</button>
+    <button class="btn" id="colorBtn">⇅ Play Black</button>
+   </div>
+   <div class="moves muted" id="moves"></div>
+   <h3>Opponent</h3>
+   <div class="row" id="opps"></div>
+  </div>
+ </div>
+</div>
+<script src="supabase-config.js?v=202612071903"></script>
+<script src="db.js?v=202612071903"></script>
+<script src="engine.js?v=202612071903"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const me=store.get('cc_student')||'';
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1';
+// opponents: how far they look ahead (moves) and how often they slip; "friend" = two players on one device
+const OPPS=[{id:'eric',n:'Eric',d:1,slip:.3},{id:'ranjith',n:'Ranjith',d:2,slip:.15},{id:'kevin',n:'Kevin',d:3,slip:.03},{id:'friend',n:'👫 A friend here'}];
+// ---- antichess rules on top of engine.js ----
+function anti(pos){const ms=pseudo({...pos,castle:''}),ext=[];
+ ms.forEach(m=>{ext.push(m);if(m.promo==='q')ext.push({...m,promo:'k'})});
+ const caps=ext.filter(m=>pos.b[m.to]||m.flag==='ep');return caps.length?caps:ext}
+const count=(pos,c)=>pos.b.filter(p=>p&&colorOf(p)===c).length;
+// someone wins when they have no pieces or no move on their turn
+function winner(pos){const c=pos.turn,o=c==='w'?'b':'w';if(!count(pos,c)||!anti(pos).length)return c;if(!count(pos,o))return o;return null}
+// ---- the bot: few pieces left is good ----
+function evalA(pos){const c=pos.turn,o=c==='w'?'b':'w';return (count(pos,o)-count(pos,c))*100+(anti(pos).length-anti({...pos,turn:o}).length)}
+function search(pos,d,a,b,n){n.c++;const w=winner(pos);if(w)return w===pos.turn?1e5+d:-1e5-d;if(d===0||n.c>6000)return evalA(pos);
+ let best=-Infinity;for(const m of anti(pos)){const v=-search(makeMove(pos,m),d-1,-b,-a,n);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
+function botPick(pos,o){const ms=anti(pos);if(ms.length===1)return ms[0];
+ const sc=ms.map(m=>({m,s:-search(makeMove(pos,m),o.d,-Infinity,Infinity,{c:0})+Math.random()*20})).sort((x,y)=>y.s-x.s);
+ if(sc[0].s<5e4&&Math.random()<o.slip)return sc[Math.floor(Math.random()*Math.min(3,sc.length))].m;return sc[0].m}
+// ---- the game ----
+let opp=OPPS.find(o=>o.id===store.get('cc_anti_opp'))||OPPS[0],myColor='w',S=null,thinking=false;
+function newGame(){S={pos:parseFEN(START),hist:[],sans:[],last:null,sel:-1,over:false};render();status(turnText());if(opp.id!=='friend'&&S.pos.turn!==myColor)setTimeout(botMove,500)}
+const friend=()=>opp.id==='friend';
+const humanTurn=()=>friend()||S.pos.turn===myColor;
+function turnText(){if(friend())return (S.pos.turn==='w'?'White':'Black')+' to move.';return S.pos.turn===myColor?'Your move!':'Thinking…'}
+function status(t,c){const s=$('status');s.textContent=t;s.className='status'+(c?' '+c:'')}
+function render(){const pos=S.pos,ms=anti(pos),mustCap=ms.some(m=>pos.b[m.to]||m.flag==='ep'),flip=!friend()&&myColor==='b';
+ const targets=S.sel>=0?ms.filter(m=>m.from===S.sel):[],must=humanTurn()&&mustCap&&!S.over?new Set(ms.map(m=>m.from)):new Set();let h='';
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let c='sq '+((r+f)%2?'d':'l');
+  if(S.last&&(S.last.from===s||S.last.to===s))c+=' last';if(s===S.sel)c+=' sel';if(must.has(s)&&s!==S.sel)c+=' must';
+  const t=targets.find(m=>m.to===s);if(t)c+=pos.b[s]||t.flag==='ep'?' cap':' dot';const p=pos.b[s];
+  h+='<div class="'+c+'" data-sq="'+s+'">'+(p?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
+ $('board').innerHTML=h;
+ const mc=friend()?'w':myColor,oc=mc==='w'?'b':'w';
+ $('topWho').textContent=(oc==='w'?'⚪ ':'⚫ ')+(friend()?'Black':opp.n);$('botWho').textContent=(mc==='w'?'⚪ ':'⚫ ')+(friend()?'White':(me||'You'));
+ $('myLeft').innerHTML=count(pos,mc)+'<small>'+(friend()?'White':'your')+' pieces</small>';$('opLeft').innerHTML=count(pos,oc)+'<small>'+(friend()?'Black':opp.n+'\'s')+' pieces</small>';
+ let mv='',n=1;S.sans.forEach((m,i)=>{if(i%2===0)mv+=n+'. ';mv+=m+' ';if(i%2===1)n++});$('moves').textContent=mv;
+ $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp.id?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('');
+ $('colorBtn').hidden=friend();$('colorBtn').textContent=myColor==='w'?'⇅ Play Black':'⇅ Play White'}
+const sanA=(pos,m)=>{const p=pos.b[m.from].toUpperCase(),cap=pos.b[m.to]||m.flag==='ep',to=sqName(m.to);return (p==='P'?(cap?'abcdefgh'[m.from&7]+'x':''):p+(cap?'x':''))+to+(m.promo?'='+m.promo.toUpperCase():'')};
+function play(m){S.hist.push({pos:S.pos,last:S.last,sans:S.sans.slice()});S.sans.push(sanA(S.pos,m));S.pos=makeMove(S.pos,m);S.last=m;S.sel=-1;render();
+ const w=winner(S.pos);if(w){S.over=true;if(friend())status('🏆 '+(w==='w'?'White':'Black')+' wins! No pieces or moves left.','ok');else status(w===myColor?'🏆 You won! You gave everything away!':opp.n+' won this time. Try again!',w===myColor?'ok':'no');return true}
+ status(turnText());return false}
+async function botMove(){if(S.over||friend()||S.pos.turn===myColor)return;thinking=true;status('Thinking…');await new Promise(r=>setTimeout(r,450));
+ const pos=S.pos,m=botPick(pos,opp);thinking=false;if(S.pos!==pos)return;play(m)}
+$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||S.over||thinking||!humanTurn())return;const s=+q.dataset.sq,pos=S.pos,ms=anti(pos);
+ if(S.sel>=0){const cand=ms.filter(x=>x.from===S.sel&&x.to===s);if(cand.length){let m=cand.find(x=>!x.promo||x.promo==='q')||cand[0];
+   if(cand.length>1){S.promo=cand;$('status').innerHTML='Your pawn becomes… '+cand.map(x=>'<button class="btn" data-pr="'+x.promo+'" style="padding:4px 10px">'+{q:'♕',r:'♖',b:'♗',n:'♘',k:'♔'}[x.promo]+'</button>').join(' ');return}
+   if(!play(m))botMove();return}}
+ if(pos.b[s]&&colorOf(pos.b[s])===pos.turn&&ms.some(m=>m.from===s))S.sel=s;else{S.sel=-1;if(pos.b[s]&&colorOf(pos.b[s])===pos.turn)status('You must take a piece! Look at the red squares.','no')}render()});
+$('status').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b||!S.promo)return;const m=S.promo.find(x=>x.promo===b.dataset.pr);S.promo=null;if(m&&!play(m))botMove()});
+$('backBtn').onclick=()=>{if(thinking||!S.hist.length)return;let h=S.hist.pop();if(!friend()&&S.hist.length&&h.pos.turn!==myColor)h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.over=false;S.sel=-1;render();status(turnText())};
+$('againBtn').onclick=newGame;
+$('colorBtn').onclick=()=>{myColor=myColor==='w'?'b':'w';newGame()};
+$('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=OPPS.find(o=>o.id===b.dataset.o);store.set('cc_anti_opp',opp.id);newGame()});
+newGame();
+</script>
+</body>
+</html>
