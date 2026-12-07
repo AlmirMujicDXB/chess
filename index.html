@@ -524,15 +524,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070000"></script>
-<script src="puzzles-data.js?v=202612070000"></script>
-<script src="learn-data.js?v=202612070000"></script>
-<script src="tips-data.js?v=202612070000"></script>
-<script src="db.js?v=202612070000"></script>
-<script src="live.js?v=202612070000"></script>
-<script src="share.js?v=202612070000"></script>
-<script src="engine.js?v=202612070000"></script>
-<script src="bot.js?v=202612070000"></script>
+<script src="supabase-config.js?v=202612070609"></script>
+<script src="puzzles-data.js?v=202612070609"></script>
+<script src="learn-data.js?v=202612070609"></script>
+<script src="tips-data.js?v=202612070609"></script>
+<script src="db.js?v=202612070609"></script>
+<script src="live.js?v=202612070609"></script>
+<script src="share.js?v=202612070609"></script>
+<script src="engine.js?v=202612070609"></script>
+<script src="bot.js?v=202612070609"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -610,7 +610,7 @@ async function loadPlayers(){try{players=await CC.listPlayers();loaded=true;
   $('lbNote').textContent=CC.online?'Live for everyone. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.':'Players on this device only. The coach can switch on the online leaderboard so everyone sees each other.'}
  catch(e){console.warn(e);$('lbNote').textContent='Could not load the leaderboard. Check your internet and press Refresh.'}}
 // ---- Today / This week / All time ----
-let period=store.get('cc_lb_period')||'all',periodRows=null;
+let period='all',periodRows=null;
 const startOf=p=>{const d=new Date();d.setHours(0,0,0,0);if(p==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
 async function loadPeriod(){periodRows=null;if(period==='all'||!CC.online)return;
  const iso=encodeURIComponent(startOf(period).toISOString());
