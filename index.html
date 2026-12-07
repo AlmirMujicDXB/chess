@@ -450,7 +450,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
    <div class="wsub" id="wSub"></div>
    <div class="wbody"><div class="wplay">
      <div class="wside" id="wTop"></div><div class="wboard" id="wBoard"></div><div class="wside" id="wBot"></div></div>
-    <div class="winfo"><div class="wstat" id="wStat"></div><div class="wmoves" id="wMoves"></div><p class="wnote">The board updates by itself every 2 seconds.</p></div></div>
+    <div class="winfo"><div class="evb" id="wEval"></div><div class="wstat" id="wStat"></div><div class="wmoves" id="wMoves"></div><p class="wnote">The board updates by itself every 2 seconds.</p></div></div>
   </div></dialog>
   <div class="two">
    <div class="card tour" id="tour">
@@ -524,15 +524,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612070855"></script>
-<script src="puzzles-data.js?v=202612070855"></script><script src="puzzles-extra.js?v=202612070855"></script>
-<script src="learn-data.js?v=202612070855"></script>
-<script src="tips-data.js?v=202612070855"></script>
-<script src="db.js?v=202612070855"></script>
-<script src="live.js?v=202612070855"></script>
-<script src="share.js?v=202612070855"></script>
-<script src="engine.js?v=202612070855"></script><script src="sf.js?v=202612070855"></script>
-<script src="bot.js?v=202612070855"></script>
+<script src="supabase-config.js?v=202612070856"></script>
+<script src="puzzles-data.js?v=202612070856"></script><script src="puzzles-extra.js?v=202612070856"></script>
+<script src="learn-data.js?v=202612070856"></script>
+<script src="tips-data.js?v=202612070856"></script>
+<script src="db.js?v=202612070856"></script>
+<script src="live.js?v=202612070856"></script>
+<script src="share.js?v=202612070856"></script>
+<script src="engine.js?v=202612070856"></script><script src="sf.js?v=202612070856"></script>
+<script src="bot.js?v=202612070856"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -813,7 +813,7 @@ const wName=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'�
 async function openWatch(id){const mine=await myOpenGame(id);if(mine){toast('Finish your own game first, then you can watch the others. Taking you back to your game…');setTimeout(()=>location.href='play.html?game='+mine,1800);return}
  W={id,g:null};$('wBoard').innerHTML='';$('wStat').textContent='Loading…';$('watch').showModal();
  await pollWatch();clearInterval(wPoll);clearInterval(wClock);wPoll=setInterval(pollWatch,2000);wClock=setInterval(drawClocks,500)}
-function closeWatch(){clearInterval(wPoll);clearInterval(wClock);W=null}
+function closeWatch(){clearInterval(wPoll);clearInterval(wClock);W=null;if(window.CCSF)CCSF.clear();const e=$('wEval');if(e){e.innerHTML='';delete e.dataset.fen}}
 $('wClose').onclick=()=>$('watch').close();$('watch').addEventListener('close',closeWatch);
 async function pollWatch(){if(!W||document.hidden)return;try{const r=await CC.read('games?select=*&id=eq.'+W.id);if(r[0]&&W){const ch=!W.g||(W.g.moves||[]).length!==(r[0].moves||[]).length||W.g.status!==r[0].status;W.g=r[0];if(ch)drawWatch();else drawClocks()}}catch(e){}}
 function wLeft(c){const g=W.g;if(!g||g.white_ms==null)return null;let ms=c==='w'?g.white_ms:g.black_ms;
@@ -826,10 +826,10 @@ function drawWatch(){const g=W.g;let pos=parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPP
  for(const u of g.moves||[]){const m=legal(pos).find(x=>uci(x)===u||(uci(x)===u+'q'&&u.length===4));if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);last=m}
  W.turn=pos.turn;const w=wName(g.white).name,b=wName(g.black).name,live=g.status==='active';
  $('wTitle').textContent=w+' vs '+b;$('wLive').hidden=!live;
- $('wSub').textContent=(g.tid?'🏆 Sunday tournament · Round '+g.round+' · ':'Friendly game · ')+g.minutes+' min per player';
+ $('wSub').textContent=(g.tid?'🏆 Tournament · Round '+g.round+' · ':'Friendly game · ')+g.minutes+' min per player';
  let hb='';for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
   hb+='<div class="'+((r+f)%2?'d':'l')+(hl?' lm':'')+'">'+(p?'<img alt="" src="pieces/'+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">':'')+'</div>'}
- $('wBoard').innerHTML=hb;$('wTop').innerHTML=wSide(g.black,'b');$('wBot').innerHTML=wSide(g.white,'w');
+ $('wBoard').innerHTML=hb;if(window.CCSF)CCSF.bar($('wEval'),CCSF.toFEN(pos,sans.length));$('wTop').innerHTML=wSide(g.black,'b');$('wBot').innerHTML=wSide(g.white,'w');
  let mv='',n=1;sans.forEach((m,i)=>{if(i%2===0)mv+='<b>'+n+'.</b> ';mv+=esc(m)+' ';if(i%2===1)n++});
  $('wMoves').innerHTML=mv||'<span class="muted">No moves yet. White starts!</span>';$('wMoves').scrollTop=1e6;
  $('wStat').textContent=live?(inCheck(pos)?'Check! ':'')+(pos.turn==='w'?w:b)+' is thinking…':'Game over: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+({checkmate:'checkmate',resigned:'resigned',time:'out of time',agreed:'draw agreed',stalemate:'stalemate',left:'player left',draw:'draw'}[g.reason]||g.reason)+')':'');

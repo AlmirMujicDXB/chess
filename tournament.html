@@ -134,15 +134,15 @@ tr.me td{background:var(--hl)}tr.out td{opacity:.6}
  <div class="rvh"><b id="rvT">Game</b><span class="rvlive" id="rvL" hidden>● LIVE</span><button type="button" class="rvx" id="rvX" aria-label="Close">✕</button></div>
  <div class="muted small" id="rvS"></div>
  <div class="rvb"><div><div class="side" id="rvTop"></div><div class="board" id="rvBoard"></div><div class="side" id="rvBot"></div></div>
-  <div><div class="rvres" id="rvR"></div>
+  <div><div class="evb" id="rvE"></div><div class="rvres" id="rvR"></div>
    <div class="ctl"><button type="button" data-v="first" aria-label="First move">⏮</button><button type="button" data-v="prev" aria-label="Previous move">◀</button><button type="button" data-v="play" id="rvP">▶ Play</button><button type="button" data-v="next" aria-label="Next move">▶</button><button type="button" data-v="last" aria-label="Last move">⏭</button></div>
    <div class="mv" id="rvM"></div></div></div>
 </div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="supabase-config.js?v=202612070855"></script>
-<script src="db.js?v=202612070855"></script>
-<script src="engine.js?v=202612070855"></script><script src="sf.js?v=202612070855"></script>
+<script src="supabase-config.js?v=202612070856"></script>
+<script src="db.js?v=202612070856"></script>
+<script src="engine.js?v=202612070856"></script><script src="sf.js?v=202612070856"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -276,10 +276,10 @@ async function pullReplay(first){if(!V)return;try{const r=await CC.read('games?s
  clearInterval(vPoll);if(g.status==='active')vPoll=setInterval(()=>{if(!document.hidden)pullReplay()},3000)}catch(e){$('rvT').textContent='Could not load this game.'}}
 function drawReplay(){const g=V.g,{pos,last}=V.st[V.i],w=pp(g.white).name,b=pp(g.black).name,live=g.status==='active';
  $('rvT').textContent=w+' vs '+b;$('rvL').hidden=!live;
- const t=TOURS.find(x=>x.id===g.tid);$('rvS').textContent='Sunday tournament'+(t?' · '+dDate(t.starts):'')+' · Round '+g.round+' · '+g.minutes+' min per player';
+ const t=TOURS.find(x=>x.id===g.tid);$('rvS').textContent='Tournament'+(t?' · '+dDate(t.starts):'')+' · Round '+g.round+' · '+g.minutes+' min per player';
  let hb='';for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
   hb+='<div class="'+((r+f)%2?'d':'l')+(hl?' lm':'')+'">'+(p?'<img alt="" src="pieces/'+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">':'')+'</div>'}
- $('rvBoard').innerHTML=hb;$('rvTop').innerHTML=av(g.black)+nm(g.black)+' <small>Black</small>';$('rvBot').innerHTML=av(g.white)+nm(g.white)+' <small>White</small>';
+ $('rvBoard').innerHTML=hb;if(window.CCSF)CCSF.bar($('rvE'),CCSF.toFEN(pos,V.i));$('rvTop').innerHTML=av(g.black)+nm(g.black)+' <small>Black</small>';$('rvBot').innerHTML=av(g.white)+nm(g.white)+' <small>White</small>';
  $('rvR').textContent=live?'Being played now'+(pos.turn==='w'?' · '+w+' to move':' · '+b+' to move'):'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+(REASON[g.reason]||g.reason)+')':'');
  let mv='',n=1;V.sans.forEach((m,i)=>{if(i%2===0)mv+='<b>'+n+'.</b>';mv+='<span data-i="'+(i+1)+'" class="'+(V.i===i+1?'on':'')+'">'+esc(m)+'</span> ';if(i%2===1)n++});
  $('rvM').innerHTML=mv||'<span class="muted">No moves yet.</span>';const on=$('rvM').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}

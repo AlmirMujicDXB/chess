@@ -111,5 +111,27 @@
     return { v: 1, acc: { w: mean(acc.w), b: mean(acc.b) }, evals: ev, mistakes: mistakes.sort((a, b) => b.drop - a.drop) };
   }
 
-  window.CCSF = { start, analyse, clear, review, toFEN, uciOf, winPct, fmt, whiteView, MATE, ready: () => ready };
+  // ---- evaluation bar: who is better, from White's side (used when watching games) ----
+  let barStyle = false;
+  function bar(el, fen) {
+    if (!el) return;
+    if (!barStyle) {
+      barStyle = true;
+      const st = document.createElement('style');
+      st.textContent = '.evb{display:flex;align-items:center;gap:8px;font:700 13px/1.2 system-ui,sans-serif;margin:6px 0}.evb .t{flex:1;height:14px;border-radius:99px;background:#2b2b2b;overflow:hidden;border:1px solid #888}.evb .t i{display:block;height:100%;background:#f4f1e8;transition:width .5s}.evb .n{min-width:46px;text-align:right}.evb small{opacity:.7;font-weight:600}';
+      document.head.appendChild(st);
+    }
+    el.dataset.fen = fen;
+    if (!el.innerHTML) el.innerHTML = '<span>⚖️</span><span class="t"><i style="width:50%"></i></span><span class="n">…</span>';
+    queue.length = 0;   // only the newest position matters
+    analyse(fen, { depth: 11, ms: 1200 }).then(r => {
+      if (el.dataset.fen !== fen) return;
+      if (!r || !r.lines.length) { el.innerHTML = '<small>⚖️ The evaluation could not run on this device.</small>'; return; }
+      const turn = fen.split(' ')[1], s = turn === 'w' ? r.lines[0].s : -r.lines[0].s, pct = Math.round(winPct(s));
+      el.innerHTML = '<span title="Who is better (Stockfish)">⚖️</span><span class="t" title="White ' + pct + '% · Black ' + (100 - pct) + '%"><i style="width:' + pct + '%"></i></span><span class="n">' + fmt(s) + '</span>';
+      el.title = s > 60 ? 'White is better' : s < -60 ? 'Black is better' : 'About equal';
+    });
+  }
+
+  window.CCSF = { bar, start, analyse, clear, review, toFEN, uciOf, winPct, fmt, whiteView, MATE, ready: () => ready };
 })();
