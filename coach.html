@@ -209,6 +209,8 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .focus{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.focus li{padding:9px 12px;border-radius:10px;background:light-dark(#f3f6f3,#1c2a22);font-size:14px;line-height:1.45}.focus li.hot{background:light-dark(#fdecea,#3a1f1c);border-left:4px solid #c0392b}.focus li.mid{background:light-dark(#fff4e0,#33291a);border-left:4px solid #e08e0b}.focus li.ok{border-left:4px solid #1f6b45}
 .cvb{font-size:12px;font-weight:800;white-space:nowrap}.cvw{display:flex;align-items:center;gap:8px;min-width:200px}.cvt{flex:0 0 90px;height:8px;border-radius:99px;background:light-dark(#e6ece7,#2a3a30);overflow:hidden}.cvt i{display:block;height:100%;background:#1f6b45;border-radius:99px}.cvt i.mid{background:#e08e0b}.cvt i.hot{background:#c0392b}.cov small{font-size:12px}
 .wbn>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wbn>summary::-webkit-details-marker{display:none}.wbn>summary h2{margin:0}.wbnTog{margin-left:auto;font-size:18px;transition:transform .2s}.wbn[open] .wbnTog{transform:rotate(180deg)}.wbn[open]>summary{margin-bottom:12px}
+.crep{display:flex;flex-wrap:wrap;gap:8px}.crep span{background:var(--soft,#f2f6f2);border-radius:10px;padding:6px 10px;min-width:92px}.crep b{display:block;font-size:18px}.crep small{color:var(--mute);font-size:11px}
+.lnk{all:unset;cursor:pointer;color:#1f6b45;font-weight:700;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -239,6 +241,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
    <div class="card ovc"><div class="ovh"><h2>Club activity · last 14 days</h2></div><div class="otw" id="ovAct"></div></div>
    <div class="ovcol">
     <div class="card ovc"><div class="ovh"><h2>Most active · last 7 days</h2></div><div class="otw" id="ovTop"></div></div>
+    <div class="card ovc"><div class="ovh"><h2>🔎 Games to look at</h2><span class="muted small">very high accuracy for the player's rating (not proof of anything)</span></div><div class="otw" id="ovFair"></div></div>
     <div class="card ovc"><div class="ovh"><h2>Needs a nudge</h2><span class="muted small">not active for 7+ days</span></div><div class="otw" id="ovNudge"></div></div>
    </div>
   </div>
@@ -287,13 +290,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612070859"></script>
-<script src="puzzles-data.js?v=202612070859"></script><script src="puzzles-extra.js?v=202612070859"></script>
-<script src="learn-data.js?v=202612070859"></script>
-<script src="db.js?v=202612070859"></script>
-<script src="share.js?v=202612070859"></script>
-<script src="engine.js?v=202612070859"></script>
-<script src="bot.js?v=202612070859"></script>
+<script src="supabase-config.js?v=202612070901"></script>
+<script src="puzzles-data.js?v=202612070901"></script><script src="puzzles-extra.js?v=202612070901"></script>
+<script src="learn-data.js?v=202612070901"></script>
+<script src="db.js?v=202612070901"></script>
+<script src="share.js?v=202612070901"></script>
+<script src="engine.js?v=202612070901"></script>
+<script src="bot.js?v=202612070901"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -364,7 +367,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
    (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
   '<div class="times"><span><small>Signed up</small><b>'+when(p.created)+'</b></span><span><small>Last active</small><b>'+(online(p)?'Now':when(p.last))+'</b><i>'+(online(p)?'':ago(p.last))+'</i></span></div>'+visitsBlock(p)+
   '<div class="sec">Learning Corner · '+CC.lessonCount(s.learned)+' lessons</div>'+lessonBars+'<div class="sec">Puzzles · '+s.solved.length+' solved</div>'+sets.join('')+
-  '<div class="sec">Training games</div>'+
+  chessBlock(p)+'<div class="sec">Training games</div>'+
    bar('Memory game',s.mem,4,MEM[s.mem])+bar('Coordinates race',s.coord,25,s.coord+' best')+
   '<div class="sec">Games vs friends · '+games+' played</div>'+
    (games?'<div class="games"><div class="stack" role="img" aria-label="'+s.wins+' wins, '+s.draws+' draws, '+s.losses+' losses">'+
@@ -486,7 +489,7 @@ $('cards').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matc
 
 async function loadExtra(){
  try{EVW=await CC.read('events?select=player,kind,points,at&kind=in.(puzzle,lesson)&at=gte.'+new Date(Date.now()-14*864e5).toISOString())}catch(e){console.warn('events',e);EVW=[]}
- try{GAMES=await CC.read('games?select=id,white,black,status,result,reason,moves,minutes,created,updated,tid,round&status=in.(finished,active)&order=updated.desc&limit=1000')}catch(e){console.warn('games',e)}
+ try{GAMES=await CC.read('games?select=id,white,black,status,result,reason,moves,minutes,created,updated,tid,round,review&status=in.(finished,active)&order=updated.desc&limit=1000');REPC.clear()}catch(e){console.warn('games',e)}
  try{TOURS=await CC.read('tournaments?select=*&order=starts.desc&limit=30');TPL=TOURS.length?await CC.read('tourney_players?select=*&tid=in.('+TOURS.map(t=>t.id).join(',')+')'):[]}catch(e){console.warn('tournaments',e);TOURS=[];TPL=[]}
  renderOverview();renderGames();renderTours()}
 
@@ -566,6 +569,7 @@ function renderOverview(){if(!rows.length)return;try{renderCoverage()}catch(e){c
   top.map((x,i)=>{const id=CC.idOf(x.p.name);return '<tr><td>'+(i+1)+'</td><td><span class="who3">'+avs(x.p)+esc(x.p.name)+'</span></td><td class="num"><b>'+hm(x.s)+'</b></td><td class="num">'+cnt(ev,e=>e.player===id&&e.kind==='puzzle')+'</td><td class="num">'+cnt(g7,g=>g.white===id||g.black===id)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No time recorded in the last 7 days yet.</p>';
  // needs a nudge
  const nud=rows.filter(p=>!p.last||now-Date.parse(p.last)>=7*D).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
+ {const ff=fairFlags();$('ovFair').innerHTML=ff.length?'<table class="otb"><thead><tr><th>Student</th><th class="num">Accuracy</th><th class="num">Rating</th><th>Game</th></tr></thead><tbody>'+ff.slice(0,8).map(x=>'<tr><td>'+esc(x.p.name)+'</td><td class="num"><b>'+x.a+'%</b></td><td class="num">'+x.rt+'</td><td><button type="button" class="lnk" data-g="'+x.g.id+'">'+esc(CC.cap(x.g.white))+' vs '+esc(CC.cap(x.g.black))+'</button></td></tr>').join('')+'</tbody></table>':'<p class="muted small" style="margin:0">Nothing unusual. Games show here when a player rated under 1300 plays a long game with 92%+ accuracy.</p>'}
  $('ovNudge').innerHTML=nud.length?'<table class="otb"><thead><tr><th>Student</th><th>Last active</th><th>Parent</th><th></th></tr></thead><tbody>'+nud.map(p=>{const d=p.last?Math.floor((now-Date.parse(p.last))/D):null,ph=p.phone?'971'+p.phone.slice(1):'';
   const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
   return '<tr><td><span class="who3">'+avs(p)+esc(p.name)+'</span></td><td><span class="pill bad">'+(d===null?'never':d+' days ago')+'</span></td><td class="muted">'+(esc(fmtPhone(p.phone))||'no mobile')+'</td><td class="num">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
@@ -661,8 +665,26 @@ $('viewer').addEventListener('keydown',e=>{if(!V)return;if(e.key==='ArrowRight')
 let stSort={k:'points',d:-1};const openRows=new Set();
 const lastDays=p=>p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):1e4;
 const famCount=p=>(p.s.learned||[]).filter(x=>/^g\d+$/.test(x)).length;
+
+// ===== chess report from the game reviews (Stockfish): accuracy and the kind of mistakes =====
+const REPC=new Map();
+function chessRep(p){const id=CC.idOf(p.name);if(REPC.has(id))return REPC.get(id);
+ const gs=GAMES.filter(g=>g.status==='finished'&&g.review&&g.review.acc&&(g.white===id||g.black===id)).sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated));
+ const r={n:gs.length,avg:null,last:[],blunders:0,mistakes:0,missedMate:0,intoMate:0,games:gs};
+ gs.forEach(g=>{const side=g.white===id?'w':'b',a=g.review.acc[side];if(a!=null)r.last.push(a);
+  (g.review.mistakes||[]).filter(m=>m.side===side).forEach(m=>{if(m.type==='blunder')r.blunders++;else if(m.type==='mistake')r.mistakes++;if(m.kind==='missedMate')r.missedMate++;if(m.kind==='walkedIntoMate')r.intoMate++})});
+ const l10=r.last.slice(0,10);r.avg=l10.length?Math.round(l10.reduce((x,y)=>x+y,0)/l10.length):null;REPC.set(id,r);return r}
+function chessBlock(p){const r=chessRep(p);if(!r.n)return '<div class="sec">Chess report</div><p class="muted small">No reviewed games yet. A review is made by Stockfish when a game finishes.</p>';
+ const per=x=>(x/r.n).toFixed(1);
+ return '<div class="sec">Chess report · '+r.n+' reviewed game'+(r.n>1?'s':'')+'</div><div class="crep"><span><b>'+(p.rating||1000)+'</b><small>Rating</small></span><span><b>'+r.avg+'%</b><small>Accuracy (last 10)</small></span><span><b>'+per(r.blunders)+'</b><small>Blunders per game</small></span><span><b>'+r.missedMate+'</b><small>Missed mates</small></span><span><b>'+r.intoMate+'</b><small>Walked into mate</small></span></div>'+
+  '<p class="small muted" style="margin:6px 0 0">Last games: '+r.last.slice(0,8).map(a=>'<b>'+a+'%</b>').join(' · ')+'</p>'+
+  '<p class="small" style="margin:6px 0 0">'+(r.missedMate>=2?'👑 Often misses checkmates: practise mate-in-1 and mate-in-2 puzzles. ':'')+(r.intoMate>=2?'🛡️ Often walks into mate: before each move, check what the opponent threatens. ':'')+(r.blunders/r.n>=1.5?'🎁 Loses pieces often: before each move, ask "is my piece safe there?" ':'')+'</p>'}
+// fair play: unusually accurate games for the player's rating, for the coach to look at (never an accusation)
+function fairFlags(){const out=[];GAMES.forEach(g=>{if(g.status!=='finished'||!g.review||!g.review.acc||(g.moves||[]).length<30)return;
+ ['w','b'].forEach(side=>{const id=side==='w'?g.white:g.black;if(window.CCBot&&CCBot.isBot(id))return;const p=rows.find(x=>CC.idOf(x.name)===id);if(!p)return;
+  const a=g.review.acc[side],rt=p.rating||1000;if(a!=null&&a>=92&&rt<1300)out.push({g,p,a,rt})})});return out.sort((x,y)=>y.a-x.a)}
 const ST_COLS=[['rank','#',p=>p._rank],['name','Student',p=>p.name.toLowerCase()],['status','Status',p=>online(p)?-1:lastDays(p)],['today','Today',p=>p.time.today],['week','This week',p=>p.time.week],['total','Total time',p=>p.time.total],
- ['points','Points',p=>p.points],['puz','Puzzles',p=>p.s.solved.length],['les','Lessons',p=>CC.lessonCount(p.s.learned)],['fam','Famous',p=>famCount(p)],['games','Games W-D-L',p=>p.s.wins*3+p.s.draws],['tour','Trophies',p=>p.s.places.filter(x=>x<=3).length]];
+ ['points','Points',p=>p.points],['puz','Puzzles',p=>p.s.solved.length],['les','Lessons',p=>CC.lessonCount(p.s.learned)],['fam','Famous',p=>famCount(p)],['games','Games W-D-L',p=>p.s.wins*3+p.s.draws],['tour','Trophies',p=>p.s.places.filter(x=>x<=3).length],['rating','⚡ Rating',p=>p.rating||1000],['acc','🎯 Accuracy',p=>{const a=chessRep(p).avg;return a==null?-1:a}]];
 function statusPill(p){const d=lastDays(p);return online(p)?'<span class="pill on">● Online</span>':d>=1e4?'<span class="pill bad">Never</span>':d===0?'<span class="pill ok">Today</span>':d>=7?'<span class="pill bad">'+d+' days ago</span>':'<span class="pill">'+d+(d>1?' days':' day')+' ago</span>'}
 function renderTable(list,rank){list.forEach(p=>p._rank=rank.get(p.name));
  const col=ST_COLS.find(c=>c[0]===stSort.k)||ST_COLS[6];
@@ -678,9 +700,10 @@ function renderTable(list,rank){list.forEach(p=>p._rank=rank.get(p.name));
    '<td class="num"><b>'+p.points+'</b></td><td class="num">'+s.solved.length+'</td><td class="num">'+CC.lessonCount(s.learned)+'</td><td class="num">'+famCount(p)+'</td>'+
    '<td class="num">'+s.wins+'-'+s.draws+'-'+s.losses+(s.shortDraws?' <span class="pill bad" title="early draws">−'+s.shortDraws*500+'</span>':'')+'</td>'+
    '<td class="num">'+(s.places.filter(x=>x<=3).map(x=>['🥇','🥈','🥉'][x-1]).join('')||'–')+'</td>'+
+   '<td class="num"><b>'+(p.rating||1000)+'</b></td><td class="num">'+(chessRep(p).avg==null?'–':chessRep(p).avg+'%')+'</td>'+
    '<td class="chev" aria-hidden="true">'+(o?'▴':'▾')+'</td></tr>'+
    (o?'<tr class="sx"><td colspan="'+(ST_COLS.length+1)+'"><div class="xp">'+det+'</div></td></tr>':'')}).join('');
- const foot='<tr><td></td><td><b>Club total</b><small>'+list.length+' students</small></td><td>'+list.filter(online).length+' online</td><td class="num">'+hm(tot(p=>p.time.today))+'</td><td class="num">'+hm(tot(p=>p.time.week))+'</td><td class="num">'+hm(tot(p=>p.time.total))+'</td><td class="num"><b>'+tot(p=>p.points)+'</b></td><td class="num">'+tot(p=>p.s.solved.length)+'</td><td class="num">'+tot(p=>CC.lessonCount(p.s.learned))+'</td><td class="num">'+tot(famCount)+'</td><td class="num">'+tot(p=>p.s.wins+p.s.draws+p.s.losses)/2+' games</td><td></td><td></td></tr>';
+ const foot='<tr><td></td><td><b>Club total</b><small>'+list.length+' students</small></td><td>'+list.filter(online).length+' online</td><td class="num">'+hm(tot(p=>p.time.today))+'</td><td class="num">'+hm(tot(p=>p.time.week))+'</td><td class="num">'+hm(tot(p=>p.time.total))+'</td><td class="num"><b>'+tot(p=>p.points)+'</b></td><td class="num">'+tot(p=>p.s.solved.length)+'</td><td class="num">'+tot(p=>CC.lessonCount(p.s.learned))+'</td><td class="num">'+tot(famCount)+'</td><td class="num">'+tot(p=>p.s.wins+p.s.draws+p.s.losses)/2+' games</td><td></td><td></td><td></td><td></td></tr>';
  $('cards').innerHTML='<table class="stbl"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table>'}
 $('cards').addEventListener('click',e=>{const sb=e.target.closest('button[data-sort]');
  if(sb){const k=sb.dataset.sort;stSort=stSort.k===k?{k,d:-stSort.d}:{k,d:['name','status','rank'].includes(k)?1:-1};render();return}

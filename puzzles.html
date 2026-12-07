@@ -156,12 +156,12 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612070859"></script>
-<script src="db.js?v=202612070859"></script>
-<script src="live.js?v=202612070859"></script>
-<script src="engine.js?v=202612070859"></script><script src="sf.js?v=202612070859"></script>
-<script src="share.js?v=202612070859"></script>
-<script src="puzzles-data.js?v=202612070859"></script><script src="puzzles-extra.js?v=202612070859"></script>
+<script src="supabase-config.js?v=202612070901"></script>
+<script src="db.js?v=202612070901"></script>
+<script src="live.js?v=202612070901"></script>
+<script src="engine.js?v=202612070901"></script><script src="sf.js?v=202612070901"></script>
+<script src="share.js?v=202612070901"></script>
+<script src="puzzles-data.js?v=202612070901"></script><script src="puzzles-extra.js?v=202612070901"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -204,7 +204,7 @@ function load(i){cur=i;const P=PUZZLES[i];const pos=parseFEN(P.fen);level=P.leve
 // Points for a puzzle by level: L1 2 (no loss), L2 5 (−1), L3 10 (−2), L4 20 (−5), L5 50 (−10), L6 100 (−20) per wrong move or hint. Never below 0; the first solve counts.
 const PKEY='cc_'+(student||'guest')+'_pscore';
 const getScores=()=>{try{return JSON.parse(store.get(PKEY)||'{}')||{}}catch(e){return {}}};
-const MAXP={1:2,2:5,3:10,4:20,9:50,10:100},PEN={1:0,2:1,3:2,4:5,9:10,10:20};
+const MAXP={1:2,2:5,3:10,4:20,9:50,10:100,20:10},PEN={1:0,2:1,3:2,4:5,9:10,10:20,20:2};
 const maxPts=P=>MAXP[P.level]!=null?MAXP[P.level]:10, penalty=P=>PEN[P.level]!=null?PEN[P.level]:2;
 const worthNow=()=>{const P=PUZZLES[cur];return Math.max(0,maxPts(P)-penalty(P)*(S.mistakes+S.hints))};
 function showWorth(){const P=PUZZLES[cur],sc=getScores();
@@ -218,7 +218,7 @@ const ALL_OPEN=student.trim().toLowerCase()==='almir';
 // a puzzle opens when the one before it in the same level is solved; a level's first puzzle opens when the last
 // of the club's own puzzles of the level before is solved (new daily sets never lock the next level)
 const prevInLevel=i=>{for(let k=i-1;k>=0;k--)if(PUZZLES[k].level===PUZZLES[i].level)return k;return -1};
-const unlocked=i=>{if(ALL_OPEN||i===0||solvedSet.has(PUZZLES[i].id))return true;const k=prevInLevel(i);if(k>=0)return solvedSet.has(PUZZLES[k].id);
+const unlocked=i=>{if(ALL_OPEN||i===0||solvedSet.has(PUZZLES[i].id))return true;if(PUZZLES[i].level>=20&&prevInLevel(i)<0)return true;const k=prevInLevel(i);if(k>=0)return solvedSet.has(PUZZLES[k].id);
  const before=PUZZLES.slice(0,i).filter(p=>p.id<1000);const last=before[before.length-1];return !last||solvedSet.has(last.id)};
 const firstOpen=()=>{let i=0;while(i<PUZZLES.length-1&&solvedSet.has(PUZZLES[i].id))i++;return i};
 function renderNav(){$('prevBtn').disabled=cur===0;const nx=$('nextBtn'),last=cur===PUZZLES.length-1;nx.disabled=last||!unlocked(cur+1);
@@ -357,6 +357,25 @@ $('name').value=student||store.get('cp_name')||'';
 $('name').addEventListener('input',()=>{store.set('cp_name',$('name').value);updateWA()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 if(window.CCShare){prepShare=CCShare.attach($('waShare'),()=>shareInfo);prepSolve=CCShare.attach($('wa'),()=>S&&S.solved?solveInfo:null)}
+
+// ---------- "My mistakes": puzzles made from the reviews of the child's own games ----------
+(async()=>{if(!student||!window.CC||!CC.online)return;const id=CC.idOf(student);let gs=[];
+ try{const q='"'+id.replace(/"/g,'')+'"';gs=await CC.read('games?select=id,white,black,review&status=eq.finished&review=not.is.null&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=60')}catch(e){return}
+ const mir=u=>u.replace(/[1-8]/g,d=>String(9-+d));
+ const mirFEN=f=>{const [b,t,c,ep]=f.split(' ');const sw=s=>s.replace(/[a-zA-Z]/g,ch=>ch===ch.toUpperCase()?ch.toLowerCase():ch.toUpperCase());
+  return b.split('/').reverse().map(sw).join('/')+' '+(t==='w'?'b':'w')+' '+(c==='-'?'-':sw(c).split('').sort((x,y)=>'KQkq'.indexOf(x)-'KQkq'.indexOf(y)).join(''))+' '+(ep==='-'?'-':mir(ep))+' 0 1'};
+ const out=[];
+ for(const g of gs){const side=g.white===id?'w':'b',R=g.review;if(!R||!R.mistakes)continue;const o=g.white===id?g.black:g.white,oName=window.CC.cap?CC.cap(o):o;
+  R.mistakes.forEach((m,k)=>{if(m.side!==side||m.drop<20||!(m.kind==='missedMate'||m.bestEval>=150))return;
+   let fen=m.fen,best=m.best;if(side==='b'){fen=mirFEN(fen);best=mir(best)}
+   try{const p=parseFEN(fen),mv=legal(p).find(x=>uci(x)===best||uci(x)===best+'q');if(!mv)return}catch(e){return}
+   const mate=m.kind==='missedMate',n=Math.floor(m.ply/2)+1;
+   out.push({id:500000+g.id*20+k,level:20,set:'Your games',fen,sol:[best],cat:'From your game vs '+oName,goal:mate?'You missed a checkmate here!':'Find the move you missed',mate,
+    hint:'In your game against '+oName+' (move '+n+') you played '+m.playedSan+' here. There was something better!',hintSq:best.slice(0,2),
+    why:'Best was '+m.bestSan+(mate?', checkmate!':'.')+' In the game you played '+m.playedSan+'.'+(side==='b'?' (The board is turned so you play White.)':'')})})}
+ if(!out.length)return;
+ LEVELS.push({level:20,name:'My mistakes',tag:'From your games',sets:['Your games']});out.forEach(p=>PUZZLES.push(p));
+ try{renderLevels()}catch(e){}})();
 {const pid=new URLSearchParams(location.search).get('p'),pi=pid===null?-1:PUZZLES.findIndex(p=>String(p.id)===pid);
  load(pi>=0&&unlocked(pi)?pi:firstOpen());
  if(pi>=0&&!unlocked(pi))setStatus('🔒 The shared puzzle is still locked for you. Keep solving to reach it!','go')}
