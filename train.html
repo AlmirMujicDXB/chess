@@ -47,6 +47,12 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 .muted{color:var(--mute)}.small{font-size:13px}
 .moves{font-size:14px;max-height:120px;overflow:auto}
 @media (max-width:860px){.main{grid-template-columns:1fr}}
+.rowH{font:800 14px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:4px 0 8px}.rowH small{text-transform:none;letter-spacing:0;font-weight:600;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.opt{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;text-decoration:none;font-family:Archivo,sans-serif}
+.opt b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt small{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt:hover{border-color:var(--green)}.opt.on{background:var(--green);border-color:var(--green);color:#fff}.opt.on small{color:#d7f0df}
+@media(max-width:820px){.opts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.opt{flex:0 0 150px;scroll-snap-align:start}}
 </style>
 </head>
 <body>
@@ -56,6 +62,16 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
  <p>Play Eric, Ranjith or Kevin from any position, or train the endgames every chess player must know. Practice games don't count for points or rating.</p>
 </header>
 <div class="wrap">
+ <div class="rowH">Endgame drills <small>Stockfish defends perfectly</small></div>
+ <div class="opts" id="drills"></div>
+ <div class="rowH">Fun games <small>new ways to play · no points</small></div>
+ <div class="opts">
+  <a class="opt" href="antichess.html"><b>🔄 Antichess</b><small>Lose all your pieces</small></a>
+  <a class="opt" href="fun.html?g=pawnwars"><b>♟ Pawn wars</b><small>First to make a queen</small></a>
+  <a class="opt" href="fun.html?g=kingcap"><b>👑 Capture the king</b><small>No check, take the king</small></a>
+  <a class="opt" href="fun.html?g=queenpawns"><b>♛ Queen vs pawns</b><small>Take all 8 pawns</small></a>
+  <a class="opt" href="fun.html?g=knight"><b>♞ Knight's tour</b><small>Visit every square</small></a>
+ </div>
  <div class="main">
   <div class="boardbox">
    <div class="who" id="topWho"></div>
@@ -73,33 +89,24 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
    <div class="moves muted" id="moves"></div>
    <h3>Opponent</h3>
    <div class="row" id="opps"></div>
-   <h3>Fun games</h3>
-   <a class="btn drill" href="antichess.html" style="text-decoration:none"><span>🔄 Antichess<small>Upside-down chess: lose all your pieces to win!</small></span></a>
-   <div style="height:6px"></div><a class="btn drill" href="fun.html?g=pawnwars" style="text-decoration:none"><span>♟ Pawn wars<small>Only kings and pawns: first to make a queen wins.</small></span></a>
-   <div style="height:6px"></div><a class="btn drill" href="fun.html?g=kingcap" style="text-decoration:none"><span>👑 Capture the king<small>No check: take the king to win. Great for beginners.</small></span></a>
-   <div style="height:6px"></div><a class="btn drill" href="fun.html?g=queenpawns" style="text-decoration:none"><span>♛ Queen against pawns<small>One queen must take all 8 pawns before one becomes a queen.</small></span></a>
-   <div style="height:6px"></div><a class="btn drill" href="fun.html?g=knight" style="text-decoration:none"><span>♞ Knight's tour<small>Jump the knight onto every square once.</small></span></a>
-   <h3>Endgame drills</h3>
-   <div id="drills"></div>
-   <p class="muted small">Opening from a famous game or lesson? Use its "Play from here" button and the position comes here.</p>
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612071911"></script>
-<script src="db.js?v=202612071911"></script>
-<script src="engine.js?v=202612071911"></script><script src="sf.js?v=202612071911"></script>
-<script src="bot.js?v=202612071911"></script>
+<script src="supabase-config.js?v=202612072053"></script>
+<script src="db.js?v=202612072053"></script>
+<script src="engine.js?v=202612072053"></script><script src="sf.js?v=202612072053"></script>
+<script src="bot.js?v=202612072053"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const me=store.get('cc_student')||'',myId=me&&window.CC?CC.idOf(me):'';
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const DRILLS=[
- {id:'kq',t:'♛ Queen and king checkmate',d:'Push the king to the edge, then checkmate.',fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',goal:'mate'},
- {id:'kr',t:'♜ Rook and king checkmate',d:'The rook makes a wall, the king helps.',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',goal:'mate'},
- {id:'rr',t:'♜♜ Two rooks: the ladder',d:'Rooks take turns pushing the king back.',fen:'4k3/8/8/8/8/8/8/R3K2R w - - 0 1',goal:'mate'},
- {id:'kp',t:'♙ King and pawn: make a queen',d:'Walk your king in front of the pawn.',fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',goal:'queen'},
- {id:'qp',t:'♛ Queen against a pawn',d:'Stop the black pawn from becoming a queen.',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate'}];
+ {id:'kq',t:'♛ Queen mate',d:'Push the king to the edge, then checkmate.',s:'Queen + king',fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',goal:'mate'},
+ {id:'kr',t:'♜ Rook mate',d:'The rook makes a wall, the king helps.',s:'Rook + king',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',goal:'mate'},
+ {id:'rr',t:'♜♜ Two rooks',d:'Rooks take turns pushing the king back.',s:'The ladder',fen:'4k3/8/8/8/8/8/8/R3K2R w - - 0 1',goal:'mate'},
+ {id:'kp',t:'♙ Make a queen',d:'Walk your king in front of the pawn.',s:'King + pawn',fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',goal:'queen'},
+ {id:'qp',t:'♛ Queen vs pawn',d:'Stop the black pawn from becoming a queen.',s:'Stop the pawn',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate'}];
 const OPPS=[{id:'eric',n:'Eric'},{id:'ranjith',n:'Ranjith'},{id:'kevin',n:'Kevin'}];
 const q=new URLSearchParams(location.search);
 let S=null,opp=store.get('cc_train_opp')||'kevin',flipped=false,thinking=false;
@@ -118,7 +125,7 @@ function render(){const pos=S.pos,targets=S.sel>=0?legal(pos).filter(m=>m.from==
  let mv='',n=1;S.sans.forEach((m,i)=>{if(i%2===0)mv+=n+'. ';mv+=m+' ';if(i%2===1)n++});$('moves').textContent=mv;
  $('hintBtn').textContent='💡 Hint ('+S.hints+' left)';$('hintBtn').disabled=!S.hints||S.over||pos.turn!==S.me;
  $('opps').innerHTML=OPPS.map(o=>'<button class="btn'+(o.id===opp&&!S.goal?' on':'')+'" data-o="'+o.id+'">'+o.n+'</button>').join('');
- $('drills').innerHTML=DRILLS.map(d=>'<button class="btn drill'+(S.title===d.t?' on':'')+'" data-d="'+d.id+'"><span>'+d.t+'<small>'+d.d+'</small></span></button>').join('<div style="height:6px"></div>')}
+ $('drills').innerHTML=DRILLS.map(d=>'<button class="opt'+(S.title===d.t?' on':'')+'" data-d="'+d.id+'" title="'+d.d+'"><b>'+d.t+'</b><small>'+d.s+'</small></button>').join('')}
 function play(m){S.hist.push({pos:S.pos,last:S.last,sans:S.sans.slice()});S.sans.push(san(S.pos,m));S.pos=makeMove(S.pos,m);S.last=m;S.sel=-1;S.hint=[];render();return check()}
 function check(){const pos=S.pos,moves=legal(pos);
  if(S.goal==='queen'&&S.last&&S.last.promo&&S.pos.turn!==S.me){S.over=true;status('👑 A new queen! You did it!','ok');return true}
