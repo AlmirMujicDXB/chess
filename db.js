@@ -43,7 +43,7 @@
       learned: readLearned(name)
     };
   }
-  // Learning Corner lessons finished (ids like b1, t12, c3, m20)
+  // Beginners' School lessons finished (ids like b1, t12, c3, m20)
   const LESSON_ID = /^([btcm][0-9]{1,2}|g([1-9][0-9]?|100))$/;
   function readLearned(name) {
     try { return Object.keys(JSON.parse(ls.get('cc_' + name + '_learn') || '{}') || {}).filter(k => LESSON_ID.test(k)); } catch (e) { return []; }

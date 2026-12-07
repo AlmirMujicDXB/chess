@@ -558,15 +558,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612072141"></script>
-<script src="puzzles-data.js?v=202612072141"></script><script src="puzzles-extra.js?v=202612072141"></script>
-<script src="learn-data.js?v=202612072141"></script>
-<script src="tips-data.js?v=202612072141"></script>
-<script src="db.js?v=202612072141"></script>
-<script src="live.js?v=202612072141"></script>
-<script src="share.js?v=202612072141"></script>
-<script src="engine.js?v=202612072141"></script><script src="sf.js?v=202612072141"></script>
-<script src="bot.js?v=202612072141"></script>
+<script src="supabase-config.js?v=202612072145"></script>
+<script src="puzzles-data.js?v=202612072145"></script><script src="puzzles-extra.js?v=202612072145"></script>
+<script src="learn-data.js?v=202612072145"></script>
+<script src="tips-data.js?v=202612072145"></script>
+<script src="db.js?v=202612072145"></script>
+<script src="live.js?v=202612072145"></script>
+<script src="share.js?v=202612072145"></script>
+<script src="engine.js?v=202612072145"></script><script src="sf.js?v=202612072145"></script>
+<script src="bot.js?v=202612072145"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -634,8 +634,8 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   (()=>{const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),ks=['basics','castle','tactics','mates'],ico={basics:'♙',castle:'♚',tactics:'♘',mates:'♛'};
    const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>lp[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});
    const done=cs.reduce((t,c)=>t+c.n,0),all=cs.reduce((t,c)=>t+c.all,0),next=cs.find(c=>c.n<c.all)||cs[0];
-   return {href:'learn.html?c='+next.k,ico:'♘',t:'Learning Corner',p:'<span class="lcList">'+cs.map(c=>'<span class="lc'+(c===next&&done<all?' now':'')+'"><b>'+ico[c.k]+'&#xFE0E; '+c.t+'</b><i><em style="width:'+(c.n/c.all*100)+'%"></em></i><small>'+c.n+'/'+c.all+'</small></span>').join('')+(()=>{let n=0;try{const P=JSON.parse(store.get('cc_'+me+'_prac')||'{}');n=Object.keys(P).filter(k=>k.startsWith('opening:')).length}catch(e){}return '<span class="lc"><b>📖 Openings</b><i><em style="width:'+n*10+'%"></em></i><small>'+n+'/10</small></span>'})()+'</span>',prog:done+'/'+all+' lessons · +5 each',pc:done/all*100,cls:'learn'}})()];
- st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Learning Corner next
+   return {href:'learn.html?c='+next.k,ico:'♘',t:'Beginners\' School',p:'<span class="lcList">'+cs.map(c=>'<span class="lc'+(c===next&&done<all?' now':'')+'"><b>'+ico[c.k]+'&#xFE0E; '+c.t+'</b><i><em style="width:'+(c.n/c.all*100)+'%"></em></i><small>'+c.n+'/'+c.all+'</small></span>').join('')+(()=>{let n=0;try{const P=JSON.parse(store.get('cc_'+me+'_prac')||'{}');n=Object.keys(P).filter(k=>k.startsWith('opening:')).length}catch(e){}return '<span class="lc"><b>📖 Openings</b><i><em style="width:'+n*10+'%"></em></i><small>'+n+'/10</small></span>'})()+'</span>',prog:done+'/'+all+' lessons · +5 each',pc:done/all*100,cls:'learn'}})()];
+ st.sort((a,b)=>(b.cls==='learn')-(a.cls==='learn')); // Beginners' School next
  st.sort((a,b)=>(b.href==='play.html')-(a.href==='play.html')); // Play a friend: first, top left
  {const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),n=Object.keys(lp).filter(k=>/^g\d+$/.test(k)).length;
   st.push({href:'famous.html',ico:'♔',t:'Famous games',p:'100 of the most famous games ever played, from 1620 to today. Read the story, then watch it move by move.',prog:n+'/100 watched · +10 each',pc:n,cls:'famous'})} // always the last station
@@ -924,7 +924,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Learning Corner · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }

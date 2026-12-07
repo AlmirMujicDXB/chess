@@ -1,4 +1,4 @@
-// ===== Learning corner: lessons for the 4 "Learn" stations =====
+// ===== Beginners' School: lessons for the 4 "Learn" stations =====
 // Every position and move here is checked by tools/check-lessons.js with the site's own chess rules.
 // Lesson ids must never change: students' progress is saved by id.
 // Lessons that were removed: students keep the points they earned for them.

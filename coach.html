@@ -290,13 +290,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612072141"></script>
-<script src="puzzles-data.js?v=202612072141"></script><script src="puzzles-extra.js?v=202612072141"></script>
-<script src="learn-data.js?v=202612072141"></script>
-<script src="db.js?v=202612072141"></script>
-<script src="share.js?v=202612072141"></script>
-<script src="engine.js?v=202612072141"></script>
-<script src="bot.js?v=202612072141"></script>
+<script src="supabase-config.js?v=202612072145"></script>
+<script src="puzzles-data.js?v=202612072145"></script><script src="puzzles-extra.js?v=202612072145"></script>
+<script src="learn-data.js?v=202612072145"></script>
+<script src="db.js?v=202612072145"></script>
+<script src="share.js?v=202612072145"></script>
+<script src="engine.js?v=202612072145"></script>
+<script src="bot.js?v=202612072145"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -366,7 +366,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
   '<div class="contact"><span class="ph">'+(ph?'📱 '+esc(fmtPhone(ph)):'<span class="muted" style="font-size:14px;font-weight:600">No mobile number (registered before it was required)</span>')+'</span>'+
    (ph?'<a href="tel:+'+wa+'">Call</a><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Chat</a>':'')+'</div>'+
   '<div class="times"><span><small>Signed up</small><b>'+when(p.created)+'</b></span><span><small>Last active</small><b>'+(online(p)?'Now':when(p.last))+'</b><i>'+(online(p)?'':ago(p.last))+'</i></span></div>'+visitsBlock(p)+
-  '<div class="sec">Learning Corner · '+CC.lessonCount(s.learned)+' lessons</div>'+lessonBars+'<div class="sec">Puzzles · '+s.solved.length+' solved</div>'+sets.join('')+
+  '<div class="sec">Beginners\' School · '+CC.lessonCount(s.learned)+' lessons</div>'+lessonBars+'<div class="sec">Puzzles · '+s.solved.length+' solved</div>'+sets.join('')+
   chessBlock(p)+'<div class="sec">Training games</div>'+
    bar('Memory game',s.mem,4,MEM[s.mem])+bar('Coordinates race',s.coord,25,s.coord+' best')+
   '<div class="sec">Games vs friends · '+games+' played</div>'+
