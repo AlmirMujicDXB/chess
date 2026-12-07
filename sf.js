@@ -85,7 +85,7 @@
       const p = poss[i];
       if (!legal(p).length) { ev.push(isMate(p) ? (p.turn === 'w' ? -MATE : MATE) : 0); best.push(null); }
       else {
-        const r = await analyse(fens[i], { depth: depth || 10, ms: 900 });
+        const r = await window.CCSF.analyse(fens[i], { depth: depth || 10, ms: 900 });
         if (!r || !r.lines.length) return null;
         ev.push(whiteView(p, r.lines[0].s)); best.push({ u: r.lines[0].u, s: r.lines[0].s });
       }
