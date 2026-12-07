@@ -86,6 +86,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pager{display:flex;align-items:center;gap:10px}
+.pager .tiles{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.pager .tile{width:auto;height:auto;min-height:52px;font-size:17px;border-radius:12px}.tile.ghost-t{border:2px dashed var(--line);background:transparent;cursor:default;opacity:.5}
+.pg{flex:none;width:42px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 26px Archivo,sans-serif;cursor:pointer;line-height:1;display:grid;place-items:center}
+.pg:hover:not(:disabled){border-color:var(--green);color:var(--green)}.pg:disabled{opacity:.3;cursor:default}
+.rnd{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 4px}.dots .dot{width:22px;height:8px;border-radius:99px;border:0;padding:0;background:var(--line);cursor:pointer}.dots .dot.done{background:var(--gold)}.dots .dot.on{background:var(--green)}
+@media(max-width:820px){.pager{gap:4px}.pg{width:26px;height:110px;font-size:20px}.pager .tiles{gap:6px 5px;grid-template-columns:repeat(5,minmax(0,1fr))}.pager .tile{min-height:50px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -96,7 +104,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  <nav class="courses" id="courses" aria-label="Courses"></nav>
 </header>
 <div class="wrap">
- <section class="list"><div class="lh"><h2 id="cTitle"></h2><span id="cCount"></span></div><div class="tiles" id="tiles"></div><div class="bar"><i id="cBar"></i></div></section>
+ <section class="list"><div class="lh"><h2 id="cTitle"></h2><span id="cCount"></span></div><div id="tiles"></div><div class="bar"><i id="cBar"></i></div></section>
  <div class="main">
   <div class="boardbox"><div class="frame"><div class="board" id="board" role="grid" aria-label="Chess board"></div></div></div>
   <aside class="panel">
@@ -115,11 +123,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </aside>
  </div>
 </div>
-<script src="supabase-config.js?v=202612070946"></script>
-<script src="db.js?v=202612070946"></script>
-<script src="live.js?v=202612070946"></script>
-<script src="engine.js?v=202612070946"></script>
-<script src="learn-data.js?v=202612070946"></script>
+<script src="supabase-config.js?v=202612070950"></script>
+<script src="db.js?v=202612070950"></script>
+<script src="live.js?v=202612070950"></script>
+<script src="engine.js?v=202612070950"></script>
+<script src="learn-data.js?v=202612070950"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -147,9 +155,15 @@ function renderCourses(){$('courses').innerHTML=ORDER.map(k=>{const c=C[k],n=c.l
 function renderList(){const n=course.lessons.filter(l=>done[l.id]).length;
  $('cTitle').textContent=course.title;$('cCount').textContent=n+'/'+course.lessons.length+' done';$('cBar').style.width=(n/course.lessons.length*100)+'%';
  $('cIntro').textContent=course.intro;
- $('tiles').innerHTML=course.lessons.map((l,i)=>'<button class="tile'+(i===idx?' on':'')+(done[l.id]?' done':'')+'" data-i="'+i+'" title="'+l.title.replace(/"/g,'&quot;')+'">'+(i+1)+'</button>').join('')}
-$('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openLesson(+t.dataset.i)});
-$('courses').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();cid=a.dataset.c;course=C[cid];history.replaceState(null,'','?c='+cid);
+ // lessons in rounds of 10 with arrows, like the puzzles
+ const L=course.lessons,np=Math.ceil(L.length/10);if(lPage==null||lPage>=np||lPage<0)lPage=Math.floor(Math.max(idx,0)/10);
+ const off=lPage*10,show=L.slice(off,off+10);let t=show.map((l,j)=>{const i=off+j;return '<button class="tile'+(i===idx?' on':'')+(done[l.id]?' done':'')+'" data-i="'+i+'" title="'+l.title.replace(/"/g,'&quot;')+'">'+(i+1)+'</button>'}).join('');
+ for(let j=show.length;j<10;j++)t+='<span class="tile ghost-t"></span>';
+ const dots=np>1?'<div class="dots">'+Array.from({length:np},(_,r)=>'<button class="dot'+(r===lPage?' on':L.slice(r*10,r*10+10).every(l=>done[l.id])?' done':'')+'" data-pg="'+r+'" aria-label="Lessons '+(r*10+1)+' to '+Math.min(L.length,r*10+10)+'"></button>').join('')+'</div>':'';
+ $('tiles').innerHTML='<p class="rnd">Lessons '+(off+1)+'–'+(off+show.length)+' · Round '+(lPage+1)+' of '+np+'</p><div class="pager"><button class="pg" data-pg="'+(lPage-1)+'"'+(lPage>0?'':' disabled')+' aria-label="Previous 10 lessons">‹</button><div class="tiles">'+t+'</div><button class="pg" data-pg="'+(lPage+1)+'"'+(lPage<np-1?'':' disabled')+' aria-label="Next 10 lessons">›</button></div>'+dots}
+var lPage=null;
+$('tiles').addEventListener('click',e=>{const pg=e.target.closest('[data-pg]');if(pg){if(!pg.disabled){lPage=+pg.dataset.pg;renderList()}return}const t=e.target.closest('.tile');if(t&&t.dataset.i!=null)openLesson(+t.dataset.i)});
+$('courses').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();cid=a.dataset.c;course=C[cid];lPage=null;history.replaceState(null,'','?c='+cid);
  const first=course.lessons.findIndex(l=>!done[l.id]);openLesson(first<0?0:first)});
 
 function finish(msg){if(S.finished)return;S.finished=true;const first=!done[L.id];done[L.id]=1;store.set(PKEY,JSON.stringify(done));
@@ -281,7 +295,7 @@ function taskInit(){$('text').textContent=L.task;
  engDraw();setStatus(L.task,'go')}
 
 // ---------- open a lesson ----------
-function openLesson(i){idx=Math.max(0,Math.min(i,course.lessons.length-1));L=course.lessons[idx];
+function openLesson(i){lPage=null;idx=Math.max(0,Math.min(i,course.lessons.length-1));L=course.lessons[idx];
  ['idea','story','rules','moves','yesno','avoid','stepBtns'].forEach(id=>$(id).hidden=true);$('board').classList.remove('done');
  $('tag').textContent=course.icon+' '+course.title+' · '+(idx+1)+'/'+course.lessons.length;$('title').textContent=L.title;$('text').textContent=L.text||'';
  if(cid==='basics'){$('idea').hidden=false;$('idea').textContent=C.basics.pieces[L.piece];if(L.kind==='quiz')quizInit();else if(L.kind==='task')taskInit();else starsInit()}
