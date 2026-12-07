@@ -1,12 +1,22 @@
 // Practice players Eric, Ranjith and Kevin: move choice. Each one adapts its level to each child (see bot_elo).
 // Uses engine.js (legal, makeMove, inCheck): a small alpha-beta search with piece-square tables. Runs on the page of the child who plays against them.
 (function () {
-  const BOTS = ['ranjith', 'eric', 'kevin'];
+  // Practice players: the database says who they are (players.is_bot). Mujo, Mak and Almir are the coach's own accounts:
+  // they play as practice players until the real person logs in, then they stop.
+  const BOTS = ['ranjith', 'eric', 'kevin', 'mujo', 'mak', 'almir'];
+  async function loadBots() {
+    try {
+      if (!window.CC || !CC.online) return;
+      const r = await CC.read('players?select=id&is_bot=eq.true');
+      if (Array.isArray(r)) { BOTS.length = 0; r.forEach(x => BOTS.push(x.id)); }
+    } catch (e) {}
+  }
+  setTimeout(loadBots, 0); setInterval(loadBots, 60000);
   const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
   const isBot = id => BOTS.includes(String(id || '').toLowerCase());
   // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
   // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
-  const START = { eric: 900, ranjith: 1150, kevin: 1450 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200 };
+  const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 800, mak: 950, almir: 1500 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 600, mak: 800, almir: 1300 };
   const REL = {};
   const setElo = (bot, player, v) => { REL[String(bot).toLowerCase() + '|' + String(player).toLowerCase()] = +v; };
   function elo(id, opp) {
