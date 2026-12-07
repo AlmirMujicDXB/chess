@@ -6,6 +6,7 @@
 -- This replaces update 21's trigger with one that updates both the child's rating and the practice player's level.
 alter table public.players add column if not exists rating int not null default 1000;
 alter table public.players add column if not exists rated_games int not null default 0;
+grant select (rating, rated_games) on public.players to anon, authenticated;
 
 create or replace function public.cc_rate(r int, opp int, score numeric, n int) returns int
 language sql immutable as $$
