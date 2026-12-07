@@ -1,0 +1,25 @@
+# Every day at 03:00 Dubai time: add 20 new puzzles to each level (from tools/puzzle-pool.json, Lichess puzzles).
+name: Daily puzzles
+on:
+  schedule:
+    - cron: '0 23 * * *'   # 23:00 UTC = 03:00 Dubai
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Add today's puzzles
+        run: node tools/add-daily-puzzles.js 20
+      - name: Save
+        run: |
+          git config user.name "Daily puzzles"
+          git config user.email "actions@users.noreply.github.com"
+          git add puzzles-extra.js tools/puzzle-pool-state.json
+          git diff --cached --quiet || git commit -m "Daily puzzles: 20 new puzzles per level"
+          git push

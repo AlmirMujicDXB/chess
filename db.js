@@ -91,7 +91,7 @@
   // Puzzle ids of Level 1 (all, or one set); falls back to the known ids if puzzles-data.js isn't loaded
   function setIds(set) {
     const P = window.PUZZLES;
-    if (P) return P.filter(p => p.level === 1 && (!set || p.set === set)).map(p => p.id);
+    if (P) return P.filter(p => p.level === 1 && p.id < 1000 && (!set || p.set === set)).map(p => p.id);   // the club's own Level 1 (not the daily extra sets)
     const all = Array.from({ length: 27 }, (_, i) => 100 + i);
     return set === 'Set A' ? all.slice(0, 9) : all;
   }

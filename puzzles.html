@@ -149,12 +149,12 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612070609"></script>
-<script src="db.js?v=202612070609"></script>
-<script src="live.js?v=202612070609"></script>
-<script src="engine.js?v=202612070609"></script>
-<script src="share.js?v=202612070609"></script>
-<script src="puzzles-data.js?v=202612070609"></script>
+<script src="supabase-config.js?v=202612070809"></script>
+<script src="db.js?v=202612070809"></script>
+<script src="live.js?v=202612070809"></script>
+<script src="engine.js?v=202612070809"></script>
+<script src="share.js?v=202612070809"></script>
+<script src="puzzles-data.js?v=202612070809"></script><script src="puzzles-extra.js?v=202612070809"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -207,7 +207,11 @@ function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='statu
 // A puzzle opens once the one before it (in the whole list) is solved; solved puzzles can always be replayed
 // The coach's own account (Almir) can open every puzzle; everyone else unlocks them one at a time.
 const ALL_OPEN=student.trim().toLowerCase()==='almir';
-const unlocked=i=>ALL_OPEN||i===0||solvedSet.has(PUZZLES[i].id)||solvedSet.has(PUZZLES[i-1].id);
+// a puzzle opens when the one before it in the same level is solved; a level's first puzzle opens when the last
+// of the club's own puzzles of the level before is solved (new daily sets never lock the next level)
+const prevInLevel=i=>{for(let k=i-1;k>=0;k--)if(PUZZLES[k].level===PUZZLES[i].level)return k;return -1};
+const unlocked=i=>{if(ALL_OPEN||i===0||solvedSet.has(PUZZLES[i].id))return true;const k=prevInLevel(i);if(k>=0)return solvedSet.has(PUZZLES[k].id);
+ const before=PUZZLES.slice(0,i).filter(p=>p.id<1000);const last=before[before.length-1];return !last||solvedSet.has(last.id)};
 const firstOpen=()=>{let i=0;while(i<PUZZLES.length-1&&solvedSet.has(PUZZLES[i].id))i++;return i};
 function renderNav(){$('prevBtn').disabled=cur===0;const nx=$('nextBtn'),last=cur===PUZZLES.length-1;nx.disabled=last||!unlocked(cur+1);
  nx.textContent=last?'Last puzzle':unlocked(cur+1)?'Next →':'🔒 Solve to unlock next'}
