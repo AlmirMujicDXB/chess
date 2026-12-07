@@ -130,6 +130,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .pbusy{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:light-dark(#eef3ee,#1f2f26);color:var(--mute);white-space:nowrap}.pbusy.t{background:#fff1cf;color:#8a6100}
 .tnote{padding:12px 14px;border-radius:12px;background:#fff6df;border:1px solid #e3c27a;color:#5a3d00;font-size:14px;margin-bottom:12px}.tnote a{color:#1f6b45;font-weight:800}
 .rtg{font-weight:800;font-size:.85em;color:var(--mute);white-space:nowrap}
+.rev h3{margin:0 0 8px;font-size:17px}.revBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.revBar i{display:block;height:100%;width:0;background:#1f6b45;transition:width .3s}
+.accRow{display:flex;gap:10px;margin-bottom:6px}.accRow div{flex:1;background:var(--soft);border-radius:10px;padding:8px 10px;text-align:center}.accRow b{display:block;font-size:24px}.accRow small{color:var(--mute);font-size:12px}
+.rev .good{margin:6px 0;font-weight:700;color:#1f6b45}.mrow{border-top:1px solid var(--line)}.mbtn{all:unset;cursor:pointer;display:block;width:100%;padding:8px 2px;font-size:14px;line-height:1.4}.mbtn .best{color:#1f6b45}
+.mtag{display:inline-block;min-width:24px;text-align:center;font-weight:900;border-radius:6px;padding:0 4px;margin-right:6px;color:#fff;background:#e08e0b}.mtag.blunder{background:#c0392b}.mtag.inaccuracy{background:#8a978f}
+.mshow{padding:4px 0 10px}.mshow p{font-size:13px;margin:6px 0 0}.lg{font-weight:800}.lg.r{color:#c0392b}.lg.g{color:#1f6b45}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:260px;aspect-ratio:1;border-radius:6px;overflow:hidden}.msq{position:relative}.msq.l{background:#f0d9b5}.msq.d{background:#b58863}.msq img{width:100%;height:100%;display:block}.msq.bad{box-shadow:inset 0 0 0 3px #c0392b}.msq.good{box-shadow:inset 0 0 0 3px #1f9d55}
 </style>
 </head>
 <body>
@@ -166,6 +172,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </div>
   <div class="panel">
    <div class="status" id="status"></div>
+   <div class="card rev" id="revBox" hidden></div>
    <div class="card" style="padding:14px"><div class="moves" id="moves"></div></div>
    <div class="btns">
     <button class="btn ghost" id="lobbyBtn">← Game room</button>
@@ -180,11 +187,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612070809"></script>
-<script src="db.js?v=202612070809"></script>
-<script src="engine.js?v=202612070809"></script>
-<script src="bot.js?v=202612070809"></script>
-<script src="share.js?v=202612070809"></script>
+<script src="supabase-config.js?v=202612070855"></script>
+<script src="db.js?v=202612070855"></script>
+<script src="engine.js?v=202612070855"></script><script src="sf.js?v=202612070855"></script>
+<script src="bot.js?v=202612070855"></script>
+<script src="share.js?v=202612070855"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -259,7 +266,7 @@ function renderLobby(){
   $('results').innerHTML='<div class="hsum"><span class="w"><b>'+cnt.win+'</b> won</span><span class="d"><b>'+cnt.draw+'</b> drawn</span><span class="l"><b>'+cnt.loss+'</b> lost</span><span class="p"><b>'+(pts>=0?'+':'')+pts+'</b> points</span></div>'+
    done.map(g=>{const o=P(opp(g)),r=outcome(g),mv=Math.ceil((g.moves||[]).length/2),white=g.white===myId,p=gPts(g);
     return '<div class="hrow"><span class="hres '+r+(CC.isShortDraw(g)?' short':'')+'">'+(r==='win'?'Won':r==='draw'?(CC.isShortDraw(g)?'Draw −500':'Draw'):'Lost')+'</span>'+av(o)+
-     '<div class="htx"><b>vs '+esc(o.name)+'</b><small><span class="hdot '+(white?'w':'b')+'" title="'+(white?'You played White':'You played Black')+'"></span>'+(white?'White':'Black')+' · '+(reasonText(g.reason)||'finished')+' · '+mv+' move'+(mv===1?'':'s')+(g.minutes?' · '+g.minutes+' min':'')+'</small><small>'+when(g.updated)+'</small></div>'+
+     '<div class="htx"><b>vs '+esc(o.name)+'</b><small><span class="hdot '+(white?'w':'b')+'" title="'+(white?'You played White':'You played Black')+'"></span>'+(white?'White':'Black')+' · '+(reasonText(g.reason)||'finished')+' · '+mv+' move'+(mv===1?'':'s')+(g.minutes?' · '+g.minutes+' min':'')+'</small><small>'+when(g.updated)+(g.review&&g.review.acc&&g.review.acc[white?'w':'b']!=null?' · 🎯 '+g.review.acc[white?'w':'b']+'% accuracy':'')+'</small></div>'+
      '<span class="hpts'+(p<0?' neg':'')+'">'+(p>0?'+'+p:p<0?'−'+(-p):'0')+'</span><button class="btn ghost hview" data-view="'+g.id+'" aria-label="View the game against '+esc(o.name)+'">View</button></div>'}).join('')}
  if(!document.hidden)document.title='Play a Friend · Kids Chess Club';
 }
@@ -356,13 +363,13 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
  $('moves').innerHTML=out.length?out.join(' '):'<span>No moves yet. White starts!</span>';
  const st=$('status');const o=P(opp(g)).name;
  {let tb=$('tBanner');if(g.tid){if(!tb){tb=document.createElement('div');tb.id='tBanner';tb.className='tBanner';st.parentNode.insertBefore(tb,st)}
-   tb.innerHTML='🏆 Sunday tournament · Round '+(g.round||1)+(g.status==='finished'?' · <a href="index.html#tour">See the tournament table</a>':'')+(nextT&&nextT.id!==g.id?'<a class="tNext" href="play.html?game='+nextT.id+'">▶ Round '+nextT.round+' is ready: play now!</a>':'')}
+   tb.innerHTML='🏆 Tournament · Round '+(g.round||1)+(g.status==='finished'?' · <a href="index.html#tour">See the tournament table</a>':'')+(nextT&&nextT.id!==g.id?'<a class="tNext" href="play.html?game='+nextT.id+'">▶ Round '+nextT.round+' is ready: play now!</a>':'')}
   else if(tb)tb.remove()}
  if(g.status==='finished'){st.className='status';st.textContent='Game over: '+(outcome(g)==='win'?'you won! 🏆':outcome(g)==='draw'?'it\'s a draw 🤝':o+' won')+(g.reason?' ('+reasonText(g.reason)+')':'')}
  else if(myTurn()){st.className='status '+(inCheck(pos)?'chk':'my');st.textContent=inCheck(pos)?'⚠️ Check! Your king is attacked. Save it!':'Your turn! Make a move.'}
  else{st.className='status';st.textContent='Waiting for '+o+' to move…'}
  $('resignBtn').hidden=g.status!=='active';$('resignBtn').textContent='Resign';delete $('resignBtn').dataset.sure;
- renderSides();maybeBot()}
+ renderSides();maybeBot();renderReview()}
 
 $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if(!q||!G||sending)return;const s=+q.dataset.sq;
  if(!myTurn())return;const pos=G.pos;
@@ -422,6 +429,34 @@ function gameShare(g){const w=P(g.white).name,b=P(g.black).name,s=G.sans||[];
  gameInfo={text,url,card:{title:res.replace(/^Result: /,''),sub:'⚪ '+w+' vs ⚫ '+b,lines:pgn?['Moves: '+pgn.trim()]:[],board:G.pos?G.pos.b:null,fen:G.pos?null:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',last:G.last?[G.last.from,G.last.to]:null,flip:G.color==='b'}};
  return 'https://wa.me/?text='+encodeURIComponent(text+' '+url)}
 let gameInfo=null,prepGame=null;
+// ---------- game review: Stockfish checks every move of a finished game ----------
+var REV={id:null,busy:false,data:null,open:-1};
+const KIND_TXT={missedMate:'You had a checkmate here!',walkedIntoMate:'This move let your opponent checkmate.',material:''};
+function miniBoard(fen,marks,flip){const pos=parseFEN(fen);let h='<div class="mini">';
+ for(let k=0;k<64;k++){const s=flip?63-k:k,r=s>>3,f=s&7;let cls='msq '+((r+f)%2?'d':'l');const mk=marks.find(m=>m.sq===s);if(mk)cls+=' '+mk.c;
+  const p=pos.b[s];h+='<div class="'+cls+'">'+(p?'<img src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg" alt="">':'')+'</div>'}
+ return h+'</div>'}
+const sqIx=u=>(8-+u[1])*8+'abcdefgh'.indexOf(u[0]);
+function renderReview(){const box=$('revBox');if(!box)return;const g=G&&G.data;
+ if(!g||g.status!=='finished'||(g.moves||[]).length<4||!window.CCSF){box.hidden=true;return}
+ box.hidden=false;
+ if(REV.id!==g.id){REV={id:g.id,busy:false,data:g.review||null,open:-1}}
+ const R=REV.data,mine=G.color,o=P(opp(g)).name;
+ if(!R){if(!REV.busy){REV.busy=true;box.innerHTML='<h3>🔍 Game review</h3><p class="muted" id="revProg">Stockfish is checking every move… 0%</p><div class="revBar"><i id="revBarI"></i></div>';runReview(g)}return}
+ const my=R.acc[mine],th=R.acc[mine==='w'?'b':'w'],ms=R.mistakes.filter(m=>m.side===mine).slice(0,3);
+ let h='<h3>🔍 Game review</h3><div class="accRow"><div><b>'+(my==null?'–':my+'%')+'</b><small>Your accuracy</small></div><div><b>'+(th==null?'–':th+'%')+'</b><small>'+esc(o)+'</small></div></div>';
+ h+=!ms.length?'<p class="good">🌟 No big mistakes. Great game!</p>':'<p class="muted" style="margin:6px 0">Your biggest '+(ms.length>1?ms.length+' mistakes':'mistake')+':</p>'+ms.map((m,i)=>{const n=Math.floor(m.ply/2)+1;
+  return '<div class="mrow'+(REV.open===i?' on':'')+'"><button type="button" class="mbtn" data-rev="'+i+'"><span class="mtag '+m.type+'">'+(m.type==='blunder'?'??':m.type==='mistake'?'?':'?!')+'</span>Move '+n+': you played <b>'+esc(m.playedSan)+'</b>. Better was <b class="best">'+esc(m.bestSan)+'</b></button>'+
+   (REV.open===i?'<div class="mshow">'+miniBoard(m.fen,[{sq:sqIx(m.played),c:'bad'},{sq:sqIx(m.played.slice(2,4)),c:'bad'},{sq:sqIx(m.best),c:'good'},{sq:sqIx(m.best.slice(2,4)),c:'good'}],mine==='b')+'<p>'+(KIND_TXT[m.kind]||'')+' <span class="lg r">red</span> = your move · <span class="lg g">green</span> = better move</p></div>':'')+'</div>'}).join('');
+ box.innerHTML=h}
+async function runReview(g){let R=null;try{R=await CCSF.review(g.moves,null,(d,t)=>{const p=Math.round(d/t*100),e=$('revProg'),b=$('revBarI');if(e)e.textContent='Stockfish is checking every move… '+p+'%';if(b)b.style.width=p+'%'},10)}catch(e){}
+ if(!G||!G.data||G.data.id!==g.id)return;
+ if(!R){$('revBox').innerHTML='<h3>🔍 Game review</h3><p class="muted">The review could not run on this device. Try again later.</p>';return}
+ R.mistakes=R.mistakes.slice(0,12);R.by=myId;REV.data=R;G.data.review=R;
+ try{await CC.rpc('cc_save_review',{p_name:me,p_pin:pin,p_game:g.id,p_review:R})}catch(e){}
+ renderReview()}
+$('revBox').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(!b)return;const i=+b.dataset.rev;REV.open=REV.open===i?-1:i;renderReview()});
+
 function showEnd(g){const r=outcome(g),o=P(opp(g));
  const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
  const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';

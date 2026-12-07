@@ -115,36 +115,14 @@
   // ===== Kevin: Stockfish (free, open-source chess engine, GPL v3: https://github.com/official-stockfish/Stockfish ;
   // browser build stockfish.js 10.0.2 by nmrugg: https://github.com/nmrugg/stockfish.js), loaded from cdnjs in a web worker.
   // While it loads (first time can take ~15 s on a slow phone) or if it fails, Kevin uses the engine above.
-  const SF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.min.js';
-  let sf = null, sfReady = false, sfWait = null;
-  function warm() {
-    if (sf || typeof Worker === 'undefined') return;
-    try {
-      sf = new Worker(URL.createObjectURL(new Blob(['importScripts("' + SF_URL + '")'], { type: 'application/javascript' })));
-      sf.onmessage = e => { const l = String(e.data); if (l === 'readyok') sfReady = true; else if (l.startsWith('info') && sfWait) sfInfo(l); else if (l.startsWith('bestmove') && sfWait) { const w = sfWait; sfWait = null; w(); } };
-      sf.onerror = () => { sfReady = false; };
-      sf.postMessage('uci'); sf.postMessage('isready');
-    } catch (e) { sf = null; }
-  }
+  // The engine itself lives in sf.js (window.CCSF), shared with game review, hints and the evaluation bar.
+  const warm = () => { if (window.CCSF) CCSF.start(); };
+  const sfReady = () => !!(window.CCSF && CCSF.ready());
   // full-strength Stockfish, 6 best moves with scores; the level is chosen below (more reliable than Stockfish's own Skill Level)
-  let sfLines = {};
-  function sfMove(fen, depth, ms) {
-    return new Promise(res => {
-      if (!sfReady || sfWait) return res(null);
-      sfLines = {};
-      const t = setTimeout(() => { if (sfWait) { sfWait = null; try { sf.postMessage('stop'); } catch (e) {} } res(null); }, ms + 4000);
-      sfWait = () => { clearTimeout(t); res(Object.values(sfLines)); };
-      sf.postMessage('setoption name Skill Level value 20');
-      sf.postMessage('setoption name MultiPV value 6');
-      sf.postMessage('position fen ' + fen);
-      sf.postMessage('go depth ' + depth + ' movetime ' + ms);
-    });
-  }
-  function sfInfo(l) {   // "info depth 5 ... multipv 2 score cp -31 ... pv e2e4 e7e5"
-    const k = / multipv (\d+)/.exec(l), sc = / score (cp|mate) (-?\d+)/.exec(l), pv = / pv (\S+)/.exec(l), d = / depth (\d+)/.exec(l);
-    if (!k || !sc || !pv || / (lowerbound|upperbound)/.test(l)) return;
-    const v = sc[1] === 'mate' ? (+sc[2] > 0 ? MATE - +sc[2] : -MATE - +sc[2]) : +sc[2];
-    sfLines[k[1]] = { u: pv[1], s: v, d: +d[1] };
+  async function sfMove(fen, depth, ms) {
+    if (!sfReady()) return null;
+    const r = await CCSF.analyse(fen, { depth, multipv: 6, ms });
+    return r ? r.lines.map(x => ({ u: x.u, s: x.s, d: x.d })) : null;
   }
   const uciOf = m => { const f = s => 'abcdefgh'[s & 7] + (8 - (s >> 3)); return f(m.from) + f(m.to) + (m.promo ? String(m.promo).toLowerCase() : ''); };
   // Every practice player uses Stockfish once it has loaded. The Elo sets how deep it looks and how often it slips:
@@ -172,5 +150,5 @@
   }
   // a short "thinking" pause so it feels like a person
   const thinkMs = pos => 600 + Math.random() * 1800 + (pos.b.filter(Boolean).length < 12 ? 800 : 0);
-  window.CCBot = { BOTS, isBot, elo, setElo, START, FLOOR, pick, pickAsync, warm, thinkMs, sfState: () => (sfReady ? 'ready' : sf ? 'loading' : 'off') };
+  window.CCBot = { BOTS, isBot, elo, setElo, START, FLOOR, pick, pickAsync, warm, thinkMs, sfState: () => (sfReady() ? 'ready' : window.CCSF ? 'loading' : 'off') };
 })();
