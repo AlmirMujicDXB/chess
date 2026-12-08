@@ -290,13 +290,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612072219"></script>
-<script src="puzzles-data.js?v=202612072219"></script><script src="puzzles-extra.js?v=202612072219"></script>
-<script src="learn-data.js?v=202612072219"></script>
-<script src="db.js?v=202612072219"></script>
-<script src="share.js?v=202612072219"></script>
-<script src="engine.js?v=202612072219"></script>
-<script src="bot.js?v=202612072219"></script>
+<script src="supabase-config.js?v=202612081719"></script>
+<script src="puzzles-data.js?v=202612081719"></script><script src="puzzles-extra.js?v=202612081719"></script>
+<script src="learn-data.js?v=202612081719"></script>
+<script src="db.js?v=202612081719"></script>
+<script src="share.js?v=202612081719"></script>
+<script src="engine.js?v=202612081719"></script>
+<script src="bot.js?v=202612081719"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -452,18 +452,20 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-photo]')
  const byPts=[...rows].sort((a,c)=>c.points-a.points),rank=byPts.findIndex(x=>x.name===p.name)+1;
  const text='♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')';
  const ready=photoCache[p.name]?Promise.resolve(photoCache[p.name]):progressPhoto(p).then(g=>(photoCache[p.name]=g));
- const phone=matchMedia('(pointer:coarse)').matches;
+ const ua=navigator.userAgent,phone=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  // Phones: the share menu is the only way to attach a photo (WhatsApp is in that menu)
  if(phone&&navigator.canShare){
-  if(photoCache[p.name]){const g=photoCache[p.name];if(navigator.canShare({files:[g.file]})){navigator.share({files:[g.file],text:g.text}).catch(x=>{if(!x||x.name!=='AbortError')toast('Sharing did not work. Try again.')});return}}
+  if(photoCache[p.name]){const g=photoCache[p.name];if(navigator.canShare({files:[g.file]})){navigator.share({files:[g.file]}).catch(x=>{if(!x||x.name!=='AbortError')toast('Sharing did not work. Try again.')});return}}
   b.textContent='Preparing photo…';ready.then(()=>{b.textContent='📷 Tap again to share'}).catch(()=>{b.textContent='📷 Share as photo';toast('Could not make the photo.')});return}
  // Computers: copy the photo first (the page must still be in front), then open the WhatsApp chat like "Share as text" and paste it
- const openWA=()=>{if(!window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(text),'_blank','noopener'))location.href='https://wa.me/'+wa+'?text='+encodeURIComponent(text)};
+ const waUrl='https://wa.me/'+wa+'?text='+encodeURIComponent(text);
  const save=()=>ready.then(g=>{const a=document.createElement('a');a.href=URL.createObjectURL(g.file);a.download=g.file.name;document.body.appendChild(a);a.click();a.remove();toast('📷 Photo downloaded. Drag it into the WhatsApp chat, then send.')});
  let job;
  try{job=navigator.clipboard&&window.ClipboardItem?navigator.clipboard.write([new ClipboardItem({'image/png':photoCache[p.name]?photoCache[p.name].file:ready.then(g=>g.file)})])
    .then(()=>toast('📷 Photo copied! In the WhatsApp chat, paste it (Ctrl+V or ⌘V) and send.')):Promise.reject()}catch(x){job=Promise.reject(x)}
- job.catch(()=>save()).finally(openWA);
+ // open WhatsApp right away, while the click still counts (a late window.open is blocked, and 'noopener' made it look blocked)
+ const w=window.open(waUrl,'_blank');if(w){try{w.opener=null}catch(x){}}else toast('Allow pop-ups for this site, or open WhatsApp yourself and paste the photo.');
+ job.catch(()=>save());
 });
 // Prepare each student's photo in the background so "Share as photo" is instant
 function prepPhotos(){let i=0;const next=()=>{const p=rows[i++];if(!p||!window.CCShare)return;if(photoCache[p.name])return next();
