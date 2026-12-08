@@ -153,6 +153,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .ttab td{padding:6px;border-top:1px solid var(--line)}.ttab td.n{text-align:right;font-variant-numeric:tabular-nums}
 .rnd h3{font-size:15px;margin:12px 0 4px}
 /* replay viewer */
+#phDlg{border:0;border-radius:18px;padding:0;max-height:94vh;overflow:auto;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}#phDlg::backdrop{background:rgba(0,0,0,.45)}.phw{padding:18px 20px;display:grid;gap:10px}.phw h3{margin:0;font-size:18px}.phw img{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;border:1px solid var(--line,#dde3dc);min-height:120px;background:#f3f5f2}.phw p{margin:0;font-weight:700}.phb{display:flex;flex-wrap:wrap;gap:8px}.phb a,.phb button{border:1px solid var(--line,#dde3dc);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}.phb a.wa{background:#1f6b45;color:#fff;border-color:#1f6b45}
 #viewer{border:0;border-radius:18px;padding:0;max-width:min(940px,96vw);width:100%;background:var(--card);color:var(--ink)}
 #viewer::backdrop{background:rgba(10,20,14,.6)}
 .vw{padding:16px}.vhead{display:flex;align-items:center;gap:10px}.vhead b{font-size:18px}.vx{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
@@ -280,6 +281,12 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
    <div class="ovgrid tr2"><div class="card"><h2>Sunday tournaments</h2><div id="trList"></div></div><div class="card" id="trDetail"><p class="muted">Pick a tournament.</p></div></div>
   </div>
  </section>
+ <dialog id="phDlg" aria-label="Send the photo on WhatsApp"><div class="phw">
+  <h3 id="phT">Send the photo on WhatsApp</h3>
+  <img id="phImg" alt="Progress photo" draggable="true">
+  <p id="phS">Preparing the photo…</p>
+  <div class="phb"><a id="phWA" class="wa" target="_blank" rel="noopener">💬 Open WhatsApp chat</a><button type="button" id="phCopy">📋 Copy again</button><a id="phDl" download>⬇️ Download</a><button type="button" id="phX">Close</button></div>
+ </div></dialog>
  <dialog id="viewer" aria-label="Game replay"><div class="vw">
   <div class="vhead"><b id="vTitle"></b><button type="button" class="vx" id="vClose" aria-label="Close">✕</button></div>
   <div class="vsub" id="vSub"></div>
@@ -290,13 +297,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612081719"></script>
-<script src="puzzles-data.js?v=202612081719"></script><script src="puzzles-extra.js?v=202612081719"></script>
-<script src="learn-data.js?v=202612081719"></script>
-<script src="db.js?v=202612081719"></script>
-<script src="share.js?v=202612081719"></script>
-<script src="engine.js?v=202612081719"></script>
-<script src="bot.js?v=202612081719"></script>
+<script src="supabase-config.js?v=202612081744"></script>
+<script src="puzzles-data.js?v=202612081744"></script><script src="puzzles-extra.js?v=202612081744"></script>
+<script src="learn-data.js?v=202612081744"></script>
+<script src="db.js?v=202612081744"></script>
+<script src="share.js?v=202612081744"></script>
+<script src="engine.js?v=202612081744"></script>
+<script src="bot.js?v=202612081744"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -457,16 +464,17 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-photo]')
  if(phone&&navigator.canShare){
   if(photoCache[p.name]){const g=photoCache[p.name];if(navigator.canShare({files:[g.file]})){navigator.share({files:[g.file]}).catch(x=>{if(!x||x.name!=='AbortError')toast('Sharing did not work. Try again.')});return}}
   b.textContent='Preparing photo…';ready.then(()=>{b.textContent='📷 Tap again to share'}).catch(()=>{b.textContent='📷 Share as photo';toast('Could not make the photo.')});return}
- // Computers: copy the photo first (the page must still be in front), then open the WhatsApp chat like "Share as text" and paste it
+ // Computers: show the photo in a small window, copy it while this page has focus, and give a normal link to the WhatsApp chat
  const waUrl='https://wa.me/'+wa+'?text='+encodeURIComponent(text);
- const save=()=>ready.then(g=>{const a=document.createElement('a');a.href=URL.createObjectURL(g.file);a.download=g.file.name;document.body.appendChild(a);a.click();a.remove();toast('📷 Photo downloaded. Drag it into the WhatsApp chat, then send.')});
- let job;
- try{job=navigator.clipboard&&window.ClipboardItem?navigator.clipboard.write([new ClipboardItem({'image/png':photoCache[p.name]?photoCache[p.name].file:ready.then(g=>g.file)})])
-   .then(()=>toast('📷 Photo copied! In the WhatsApp chat, paste it (Ctrl+V or ⌘V) and send.')):Promise.reject()}catch(x){job=Promise.reject(x)}
- // open WhatsApp right away, while the click still counts (a late window.open is blocked, and 'noopener' made it look blocked)
- const w=window.open(waUrl,'_blank');if(w){try{w.opener=null}catch(x){}}else toast('Allow pop-ups for this site, or open WhatsApp yourself and paste the photo.');
- job.catch(()=>save());
+ const d=$('phDlg'),st=$('phS');$('phT').textContent='Send '+p.name+"'s photo on WhatsApp";$('phWA').href=waUrl;$('phImg').removeAttribute('src');$('phDl').removeAttribute('href');st.textContent='Preparing the photo…';
+ if(!d.open)d.showModal();
+ const copy=()=>{let job;try{job=navigator.clipboard&&window.ClipboardItem?navigator.clipboard.write([new ClipboardItem({'image/png':photoCache[p.name]?photoCache[p.name].file:ready.then(g=>g.file)})]):Promise.reject()}catch(x){job=Promise.reject(x)}
+  return job.then(()=>{st.textContent='✅ Photo copied. Open the WhatsApp chat, click in the message box, press Ctrl+V (⌘V on Mac) and send.'})
+   .catch(()=>{st.textContent='Copying did not work here. Drag the photo into the WhatsApp chat, or download it and attach it.'})};
+ copy();$('phCopy').onclick=copy;
+ ready.then(g=>{const u=URL.createObjectURL(g.file);$('phImg').src=u;$('phDl').href=u;$('phDl').download=g.file.name}).catch(()=>{st.textContent='Could not make the photo. Try again.'});
 });
+$('phX').onclick=()=>$('phDlg').close();
 // Prepare each student's photo in the background so "Share as photo" is instant
 function prepPhotos(){let i=0;const next=()=>{const p=rows[i++];if(!p||!window.CCShare)return;if(photoCache[p.name])return next();
  progressPhoto(p).then(g=>{photoCache[p.name]=g}).catch(()=>{}).finally(()=>setTimeout(next,150))};setTimeout(next,800)}
