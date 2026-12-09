@@ -195,6 +195,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .ovc{padding:16px 18px}.ovh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ovh h2{margin:0;font-size:19px}.ovh .small{margin:0}
 .ovcol{display:flex;flex-direction:column;gap:18px}.ovcol .card{margin:0}
 .otw{overflow-x:auto}
+.dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dnav button{border:1px solid var(--line,#dde3dc);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.dnav button:disabled{opacity:.35;cursor:default}.dnav b{min-width:150px;text-align:center}.dcp{margin-left:6px}.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dsum span{background:#e8f2ec;color:#1f6b45;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}.dtb td small{color:var(--mute,#6b7a70);font-weight:600}
 .otb{width:100%;border-collapse:collapse;font-size:14px}
 .otb th{text-align:left;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
 .otb td{padding:8px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
@@ -237,6 +238,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="ov">
   <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
   <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
+  <div class="card ovc" id="dayCard"><div class="ovh"><h2>📅 Daily report</h2><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">◀</button><b id="dDate"></b><button type="button" id="dNext" aria-label="Next day">▶</button><button type="button" id="dCopy" class="dcp">📋 Copy for WhatsApp</button></span></div><div id="dSum" class="dsum"></div><div class="otw" id="dTbl"></div><p class="muted small" id="dAway" style="margin-top:10px"></p></div>
   <details class="card ovc wbn" id="wbn"><summary class="ovh"><h2>🧭 What to build next</h2><span class="muted small" id="wbnSum">how far the furthest students got in each part of the site</span><span class="wbnTog" aria-hidden="true">▾</span></summary><div id="ovFocus"></div><div class="otw" id="ovCov"></div></details>
   <div class="ovgrid">
    <div class="card ovc"><div class="ovh"><h2>Club activity · last 14 days</h2></div><div class="otw" id="ovAct"></div></div>
@@ -297,13 +299,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612081744"></script>
-<script src="puzzles-data.js?v=202612081744"></script><script src="puzzles-extra.js?v=202612081744"></script>
-<script src="learn-data.js?v=202612081744"></script>
-<script src="db.js?v=202612081744"></script>
-<script src="share.js?v=202612081744"></script>
-<script src="engine.js?v=202612081744"></script>
-<script src="bot.js?v=202612081744"></script>
+<script src="supabase-config.js?v=202612092028"></script>
+<script src="puzzles-data.js?v=202612092028"></script><script src="puzzles-extra.js?v=202612092028"></script>
+<script src="learn-data.js?v=202612092028"></script>
+<script src="db.js?v=202612092028"></script>
+<script src="share.js?v=202612092028"></script>
+<script src="engine.js?v=202612092028"></script>
+<script src="bot.js?v=202612092028"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -505,6 +507,45 @@ async function loadExtra(){
 
 // ---------- overview ----------
 
+// ===== Daily report: what each student did on one day (Dubai time) =====
+let DOFF=0,DTXT='';
+const dubaiMid=off=>{const d=new Date(Date.now()+4*36e5);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()+off);return d}; // midnight in Dubai, as a UTC date
+async function renderDaily(){
+ const d0=dubaiMid(DOFF),from=new Date(d0.getTime()-4*36e5),to=new Date(from.getTime()+864e5),day=d0.toISOString().slice(0,10);
+ $('dDate').textContent=DOFF===0?'Today':DOFF===-1?'Yesterday':d0.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+ $('dNext').disabled=DOFF>=0;$('dTbl').innerHTML='<p class="muted">Loading…</p>';
+ const q=(t)=>CC.read(t).catch(e=>{console.warn('daily',e);return[]});
+ const iso=x=>x.toISOString();
+ const [ev,ex,ac]=await Promise.all([
+  q('events?select=player,kind,ref,points,at&at=gte.'+iso(from)+'&at=lt.'+iso(to)+'&order=at.asc&limit=5000'),
+  q('extra_points?select=player,key,pts,at&at=gte.'+iso(from)+'&at=lt.'+iso(to)),
+  q('activity?select=player,seconds&day=eq.'+day)]);
+ const R=rows.map(p=>{const id=CC.idOf(p.name),E=ev.filter(e=>e.player===id),X=ex.filter(e=>e.player===id);
+  const pz=E.filter(e=>e.kind==='puzzle'),ls=E.filter(e=>e.kind==='lesson'&&!/^g/.test(e.ref||'')),fm=E.filter(e=>e.kind==='lesson'&&/^g/.test(e.ref||'')),tr=E.filter(e=>e.kind==='memory'||e.kind==='race');
+  const gm=GAMES.filter(g=>g.status==='finished'&&(g.white===id||g.black===id)&&(g.moves||[]).length>=2&&Date.parse(g.updated)>=from&&Date.parse(g.updated)<to);
+  let w=0,dr=0,l=0;gm.forEach(g=>{const me=g.white===id?'1-0':'0-1';g.result===me?w++:g.result==='1/2-1/2'?dr++:l++});
+  const vis=E.filter(e=>e.kind==='visit'),first=E.length?E[0].at:null,sec=(ac.find(a=>a.player===id)||{}).seconds||0;
+  const sum=a=>a.reduce((t,e)=>t+(+e.points||+e.pts||0),0);
+  const pts=sum(pz)+sum(ls)+sum(fm)+sum(tr)+sum(X)+w*200+dr*100+l*50;
+  const did=pz.length+ls.length+fm.length+tr.length+X.length+gm.length;
+  return {p,first,sec,pz:pz.length,ls:ls.length,fm:fm.length,tr:tr.length,x:X.length,w,dr,l,g:gm.length,pts,did,came:!!first||did>0||sec>0}});
+ const act=R.filter(r=>r.did>0).sort((a,b)=>b.pts-a.pts),only=R.filter(r=>r.came&&!r.did),away=R.filter(r=>!r.came);
+ const pl=(n,w)=>n+' '+w+(n===1?'':'s'),T=k=>act.reduce((t,r)=>t+r[k],0),tm=s=>s>=60?Math.round(s/60)+' min':s?'<1 min':'–',hm=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'}):'–';
+ $('dSum').innerHTML=[(act.length+only.length)+' came',act.length+' trained',pl(T('pz'),'puzzle'),pl(T('ls'),'lesson'),pl(T('g'),'game'),pl(T('x')+T('tr'),'practice task')].map(t=>'<span>'+t+'</span>').join('');
+ $('dTbl').innerHTML=act.length||only.length?'<table class="otb dtb"><thead><tr><th>#</th><th>Student</th><th class="num">First seen</th><th class="num">Game room</th><th class="num">🧩 Puzzles</th><th class="num">📚 Lessons</th><th class="num">⚔️ Games</th><th class="num">🎯 Practice</th><th class="num">⭐ Points</th></tr></thead><tbody>'+
+  act.concat(only).map((r,i)=>'<tr><td>'+(r.did?i+1:'')+'</td><td><b>'+esc(r.p.name)+'</b>'+(r.did?'':' <small>looked around only</small>')+'</td><td class="num">'+hm(r.first)+'</td><td class="num">'+tm(r.sec)+'</td><td class="num">'+(r.pz||'–')+'</td><td class="num">'+(r.ls||'–')+(r.fm?' <small>+'+r.fm+' famous</small>':'')+'</td><td class="num">'+(r.g?r.w+'W '+r.dr+'D '+r.l+'L':'–')+'</td><td class="num">'+((r.x+r.tr)||'–')+'</td><td class="num"><b>'+(r.pts?'+'+r.pts:'–')+'</b></td></tr>').join('')+'</tbody></table>'
+  :'<p class="muted">Nobody trained on this day yet.</p>';
+ $('dAway').textContent=away.length?'Did not come: '+away.map(r=>r.p.name).join(', '):'Everyone came! 🎉';
+ const lbl=DOFF===0?'today':DOFF===-1?'yesterday':'on '+$('dDate').textContent;
+ DTXT='♟️ *Kids Chess Club: daily report* ('+d0.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+')\n\n'+
+  (act.length?act.map((r,i)=>(i<3?['🥇','🥈','🥉'][i]:'✅')+' *'+r.p.name+'*: '+[r.pz&&pl(r.pz,'puzzle'),r.ls&&pl(r.ls,'lesson'),r.fm&&pl(r.fm,'famous game'),r.g&&pl(r.g,'game')+' ('+r.w+' won)',(r.x+r.tr)&&pl(r.x+r.tr,'practice task')].filter(Boolean).join(', ')+' · +'+r.pts+' points').join('\n'):'Nobody trained '+lbl+'.')+
+  '\n\n🧩 Club total '+lbl+': '+pl(T('pz'),'puzzle')+', '+pl(T('ls'),'lesson')+', '+pl(T('g'),'game')+'.'+
+  (away.length?'\n\n🌱 We missed you '+lbl+': '+away.map(r=>r.p.name).join(', ')+'. 15 minutes tomorrow is a great start!':'\n\n🎉 Everyone trained '+lbl+'!')+'\n\nKeep it up! 💪 Coach Almir';
+}
+$('dPrev').onclick=()=>{DOFF--;renderDaily()};$('dNext').onclick=()=>{if(DOFF<0){DOFF++;renderDaily()}};
+$('dCopy').onclick=()=>{navigator.clipboard.writeText(DTXT).then(()=>toast('Daily report copied. Paste it in WhatsApp.'),()=>toast('Could not copy'))};
+
+
 // ===== What to build next: for every part of the site, how close the furthest students are to the end =====
 function renderCoverage(){
  {const d=$('wbn');if(d&&!d.dataset.init){d.dataset.init=1;try{d.open=localStorage.getItem('cc_wbn_open')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cc_wbn_open',d.open?'1':'0')}catch(e){}})}}
@@ -542,7 +583,7 @@ function renderCoverage(){
  $('ovCov').innerHTML='<table class="otb cov"><thead><tr><th>Part of the site</th><th class="num">Available</th><th>Furthest student</th><th class="num">Past 80%</th><th class="num">Finished</th><th class="num">Started</th><th>Status</th></tr></thead><tbody>'+
   A.map(x=>{const v=Math.round(pc(x)*100);return '<tr><td>'+x.icon+' <b>'+esc(x.area)+'</b><br><small class="muted">'+esc(x.section)+'</small></td><td class="num">'+x.total+'</td><td><span class="cvw"><span class="cvt"><i style="width:'+v+'%" class="'+(lvl(x)===3?'hot':lvl(x)===2?'mid':'')+'"></i></span><span>'+x.best.d+'/'+x.total+' · '+who(x)+'</span></span></td><td class="num">'+x.near+'</td><td class="num">'+x.fin+'</td><td class="num">'+x.started+' of '+n+'</td><td>'+badge(x)+'</td></tr>'}).join('')+'</tbody></table>';
 }
-function renderOverview(){if(!rows.length)return;try{renderCoverage()}catch(e){console.warn('coverage',e)}
+function renderOverview(){if(!rows.length)return;renderDaily().catch(e=>console.warn('daily',e));try{renderCoverage()}catch(e){console.warn('coverage',e)}
  const now=Date.now(),D=864e5,today0=Date.parse(dubaiDay(now)+'T00:00:00+04:00'),wk0=now-7*D;
  const days7=[];for(let i=6;i>=0;i--)days7.push(dubaiDay(now-i*D));
  const ids=new Set(rows.map(p=>CC.idOf(p.name)));
