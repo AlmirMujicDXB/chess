@@ -15,7 +15,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
-header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.homebtn svg{flex:none}
 header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
 header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 .wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
@@ -57,7 +60,7 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 </head>
 <body>
 <header>
- <a class="home" href="train.html">← Practice room</a>
+ <a class="homebtn" href="train.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Practice room</span></a>
  <h1>🎲 Fun chess games</h1>
  <p>New ways to play with the chess pieces. Just for fun: no points.</p>
 </header>

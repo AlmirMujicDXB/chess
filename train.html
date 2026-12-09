@@ -15,7 +15,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
-header .home{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.9;display:inline-block;margin-bottom:6px}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.homebtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.homebtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.homebtn svg{flex:none}
 header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
 header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 .wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
@@ -52,7 +55,8 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 .opt{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;text-decoration:none;font-family:Archivo,sans-serif}
 .opt b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt small{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt:hover{border-color:var(--green)}.opt.on{background:var(--green);border-color:var(--green);color:#fff}.opt.on small{color:#d7f0df}
-@media(max-width:820px){.opts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.opt{flex:0 0 150px;scroll-snap-align:start}}
+@media(max-width:820px){.opts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.opt{flex:0 0 150px;scroll-snap-align:start}.opt b{white-space:normal;overflow:visible;text-overflow:unset}}
+.opts.more::after{content:"";position:sticky;right:0;flex:none;width:52px;min-width:52px;margin-left:-52px;align-self:stretch;pointer-events:none;z-index:2;scroll-snap-align:none;background:linear-gradient(90deg,transparent,var(--bg))}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.ptabs button{font:800 15px Archivo,sans-serif;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.ptabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .tabNote{font-size:13px;color:var(--mute);margin:0 0 8px}
 .opt{position:relative}.opt.done::after{content:"✓";position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1300;font-size:12px;font-weight:900;display:grid;place-items:center}
@@ -65,7 +69,7 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
 </head>
 <body>
 <header>
- <a class="home" href="index.html">← Home</a>
+ <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a>
  <h1>Practice room</h1>
  <p>Endgames, the bot ladder, daily challenges, board vision and fun games. Finish something new for a few bonus points!</p>
 </header>
@@ -142,7 +146,8 @@ function tiles(){const st=k=>{const p=PROG[k];return p&&p.stars?' '+'⭐'.repeat
   '<a class="opt" href="famous.html?guess=1"><b>🎯 Guess the move</b><small>Play like a champion</small></a>'+
   '<button class="opt'+(S&&S.mode==='mistake'?' on':'')+'" data-k="mistakes"><b>🔁 From my mistakes</b><small>Replay your own games</small></button>';
  if(TAB==='fun')t='<a class="opt" href="antichess.html"><b>🔄 Antichess</b><small>Lose all your pieces</small></a><a class="opt" href="fun.html?g=pawnwars"><b>♟ Pawn wars</b><small>First to make a queen</small></a><a class="opt" href="fun.html?g=kingcap"><b>👑 Capture the king</b><small>No check, take the king</small></a><a class="opt" href="fun.html?g=queenpawns"><b>♛ Queen vs pawns</b><small>Take all 8 pawns</small></a><a class="opt" href="fun.html?g=knight"><b>♞ Knight\'s tour</b><small>Visit every square</small></a>';
- $('opts').innerHTML=t;$('tabNote').textContent=NOTES[TAB];document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB))}
+ $('opts').innerHTML=t;$('tabNote').textContent=NOTES[TAB];document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));edgeHint($('opts'))}
+function edgeHint(el){if(!el)return;if(!el._hint){el._hint=()=>el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>16);el.addEventListener('scroll',el._hint,{passive:true});addEventListener('resize',el._hint)}el._hint()}
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;store.set('cc_prac_tab',TAB);tiles()});
 // ---------- one game on the board ----------
 let S=null,opp=store.get('cc_train_opp')||'kevin',flipped=false,thinking=false;
