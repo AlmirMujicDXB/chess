@@ -86,16 +86,16 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612092106"></script>
-<script src="db.js?v=202612092106"></script>
-<script src="engine.js?v=202612092106"></script>
+<script src="supabase-config.js?v=202612092109"></script>
+<script src="db.js?v=202612092109"></script>
+<script src="engine.js?v=202612092109"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const me=store.get('cc_student')||'';
 const G=new URLSearchParams(location.search).get('g')||'pawnwars';
 document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.g===G)a.classList.add('on')});
-const OPPS=[{id:'eric',n:'Eric',d:1,slip:.3},{id:'ranjith',n:'Ranjith',d:2,slip:.15},{id:'kevin',n:'Kevin',d:3,slip:.03},{id:'friend',n:'👫 A friend here'}];
+const OPPS=[{id:'eric',n:'🟢 Easy',d:1,slip:.3},{id:'ranjith',n:'🟠 Medium',d:2,slip:.15},{id:'kevin',n:'🔴 Hard',d:3,slip:.03},{id:'friend',n:'👫 A friend here'}];
 const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 // ---------- the two-player games ----------
 const GAMES={

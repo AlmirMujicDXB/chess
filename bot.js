@@ -1,9 +1,10 @@
-// Practice players Eric, Ranjith and Kevin: move choice. Each one adapts its level to each child (see bot_elo).
+// Computer opponents: move choice. The Practice room's Easy, Medium and Hard levels use the strengths kept under the old ids eric, ranjith and kevin (those players were removed from the club on 9 Dec 2026).
+// Each one adapts its level to each child (see bot_elo).
 // Uses engine.js (legal, makeMove, inCheck): a small alpha-beta search with piece-square tables. Runs on the page of the child who plays against them.
 (function () {
   // Practice players: the database says who they are (players.is_bot). Mujo, Mak and Almir are the coach's own accounts:
   // they play as practice players until the real person logs in, then they stop.
-  const BOTS = ['ranjith', 'eric', 'kevin', 'mujo', 'mak', 'almir'];
+  const BOTS = ['mujo', 'mak', 'almir'];
   async function loadBots() {
     try {
       if (!window.CC || !CC.online) return;
@@ -13,7 +14,8 @@
   }
   setTimeout(loadBots, 0); setInterval(loadBots, 60000);
   const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
-  const isBot = id => BOTS.includes(String(id || '').toLowerCase());
+  const RETIRED = ['eric', 'ranjith', 'kevin']; // old practice players: their past games still count for the children, but they are not players any more
+  const isBot = id => BOTS.includes(String(id || '').toLowerCase()) || RETIRED.includes(String(id || '').toLowerCase());
   // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
   // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
   const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 500, mak: 700, almir: 900 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 400, mak: 600, almir: 800 },
@@ -106,7 +108,7 @@
     if (e >= 800) return { depth: 2, noise: 40, slip: 0.16, win: 150, blunder: 0.03 };
     return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
   }
-  // tournament games: 30% weaker (Kevin about 910–1120, Ranjith 700–910, Eric 560–700)
+  // tournament games: 30% weaker
   const TOURNEY_FACTOR = 0.7;
   function pick(pos, id, opts) {
     const moves = legal(pos);

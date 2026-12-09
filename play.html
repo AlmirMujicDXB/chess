@@ -189,11 +189,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612092106"></script>
-<script src="db.js?v=202612092106"></script>
-<script src="engine.js?v=202612092106"></script><script src="sf.js?v=202612092106"></script>
-<script src="bot.js?v=202612092106"></script>
-<script src="share.js?v=202612092106"></script>
+<script src="supabase-config.js?v=202612092109"></script>
+<script src="db.js?v=202612092109"></script>
+<script src="engine.js?v=202612092109"></script><script src="sf.js?v=202612092109"></script>
+<script src="bot.js?v=202612092109"></script>
+<script src="share.js?v=202612092109"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -378,7 +378,7 @@ $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if
  if(sel>=0){const m=legal(pos).filter(x=>x.from===sel&&x.to===s);if(m.length){await play(m.find(x=>!x.promo||x.promo==='q'));return}}
  const p=pos.b[s];sel=p&&colorOf(p)===G.color&&sel!==s?s:-1;renderGame()});
 
-// Practice players (Ranjith, Eric, Kevin): when it is their turn, this page picks their move and sends it
+// Practice players (Mujo, Mak, Almir when away): when it is their turn, this page picks their move and sends it
 var botBusy=false;
 // ratings: a child's own; a practice player's level against me
 var MYLV={};async function loadMyLv(){if(!myId||!window.CCBot)return;try{(await CC.read('bot_elo?select=bot,elo&player=eq.'+encodeURIComponent(myId))).forEach(r=>{MYLV[r.bot]=r.elo;CCBot.setElo(r.bot,myId,r.elo)})}catch(e){}}

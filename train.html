@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* Practice room: play Eric, Ranjith or Kevin from any position, endgame drills, 3 hints a game. Nothing here counts for points. */
+/* Practice room: play the Easy, Medium or Hard computer from any position, endgame drills, 3 hints a game. Nothing here counts for points. */
 :root{color-scheme:light dark;
  --bg:light-dark(#eef3ee,#0f1a14);--card:light-dark(#fff,#18261e);--ink:light-dark(#14211a,#e8efe9);
  --mute:light-dark(#566a5d,#9fb3a6);--line:light-dark(#d3ded5,#2a3b31);--green:#1f6b45;--gold:#e3a72f;
@@ -96,10 +96,10 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612092106"></script>
-<script src="db.js?v=202612092106"></script>
-<script src="engine.js?v=202612092106"></script><script src="openings-data.js?v=202612092106"></script><script src="sf.js?v=202612092106"></script>
-<script src="bot.js?v=202612092106"></script>
+<script src="supabase-config.js?v=202612092109"></script>
+<script src="db.js?v=202612092109"></script>
+<script src="engine.js?v=202612092109"></script><script src="openings-data.js?v=202612092109"></script><script src="sf.js?v=202612092109"></script>
+<script src="bot.js?v=202612092109"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -118,9 +118,9 @@ const DRILLS=[
  {id:'rp',t:'♜ Rook vs pawn',s:'Win the pawn',d:'Stop the pawn with your rook, bring your king, and take it.',fen:'8/8/3K4/8/1pk5/8/8/7R w - - 0 1',goal:'take',st:[6,10,15]},
  {id:'qp',t:'♛ Queen vs pawn',s:'Stop the pawn',d:'Give checks to bring your king closer, then win the pawn and checkmate.',fen:'7Q/8/8/8/8/2K5/1p6/k7 w - - 0 1',goal:'mate',st:[10,15,22]}];
 const OPENINGS=window.OPENINGS||[];   // openings-data.js: the Opening school (openings.html)
-const LADDER=[{n:'Baby Eric',b:'eric',e:400,k:'🐣'},{n:'Little Eric',b:'eric',e:550,k:'🐥'},{n:'Eric',b:'eric',e:700,k:'🐤'},{n:'Young Ranjith',b:'ranjith',e:850,k:'🦊'},{n:'Ranjith',b:'ranjith',e:1000,k:'🐺'},
- {n:'Smart Ranjith',b:'ranjith',e:1150,k:'🦉'},{n:'Young Kevin',b:'kevin',e:1300,k:'🐯'},{n:'Kevin',b:'kevin',e:1450,k:'🦁'},{n:'Super Kevin',b:'kevin',e:1600,k:'🐲'},{n:'Kevin Max',b:'kevin',e:1800,k:'👑'}];
-const OPPS=[{id:'eric',n:'Eric'},{id:'ranjith',n:'Ranjith'},{id:'kevin',n:'Kevin'}];
+const LADDER=[{n:'Chick',b:'eric',e:400,k:'🐣'},{n:'Little bird',b:'eric',e:550,k:'🐥'},{n:'Bird',b:'eric',e:700,k:'🐤'},{n:'Fox',b:'ranjith',e:850,k:'🦊'},{n:'Wolf',b:'ranjith',e:1000,k:'🐺'},
+ {n:'Owl',b:'ranjith',e:1150,k:'🦉'},{n:'Tiger',b:'kevin',e:1300,k:'🐯'},{n:'Lion',b:'kevin',e:1450,k:'🦁'},{n:'Dragon',b:'kevin',e:1600,k:'🐲'},{n:'The King',b:'kevin',e:1800,k:'👑'}];
+const OPPS=[{id:'eric',n:'🟢 Easy'},{id:'ranjith',n:'🟠 Medium'},{id:'kevin',n:'🔴 Hard'}];
 // ---------- progress: this device + bonus points saved on the server ----------
 const PKEY='cc_'+(me||'guest')+'_prac';
 let PROG=(()=>{try{return JSON.parse(store.get(PKEY)||'{}')}catch(e){return {}}})(),EXT={};
@@ -162,7 +162,7 @@ function render(){const pos=S.pos,targets=S.sel>=0?legal(pos).filter(m=>m.from==
   const t=targets.find(m=>m.to===s);if(t&&!hide)c+=pos.b[s]?' cap':' dot';const p=pos.b[s];
   h+='<div class="'+c+'" data-sq="'+s+'">'+(p&&!hide?'<div class="pc"><img alt="" src="pieces/'+colorOf(p)+p.toUpperCase()+'.svg"></div>':'')+'</div>'}
  $('board').innerHTML=h;
- const oName=S.mode==='ladder'?LADDER[S.ladder].k+' '+LADDER[S.ladder].n:S.mode==='opening'?'📖 The book':S.goal?'Stockfish (defends perfectly)':S.mode==='blind'?'':(OPPS.find(o=>o.id===S.bot)||{n:'Kevin'}).n;
+ const oName=S.mode==='ladder'?LADDER[S.ladder].k+' '+LADDER[S.ladder].n:S.mode==='opening'?'📖 The book':S.goal?'Stockfish (defends perfectly)':S.mode==='blind'?'':(OPPS.find(o=>o.id===S.bot)||{n:'🔴 Hard'}).n;
  $('topWho').textContent=oName?(S.me==='w'?'⚫ ':'⚪ ')+oName:'';$('botWho').textContent=(S.me==='w'?'⚪ ':'⚫ ')+(me||'You');
  let mv='',n=Math.floor(S.ply0/2)+1;S.sans.forEach((m,i)=>{const pl=S.ply0+i;if(pl%2===0)mv+=n+'. ';else if(i===0)mv+=n+'… ';mv+=m+' ';if(pl%2===1)n++});$('moves').textContent=mv;
  $('hintBtn').textContent='💡 Hint ('+S.hints+' left)';$('hintBtn').disabled=!S.hints||S.over||pos.turn!==S.me;$('hintBtn').hidden=S.mode==='blind';
@@ -234,14 +234,14 @@ function blindNext(same){if(!same)BL.i++;const P=BL.list[BL.i%BL.list.length];
 function blindAnswer(m){const P=S.pz,ok=(P.ok||[]).includes(uci(m))||(P.kind==='mate'&&isMate(makeMove(S.pos,m)));S.blind=false;play(m);S.over=true;
  if(ok){BL.right++;store.set('cc_blind_'+today,BL.right);status('✅ Right! '+(P.why||''),'ok');reward('blind:'+today,Math.min(20,BL.right*2),'blindfold')}else status('❌ Not this time. '+(P.why||''),'no');
  $('nextBtn').hidden=false;$('nextBtn').textContent='Next position ▶';$('nextBtn').onclick=()=>blindNext()}
-// from my mistakes: start where you went wrong in a real game, against Kevin
+// from my mistakes: start where you went wrong in a real game, against the Hard level
 async function startMistakes(){$('title').textContent='🔁 From my mistakes';$('oppBox').hidden=true;
  if(!me||!window.CC||!CC.online){status('Log in on the home page to see your own games.','no');return}
  status('Looking at your reviewed games…');const id=CC.idOf(me);let gs=[];
  try{const q='"'+id.replace(/"/g,'')+'"';gs=await CC.read('games?select=id,white,black,review&status=eq.finished&review=not.is.null&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=30')}catch(e){}
  const L=[];gs.forEach(g=>{const side=g.white===id?'w':'b';(g.review.mistakes||[]).forEach((m,k)=>{if(m.side===side&&m.drop>=20)L.push({g,m,k,side})})});
  if(!L.length){status('No big mistakes found in your reviewed games yet. Play games, and they show up here!','ok');$('extraBox').innerHTML='';return}
- status('Pick a position. You play from the moment you went wrong, against Kevin. Win it for +10 points!');
+ status('Pick a position. You play from the moment you went wrong, against the Hard level. Win it for +10 points!');
  $('extraBox').innerHTML='<div class="mlist">'+L.slice(0,12).map((x,i)=>{const o=x.g.white===id?x.g.black:x.g.white;return '<button class="btn mitem'+(doneKey('mistake:'+x.g.id+':'+x.k)?' done':'')+'" data-mi="'+i+'">vs '+(CC.cap?CC.cap(o):o)+' · move '+(Math.floor(x.m.ply/2)+1)+'<small>you played '+x.m.playedSan+'</small></button>'}).join('')+'</div>';
  $('extraBox').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;const x=L[+b.dataset.mi];
   newGame(x.m.fen,'🔁 vs '+(x.g.white===id?x.g.black:x.g.white)+' · move '+(Math.floor(x.m.ply/2)+1),{mode:'mistake',key:'mistake:'+x.g.id+':'+x.k,me:x.side,bot:'kevin',ply0:x.m.ply,intro:'In your game you played <b>'+x.m.playedSan+'</b> here. Find something better and win it!'});$('extraBox').onclick=null}}
