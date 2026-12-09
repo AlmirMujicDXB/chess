@@ -43,7 +43,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 .earnbar .it b{font:800 20px Archivo,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
 .earnbar .it i{font-style:normal;opacity:.65;font-size:13px}
 @keyframes earnrun{to{transform:translateX(-50%)}}
-@media(max-width:600px){.earnbar{flex-direction:column;align-items:flex-start;gap:0;padding:10px 0 0 16px}}
+@media(max-width:600px){
+ .earnbar{flex-direction:column;align-items:stretch;gap:0;padding:8px 0 0}
+ .earnbar .lbl{padding:0 16px 2px}
+ .earnbar .track{flex:none;width:100%;max-width:100%;min-width:0}
+}
 @media(prefers-reduced-motion:reduce){.earnbar .run{animation:none;flex-wrap:wrap;width:auto}.earnbar .run [aria-hidden]{display:none}}
 .in{max-width:1100px;margin:0 auto;position:relative;z-index:1}
 .hero h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800}
@@ -157,6 +161,19 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .lb .num{text-align:right;font-variant-numeric:tabular-nums}
 .lb .pts{font-weight:800;font-size:17px}
 .lb tr.me td{background:light-dark(#fff6df,#2a2412)}
+.lbSub{display:none}
+/* Phones: name and points stay side by side. The other numbers sit on a second line, so nothing has to be swiped sideways. Desktop keeps every column. */
+@media(max-width:800px){
+ .lbWrap{overflow-x:visible}
+ table.lb{width:100%}
+ .lb th:nth-child(n+3):not(:last-child),.lb td:nth-child(n+3):not(:last-child){display:none}
+ .lb th:last-child,.lb td.pts{white-space:nowrap}
+ .lb td:nth-child(2){white-space:normal}
+ .lb .who{min-width:0;max-width:58vw}
+ .lb .who .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .lbSub{display:block;margin-top:2px;font-size:12px;line-height:1.35;font-weight:600;color:var(--mute);white-space:normal}
+ .lbKeep{white-space:nowrap}
+}
 .who{display:flex;align-items:center;gap:10px;font-weight:700}
 .who .av{width:34px;height:34px;font-size:19px}
 .rank{font-weight:800;width:44px}
@@ -476,7 +493,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 <main>
  <section id="dash" hidden>
   <h2 id="hi"></h2>
-  <p class="hello">Pick a training station. Your progress is saved on this device.</p>
+  <p class="hello">Pick a training station. Your progress is saved on this device and on the shared leaderboard.</p>
   <div class="stations" id="stations"></div>
   <div class="livebar" id="livebar" role="region" aria-label="Live games"><span class="lbl"><i class="rec" aria-hidden="true"></i>Live games</span><div class="track"><div class="run" id="liveRun"></div></div></div>
   <dialog id="watch" aria-label="Watch a live game"><div class="wv">
@@ -497,12 +514,12 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
  </section>
  <section id="pick" class="card" style="text-align:center">
   <h3>Register or log in above to see your training stations.</h3>
-  <p class="muted" style="margin:0">Puzzles, a memory game, a coordinates race and coaching notes are waiting for you.</p>
+  <p class="muted" style="margin:0">Puzzles, Beginners' School, the practice room, openings, famous games and a game with a friend are waiting for you.</p>
  </section>
 
  <section class="board-sec" id="lbSec">
   <div class="lbHead"><h2>Leaderboard</h2></div>
-  <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson · 10 per famous game watched · 10 per puzzle, 50 per Challenge and 100 per Super Hard puzzle (Super Hard: −20 per wrong move or hint; others −2) · 10 per memory level · 2 per square in your best race · 50 per homework task · Play 3 games this week: +200! · Games: win 200, draw 100, loss 50</p>
+  <p class="muted" style="margin:-6px 0 14px">Points: 5 per lesson · 10 per famous game watched · Level 1 First steps 2, Level 2 Two-move puzzles 5, Level 3 Tactics 10, Level 4 Sharp tactics 20, Level 5 Harder puzzles 50, Level 6 100 per puzzle (wrong move or hint: Level 1 free, Level 2 −1, Level 3 −2, Level 4 −5, Level 5 −10, Level 6 −20) · 10 per memory level · 2 per square in your best race · 50 per homework task · Play 3 games this week: +200! · Games: win 200, draw 100, loss 50</p>
   <div class="lbBar"><div class="period" id="period" role="tablist" aria-label="Leaderboard period"><button data-p="today" role="tab">Today</button><button data-p="week" role="tab">This week</button><button data-p="all" role="tab">All time</button></div><button class="lbBtn" id="lbRefresh" aria-label="Refresh leaderboard"><span aria-hidden="true">↻</span><span class="lbTxt">Refresh</span></button></div>
   <div class="podium" id="podium"></div>
   <div class="card" id="lbEmpty" style="text-align:center;color:var(--mute)">No players yet. Be the first to register!</div>
@@ -673,7 +690,7 @@ function renderBoard(){
  let rank=0,prev=null;const ranks=players.map((p,i)=>{if(p.points!==prev){rank=i+1;prev=p.points}return rank});
  const M=['🥇','🥈','🥉'];
  $('podium').innerHTML=players.slice(0,3).map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points</small></span></div>').join('');
- $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(p)+'</td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/'+p.hwTotal+'</td><td class="num">'+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</td><td class="num pts">'+p.points+'</td></tr>').join('');lbFold()}
+ $('lbBody').innerHTML=players.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+'<span class="nm">'+esc(p.name)+'</span>'+(p.name===me?' <small class="muted">(you)</small>':'')+'</span><span class="lbSub">'+rt(p)+' rating · '+p.solved.length+' puzzles · '+MEM[p.mem]+' · race '+p.coord+' · homework '+p.hw+'/'+p.hwTotal+' · <span class="lbKeep">games '+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</span></span></td><td class="num rtc">'+rt(p)+'</td><td class="num">'+p.solved.length+'</td><td>'+MEM[p.mem]+'</td><td class="num">'+p.coord+'</td><td class="num">'+p.hw+'/'+p.hwTotal+'</td><td class="num">'+(p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0)+'</td><td class="num pts">'+p.points+'</td></tr>').join('');lbFold()}
 
 function renderPeriod(){const list=periodRows;
  $('lbWrap').hidden=!list.length;$('lbEmpty').hidden=!!list.length;
@@ -683,7 +700,7 @@ function renderPeriod(){const list=periodRows;
  $('podium').innerHTML=top.length?top.map((p,i)=>'<div class="pod r'+ranks[i]+'"><span class="medal">'+M[ranks[i]-1]+'</span>'+av(p,'sm')+'<span><b>'+esc(p.name)+'</b><small>'+p.points+' points '+label+'</small></span></div>').join(''):'<p class="muted" style="grid-column:1/-1;margin:0">No points '+label+' yet. Who will be first?</p>';
  $('lbNote').textContent='Points earned '+label+' from puzzles, lessons, famous games, training games and games with friends. Homework and tournament prizes count in All time. Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.';
  $('lbHeadRow').innerHTML='<tr><th>#</th><th>Player</th><th class="num">⚡ Rating</th><th class="num">Puzzles</th><th class="num">Lessons</th><th class="num">Famous games</th><th class="num">Games W-D-L</th><th class="num">Points '+label+'</th></tr>';
- $('lbBody').innerHTML=list.map((p,i)=>'<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+esc(p.name)+(p.name===me?' <small class="muted">(you)</small>':'')+'</span></td><td class="num rtc">'+rt(players.find(x=>x.name===p.name)||p)+'</td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+(p.fam||0)+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>').join('');lbFold()}
+ $('lbBody').innerHTML=list.map((p,i)=>{const src=players.find(x=>x.name===p.name)||p;return '<tr class="'+(p.name===me?'me':'')+'"><td class="rank">'+ranks[i]+'</td><td><span class="who">'+av(p)+'<span class="nm">'+esc(p.name)+'</span>'+(p.name===me?' <small class="muted">(you)</small>':'')+'</span><span class="lbSub">'+rt(src)+' rating · '+p.puz+' puzzles · '+p.les+' lessons · '+(p.fam||0)+' famous games · <span class="lbKeep">games '+p.w+'-'+p.d+'-'+p.l+'</span></span></td><td class="num rtc">'+rt(src)+'</td><td class="num">'+p.puz+'</td><td class="num">'+p.les+'</td><td class="num">'+(p.fam||0)+'</td><td class="num">'+p.w+'-'+p.d+'-'+p.l+'</td><td class="num pts">'+p.points+'</td></tr>'}).join('');lbFold()}
 
 // the leaderboard shows the top 3 (and you) until "Show all" is pressed
 var lbAll=false;
@@ -926,7 +943,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+100','Super Hard puzzle','−20 for each hint or wrong move'],['+50','Challenge puzzle','−2 for each hint or wrong move'],['+10','Solve a puzzle','Levels 1 to 4 · −2 per hint or mistake'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }

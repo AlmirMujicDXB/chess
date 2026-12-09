@@ -43,10 +43,12 @@ header p{margin:4px 0 0;opacity:.85;font-size:15px}
 .pg{flex:none;width:42px;height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 26px Archivo,sans-serif;cursor:pointer;line-height:1;display:grid;place-items:center}
 .pg:hover:not(:disabled){border-color:var(--green);color:var(--green)}
 .pg:disabled{opacity:.3;cursor:default}
-.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
-.dots .dot{width:22px;height:8px;border-radius:99px;border:0;padding:0;background:var(--line);cursor:pointer}
-.dots .dot.done{background:var(--gold)}.dots .dot.on{background:var(--green)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px}
+.dots .dot{position:relative;width:34px;height:36px;border-radius:8px;border:0;padding:0;background:transparent;cursor:pointer}
+.dots .dot::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:8px;border-radius:99px;background:var(--line);transform:translate(-50%,-50%)}
+.dots .dot.done::after{background:var(--gold)}.dots .dot.on::after{background:var(--green)}
 .dots .dot:disabled{cursor:not-allowed;opacity:.5}
+.levels.more::after{content:"";position:sticky;right:0;flex:none;width:52px;min-width:52px;margin-left:-52px;align-self:stretch;pointer-events:none;z-index:2;scroll-snap-align:none;background:linear-gradient(90deg,transparent,var(--bg))}
 .tile:hover{border-color:var(--green)}
 .tile:disabled{cursor:not-allowed;opacity:.45;border-style:dashed}
 .tile:disabled:hover{border-color:var(--line)}
@@ -121,7 +123,7 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(37,211,102,.25)}}
 .why{font-size:15px;margin:0}
 .nav{display:flex;gap:8px}.nav button{flex:1}
-@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.levels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.lv{flex:0 0 132px;scroll-snap-align:start}.picker{padding:12px 10px}.pager{gap:4px}.pg{width:26px;height:48px;font-size:20px}.tiles{gap:6px 5px;grid-template-columns:repeat(5,minmax(0,1fr))}.pg{height:110px}.tile{min-height:50px;font-size:16px;border-radius:10px}}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.levels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.lv{flex:0 0 132px;scroll-snap-align:start}.lv small{white-space:normal;overflow:visible;text-overflow:unset}.picker{padding:12px 10px}.pager{gap:4px}.pg{width:26px;height:48px;font-size:20px}.tiles{gap:6px 5px;grid-template-columns:repeat(5,minmax(0,1fr))}.pg{height:110px}.tile{min-height:50px;font-size:16px;border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.fx{display:none}}
 @media(prefers-reduced-motion:reduce){.board.solved,.board.wrong,.wa.pulse{animation:none}}
 .homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,Inter,sans-serif;text-decoration:none;opacity:1!important;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
@@ -225,7 +227,8 @@ function renderNav(){$('prevBtn').disabled=cur===0;const nx=$('nextBtn'),last=cu
  nx.textContent=last?'Last puzzle':unlocked(cur+1)?'Next →':'🔒 Solve to unlock next'}
 function levelOpen(L){const i=PUZZLES.findIndex(p=>p.level===L.level);return i>=0&&unlocked(i)}
 function renderLevels(){$('levels').innerHTML=LEVELS.map(L=>{const ps=PUZZLES.filter(p=>p.level===L.level),d=ps.filter(p=>solvedSet.has(p.id)).length,open=levelOpen(L);
- return '<button class="lv'+(L.level===level?' on':'')+'" data-l="'+L.level+'"'+(open?'':' disabled')+'><span>'+(open?'':'🔒 ')+L.name+'</span><small>'+(open?d+'/'+ps.length+' · '+L.tag:'Finish the level before')+'</small><span class="lb"><i style="width:'+(d/ps.length*100)+'%"></i></span></button>'}).join('')}
+ return '<button class="lv'+(L.level===level?' on':'')+'" data-l="'+L.level+'"'+(open?'':' disabled')+'><span>'+(open?'':'🔒 ')+L.name+'</span><small>'+(open?d+'/'+ps.length+' · '+L.tag:'Finish the level before')+'</small><span class="lb"><i style="width:'+(d/ps.length*100)+'%"></i></span></button>'}).join('');edgeHint($('levels'))}
+function edgeHint(el){if(!el)return;if(!el._hint){el._hint=()=>el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>16);el.addEventListener('scroll',el._hint,{passive:true});addEventListener('resize',el._hint)}el._hint()}
 // Puzzles of a level are shown in rounds of 10. The view opens on the round of the current puzzle; arrows go back and forth.
 const PER=10;let page=null;
 const levelPs=()=>PUZZLES.filter(p=>p.level===level);
