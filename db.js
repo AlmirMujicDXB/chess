@@ -109,7 +109,7 @@
     ];
   }
   // Points: see PTS above. Games in the game room: win 200, draw 100, loss 50.
-  // Sunday tournament prizes (s.places = list of final places, e.g. [1, 3])
+  // tournament prizes (s.places = list of final places, e.g. [1, 3])
   const tourneyBonus = s => (s.places || []).reduce((t, pl) => t + (pl === 1 ? PTS.tourney1 : pl === 2 ? PTS.tourney2 : pl === 3 ? PTS.tourney3 : 0), 0);
   async function tourneyPlaces() {
     const out = {};

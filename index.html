@@ -368,7 +368,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:1000px){.hero>.in{grid-template-columns:138px minmax(0,1fr)}.hero #meBox{zoom:.75}}
 @media(max-width:640px){.hero{padding-top:62px}.hero>.in{grid-template-columns:112px minmax(0,1fr)}.hero #meBox{zoom:.6;padding:10px 0 18px}}
 @media(max-width:640px){.hero .heroTxt .skyline{overflow:hidden}.hero .heroTxt .skyline svg{width:170%;margin-left:-35%}}
-/* Sunday tournament card */
+/* Tournament card */
 .tour h3{margin:0}.tHead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.tIco{font-size:30px;line-height:1}
 .tHead small{display:block;color:var(--mute);font-weight:600;font-size:13px}
 .tWhen{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:light-dark(#fff6df,#2b2414);border:1px solid #e3c27a;margin-bottom:10px}
@@ -505,7 +505,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
   </div></dialog>
   <div class="tourRow">
    <div class="card tour" id="tour">
-    <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Sunday tournament</h3><small>Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players</small></div></div>
+    <div class="tHead"><span class="tIco" aria-hidden="true">🏆</span><div><h3>Tournaments</h3><small>Every week: Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · Swiss system · 4 rounds · up to 20 players</small></div></div>
     <div id="tourBody"><p class="tMute">Loading…</p></div>
     <div class="tShare" id="tShare" hidden><span>Share</span><button type="button" id="tCopy">🔗 Copy link</button><a id="tWa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>
    </div>
@@ -576,17 +576,17 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612092109"></script>
-<script src="puzzles-data.js?v=202612092109"></script><script src="puzzles-extra.js?v=202612092109"></script>
-<script src="famous-data.js?v=202612092109"></script>
-<script src="openings-data.js?v=202612092109"></script>
-<script src="learn-data.js?v=202612092109"></script>
-<script src="tips-data.js?v=202612092109"></script>
-<script src="db.js?v=202612092109"></script>
-<script src="live.js?v=202612092109"></script>
-<script src="share.js?v=202612092109"></script>
-<script src="engine.js?v=202612092109"></script><script src="sf.js?v=202612092109"></script>
-<script src="bot.js?v=202612092109"></script>
+<script src="supabase-config.js?v=202612100700"></script>
+<script src="puzzles-data.js?v=202612100700"></script><script src="puzzles-extra.js?v=202612100700"></script>
+<script src="famous-data.js?v=202612100700"></script>
+<script src="openings-data.js?v=202612100700"></script>
+<script src="learn-data.js?v=202612100700"></script>
+<script src="tips-data.js?v=202612100700"></script>
+<script src="db.js?v=202612100700"></script>
+<script src="live.js?v=202612100700"></script>
+<script src="share.js?v=202612100700"></script>
+<script src="engine.js?v=202612100700"></script><script src="sf.js?v=202612100700"></script>
+<script src="bot.js?v=202612100700"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -753,7 +753,7 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
    (plPick===it.p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(it.p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':''))+
   (items.length>1?'<span class="psDots">'+items.map((x,i)=>'<i class="'+(i===plIdx?'on':'')+(x.g?' game':'')+'"></i>').join('')+'</span>':'')}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick){plIdx++;renderPlaySlide()}},3000);
-// ---- Sunday tournament card (replaces the homework card) ----
+// ---- Tournament card: the next 2 tournaments as cards, later ones in one line ----
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
 var T={state:null,tp:[],games:[],last:[],at:0};
 const tpl_=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
@@ -780,11 +780,11 @@ const tName=t=>tDay(t)+' tournament';
 function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const items=T.items||[],last=T.state.last,myId=me?CC.idOf(me):'';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'});
  const left=ms=>{if(ms<=0)return 'now';const m=Math.round(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?'in '+d+' day'+(d>1?'s':'')+(h%24?' '+(h%24)+' h':''):h>=1?'in '+h+' h '+(m%60)+' min':'in '+m+' min'};
- {const hd=document.querySelector('#tour .tHead');if(hd){hd.querySelector('h3').textContent=items.length>1?'Tournaments':items[0]?tName(items[0].t):'Sunday tournament';
-  hd.querySelector('small').textContent=items.length>1?items.length+' tournaments open · Swiss system · 4 rounds · up to 20 players':items[0]?(tDay(items[0].t)==='Sunday'?'Every Sunday at 10:00 am':'Extra tournament')+' · Swiss system · '+items[0].t.rounds+' rounds · '+items[0].t.minutes+' min per player · up to '+items[0].t.max_players+' players':'Every Sunday at 10:00 am · Swiss system · 4 rounds · 15 min per player · up to 20 players'}}
+ {const hd=document.querySelector('#tour .tHead');if(hd){hd.querySelector('h3').textContent=items.length>1?'Tournaments':items[0]?tName(items[0].t):'Tournaments';
+  hd.querySelector('small').textContent=items.length>1?'Every week: Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · Swiss system · 4 rounds':items[0]?'Every week: Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am'+' · Swiss system · '+items[0].t.rounds+' rounds · '+items[0].t.minutes+' min per player · up to '+items[0].t.max_players+' players':'Every week: Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · Swiss system · 4 rounds'}}
  let h='';
  if(items.length>1)h+='<div class="tSecs">';
- items.forEach(({t:cur,tp,games},k)=>{const TD=tDay(cur);
+ const moreT=items.slice(2);items.slice(0,2).forEach(({t:cur,tp,games},k)=>{const TD=tDay(cur);
   if(items.length>1)h+='<div class="tSec'+(k?' more':'')+'"><h4>🏆 '+esc(tName(cur))+'<small>'+cur.minutes+' min per player</small></h4>';
   if(cur.status==='running'){
    const g=games.find(x=>x.round===cur.round&&x.status==='active'&&(x.white===myId||x.black===myId)),mine=tp.find(r=>r.player===myId);
@@ -806,6 +806,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
   if(items.length>1)h+='</div>';
  });
  if(items.length>1)h+='</div>';
+ if(moreT.length)h+='<p class="tIn" style="margin-top:10px">📅 <b>Coming up:</b> '+moreT.map(({t,tp})=>esc(tDay(t))+' '+tm(t.starts)+(tp.some(r=>r.player===myId)?' ✅':'')).join(' · ')+'</p>';
  if(!items.length)h+='<p class="tMute">The next tournament will appear here soon.</p>';
  else h+='<p class="tPrize">🥇 +500 · 🥈 +300 · 🥉 +200 points in every tournament. Every game also earns normal game points (win +200 · draw +100 · loss +50).</p>';
  if(last&&T.last.length)h+='<details class="tLastBox"><summary>Last tournament: '+T.last.slice(0,3).map(r=>['🥇','🥈','🥉'][r.place-1]+' '+esc(tpl_(r.player).name)).join(' ')+'</summary>'+tourTable(T.last,[],null)+'</details>';
@@ -813,7 +814,7 @@ function renderTour(){const box=$('tourBody');if(!box||!T||!T.state)return;const
 var tShareInfo=null,tHashDone=false;
 $('tCopy').onclick=async()=>{if(!tShareInfo)return;try{await navigator.clipboard.writeText(tShareInfo.url);toast('🔗 Link copied. Paste it anywhere!')}catch(e){prompt('Copy this link:',tShareInfo.url)}};
 
-function tourShare(cur,last,myId,day){const TD=cur?tDay(cur):'Sunday',others=(T.items||[]).slice(1).filter(x=>x.t.status==='open').map(x=>tName(x.t)+': '+day(x.t.starts)+' at '+tm(x.t.starts)+', '+x.t.minutes+' min per player');const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
+function tourShare(cur,last,myId,day){const TD=cur?tDay(cur):'Next',others=(T.items||[]).slice(1).filter(x=>x.t.status==='open').map(x=>tName(x.t)+': '+day(x.t.starts)+' at '+tm(x.t.starts)+', '+x.t.minutes+' min per player');const url=location.origin+location.pathname+'#tour',nm=id=>tpl_(id).name;let text='',card=null;
  if(cur&&cur.status==='running'){const top=T.tp.slice(0,5).map((r,i)=>(i+1)+'. '+nm(r.player)+' · '+half(r.score)+(half(r.score)==='1'?' pt':' pts'));
   text='🏆 Kids Chess Club · '+TD+' tournament\n● LIVE · Round '+cur.round+' of '+tRounds(cur)+'\n\n'+top.join('\n')+'\n\nFollow the table live:';
   card={title:''+TD+' tournament 🏆',sub:'Live · '+day(cur.starts),big:cur.round+'/'+cur.rounds,bigLabel:'round · live · '+T.tp.length+' players',lines:top}}
@@ -943,7 +944,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win the Sunday tournament','Every Sunday 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Sunday tournament','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win a tournament','Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Tournaments','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }

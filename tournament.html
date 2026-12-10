@@ -60,7 +60,7 @@ select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--
 <header>
  <a class="homebtn" href="index.html#tour"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></a>
  <h1>Tournament center</h1>
- <p>Every Sunday tournament: the live table, every round and game, the crosstable and the history of all games. In a tournament two players never play each other twice.</p>
+ <p>Every tournament (Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am): the live table, every round and game, the crosstable and the history of all games. In a tournament two players never play each other twice.</p>
 </header>
 <div class="wrap">
  <div class="pick"><label for="tSel">Tournament</label><select id="tSel"><option>Loading…</option></select></div>
@@ -140,9 +140,9 @@ tr.me td{background:var(--hl)}tr.out td{opacity:.6}
 </div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="supabase-config.js?v=202612092109"></script>
-<script src="db.js?v=202612092109"></script>
-<script src="engine.js?v=202612092109"></script><script src="sf.js?v=202612092109"></script>
+<script src="supabase-config.js?v=202612100700"></script>
+<script src="db.js?v=202612100700"></script>
+<script src="engine.js?v=202612100700"></script><script src="sf.js?v=202612100700"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -193,14 +193,14 @@ async function selectT(id,push){cur=TOURS.find(t=>+t.id===+id)||null;if(push){co
  G=[];render();await loadCur();render()}
 
 // ---------- hero ----------
-function renderHero(){const h=$('hero');if(!cur){h.innerHTML='<p class="muted">No Sunday tournament has been played yet. There is one every Sunday at 10 am. Join it on the homepage.</p>';return}
+function renderHero(){const h=$('hero');if(!cur){h.innerHTML='<p class="muted">No tournament has been played yet. There is one every Wednesday, Friday, Saturday and Sunday. Join it on the homepage.</p>';return}
  const tps=TPS.filter(r=>r.tid===cur.id),L=table(cur,tps,G),n=tps.length,M=cur.status==='finished'?cur.rounds:maxRounds(cur,n),R=cur.round;
  const live=cur.status==='running',done=cur.status==='finished',active=G.filter(g=>g.status==='active').length;
  const fin=G.filter(g=>g.status==='finished'),dec=fin.length?Math.round(fin.filter(g=>g.result!=='1/2-1/2').length/fin.length*100):0;
  const pill=live?'<span class="st live"><i></i>Live · Round '+R+' of '+M+'</span>':done?'<span class="st done">Finished · '+cur.rounds+' rounds</span>':'<span class="st">Sign-up open · starts '+esc(dTime(cur.starts))+'</span>';
  const segs=Array.from({length:M},(_,i)=>'<i class="'+(i<R-(live&&active?1:0)?'d':live&&i===R-1&&active?'l':'')+'"></i>').join('');
  const lead=L[0];
- let x=pill+'<h2>Sunday tournament · '+esc(dDate(cur.starts))+'</h2><p class="muted" style="margin:0">'+esc(dTime(cur.starts))+' (Dubai) · Swiss system · '+(+cur.minutes)+' min per player · '+n+' players</p>';
+ let x=pill+'<h2>'+esc(new Date(cur.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'}))+' tournament · '+esc(dDate(cur.starts))+'</h2><p class="muted" style="margin:0">'+esc(dTime(cur.starts))+' (Dubai) · Swiss system · '+(+cur.minutes)+' min per player · '+n+' players</p>';
  if(M>0)x+='<div class="prog" style="grid-template-columns:repeat('+M+',1fr)">'+segs+'</div><div class="plab"><span>Round 1</span><span>Round '+M+'</span></div>';
  x+='<div class="kpis"><div class="kpi"><span>'+(done?'Winner':'Leader')+'</span><b>'+(lead&&(lead.gp||lead.pts)?nm(lead.id):'—')+'</b><span>'+(lead?half(lead.pts)+' pts':'')+'</span></div>'+
   '<div class="kpi"><span>Games played</span><b>'+fin.length+(active?' <small class="muted" style="font-size:14px">+'+active+' live</small>':'')+'</b></div>'+
@@ -210,7 +210,7 @@ function renderHero(){const h=$('hero');if(!cur){h.innerHTML='<p class="muted">N
  if(!done&&n>=2&&M<cur.rounds)x+='<p class="note">With '+n+' players everyone can meet at most '+(n%2?n:n-1)+' different opponents, so this tournament has <b>'+M+' rounds</b> instead of '+(+cur.rounds)+'. Nobody plays the same opponent twice.</p>';
  if(live&&!active&&R<M)x+='<p class="note">⏳ Round '+R+' is finished. Round '+(R+1)+' is paired automatically in a moment.</p>';
  const url=location.origin+location.pathname+'?id='+(+cur.id);
- const txt='Kids Chess Club - Sunday Tournament '+dDate(cur.starts)+(live?' (LIVE, round '+R+' of '+M+')':'')+'\n\n'+L.slice(0,5).map((r,i)=>(r.place||i+1)+'. '+pp(r.id).name+' - '+half(r.pts)+' pts').join('\n')+'\n\nAll games and results: '+url;
+ const txt='Kids Chess Club - '+new Date(cur.starts).toLocaleDateString('en-GB',{weekday:'long',timeZone:'Asia/Dubai'})+' Tournament '+dDate(cur.starts)+(live?' (LIVE, round '+R+' of '+M+')':'')+'\n\n'+L.slice(0,5).map((r,i)=>(r.place||i+1)+'. '+pp(r.id).name+' - '+half(r.pts)+' pts').join('\n')+'\n\nAll games and results: '+url;
  x+='<div class="share"><button type="button" class="pill" id="cp">🔗 Copy link</button><a class="pill" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text='+encodeURIComponent(txt)+'"><i class="wa" aria-hidden="true"></i>WhatsApp</a></div>';
  h.innerHTML=x;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('🔗 Link copied')}catch(e){toast(url)}}}
 
@@ -242,9 +242,9 @@ function tCross(){const tps=TPS.filter(r=>r.tid===cur.id);if(!tps.length)return 
 
 function tHistory(){
  const shown=TOURS.filter(t=>TPS.some(r=>r.tid===t.id)&&t.status!=='open');
- let h='<h3>All Sunday tournaments</h3><p class="sub">Tap one to open its table, rounds and games.</p><div class="evs">'+(shown.map(t=>{const ps=TPS.filter(r=>r.tid===t.id),pod=ps.filter(r=>r.place&&r.place<=3).sort((a,b)=>a.place-b.place);
+ let h='<h3>All tournaments</h3><p class="sub">Tap one to open its table, rounds and games.</p><div class="evs">'+(shown.map(t=>{const ps=TPS.filter(r=>r.tid===t.id),pod=ps.filter(r=>r.place&&r.place<=3).sort((a,b)=>a.place-b.place);
   return '<button type="button" class="ev'+(t.id===cur.id?' on':'')+'" data-t="'+(+t.id)+'"><span><b>'+esc(dDate(t.starts))+'</b>'+ps.length+' players · '+(t.status==='running'?maxRounds(t,ps.length):+t.rounds)+' rounds</span><span>'+(t.status==='running'?'<span class="tag">● live now</span>':pod.map(r=>['🥇','🥈','🥉'][r.place-1]+' '+nm(r.player)).join(' &nbsp;'))+'</span></button>'}).join('')||'<p class="muted">No tournaments yet.</p>')+'</div>';
- h+='<h3>Head to head</h3><p class="sub">Every tournament game between two players, across all Sundays.</p>';
+ h+='<h3>Head to head</h3><p class="sub">Every tournament game between two players, across all tournaments.</p>';
  if(!ALL)return h+'<p class="muted">Loading all tournament games…</p>';
  const ids=[...new Set(ALL.flatMap(g=>[g.white,g.black]))].sort((a,b)=>pp(a).name.localeCompare(pp(b).name));
  if(ids.length<2)return h+'<p class="muted">Not enough games yet.</p>';

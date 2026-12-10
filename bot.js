@@ -109,7 +109,7 @@
     return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
   }
   // tournament games: 30% weaker
-  const TOURNEY_FACTOR = 0.7;
+  const TOURNEY_FACTOR = 1; // bots play at full strength in tournaments too (10 Dec 2026)
   function pick(pos, id, opts) {
     const moves = legal(pos);
     if (!moves.length) return null;

@@ -280,7 +280,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
     <div id="gmList"></div></div>
   </div>
   <div data-pane="tr" hidden>
-   <div class="ovgrid tr2"><div class="card"><h2>Sunday tournaments</h2><div id="trList"></div></div><div class="card" id="trDetail"><p class="muted">Pick a tournament.</p></div></div>
+   <div class="ovgrid tr2"><div class="card"><h2>Tournaments</h2><div id="trList"></div></div><div class="card" id="trDetail"><p class="muted">Pick a tournament.</p></div></div>
   </div>
  </section>
  <dialog id="phDlg" aria-label="Send the photo on WhatsApp"><div class="phw">
@@ -299,13 +299,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612092109"></script>
-<script src="puzzles-data.js?v=202612092109"></script><script src="puzzles-extra.js?v=202612092109"></script>
-<script src="learn-data.js?v=202612092109"></script>
-<script src="db.js?v=202612092109"></script>
-<script src="share.js?v=202612092109"></script>
-<script src="engine.js?v=202612092109"></script>
-<script src="bot.js?v=202612092109"></script>
+<script src="supabase-config.js?v=202612100700"></script>
+<script src="puzzles-data.js?v=202612100700"></script><script src="puzzles-extra.js?v=202612100700"></script>
+<script src="learn-data.js?v=202612100700"></script>
+<script src="db.js?v=202612100700"></script>
+<script src="share.js?v=202612100700"></script>
+<script src="engine.js?v=202612100700"></script>
+<script src="bot.js?v=202612100700"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -403,7 +403,7 @@ function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'�
  lines.push('⚔️ Games vs friends: '+s.wins+' won, '+s.draws+' drawn, '+s.losses+' lost');
  lines.push('⏱️ Time on the platform: today '+hm(p.time.today)+', this week '+hm(p.time.week)+', total '+hm(p.time.total));
  if(s.shortDraws)lines.push('⚠️ Early draws (before move 5): '+s.shortDraws+' (−500 points each)');
- if(s.places.length)lines.push('🏆 Sunday tournament: '+s.places.map(x=>x===1?'🥇 1st':x===2?'🥈 2nd':'🥉 3rd').join(', '));
+ if(s.places.length)lines.push('🏆 Tournaments: '+s.places.map(x=>x===1?'🥇 1st':x===2?'🥈 2nd':'🥉 3rd').join(', '));
  lines.push('📚 Homework: '+p.hw.filter(g=>g.d).length+'/'+p.hw.length+' done');
  const todo=p.hw.filter(g=>!g.d).map(g=>'• '+g.t);
  if(todo.length)lines.push('','Still to do this week:',...todo);
@@ -600,7 +600,7 @@ function renderOverview(){if(!rows.length)return;renderDaily().catch(e=>console.
   ['📚','Lessons finished',cnt(evT,e=>e.kind==='lesson'&&e.points!==10),cnt(ev,e=>e.kind==='lesson'&&e.points!==10),sum(p=>CC.lessonCount(p.s.learned))],
   ['🎬','Famous games watched',cnt(evT,e=>e.kind==='lesson'&&e.points===10),cnt(ev,e=>e.kind==='lesson'&&e.points===10),sum(p=>(p.s.learned||[]).filter(x=>/^g\d+$/.test(x)).length)],
   ['⚔️','Games between students',gT.length,g7.length,gm.length],
-  ['🏆','Sunday tournaments','','',cnt(TOURS,t=>t.status==='finished')+' played'],
+  ['🏆','Tournaments','','',cnt(TOURS,t=>t.status==='finished')+' played'],
   ['🆕','New players',cnt(rows,p=>Date.parse(p.created)>=today0),cnt(rows,p=>Date.parse(p.created)>=wk0),'']];
  $('ovKey').innerHTML='<table class="otb key"><thead><tr><th></th><th class="num">Today</th><th class="num">Last 7 days</th><th class="num">All time</th></tr></thead><tbody>'+
   R.map(r=>'<tr><td><span class="ki">'+r[0]+'</span>'+r[1]+'</td><td class="num"><b>'+(r[2]===''?'–':r[2])+'</b></td><td class="num">'+(r[3]===''?'–':r[3])+'</td><td class="num">'+(r[4]===''?'–':r[4])+'</td></tr>').join('')+'</tbody></table>';
@@ -622,7 +622,7 @@ function renderOverview(){if(!rows.length)return;renderDaily().catch(e=>console.
  const nud=rows.filter(p=>!p.last||now-Date.parse(p.last)>=7*D).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
  {const ff=fairFlags();$('ovFair').innerHTML=ff.length?'<table class="otb"><thead><tr><th>Student</th><th class="num">Accuracy</th><th class="num">Rating</th><th>Game</th></tr></thead><tbody>'+ff.slice(0,8).map(x=>'<tr><td>'+esc(x.p.name)+'</td><td class="num"><b>'+x.a+'%</b></td><td class="num">'+x.rt+'</td><td><button type="button" class="lnk" data-g="'+x.g.id+'">'+esc(CC.cap(x.g.white))+' vs '+esc(CC.cap(x.g.black))+'</button></td></tr>').join('')+'</tbody></table>':'<p class="muted small" style="margin:0">Nothing unusual. Games show here when a player rated under 1300 plays a long game with 92%+ accuracy.</p>'}
  $('ovNudge').innerHTML=nud.length?'<table class="otb"><thead><tr><th>Student</th><th>Last active</th><th>Parent</th><th></th></tr></thead><tbody>'+nud.map(p=>{const d=p.last?Math.floor((now-Date.parse(p.last))/D):null,ph=p.phone?'971'+p.phone.slice(1):'';
-  const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the Sunday tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
+  const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the weekly tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
   return '<tr><td><span class="who3">'+avs(p)+esc(p.name)+'</span></td><td><span class="pill bad">'+(d===null?'never':d+' days ago')+'</span></td><td class="muted">'+(esc(fmtPhone(p.phone))||'no mobile')+'</td><td class="num">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
  // new players
  const nw=[...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)).slice(0,8);
@@ -638,7 +638,7 @@ function clubSummary(){const wkStart=Date.now()-7*864e5;
  const lastT=TOURS.find(t=>t.status==='finished'),win=lastT?TPL.filter(r=>r.tid===lastT.id&&r.place&&r.place<=3).sort((a,b)=>a.place-b.place):[];
  const nextT=TOURS.find(t=>t.status==='open');
  const L=['Kids Chess Club - weekly summary','','Active students this week: '+act+' of '+rows.length,'Time on the platform: '+hm(secs),'Games played between students: '+gw,'','Top 3 on the leaderboard:',...top.map((p,i)=>(i+1)+'. '+p.name+' - '+p.points+' points')];
- if(win.length)L.push('','Last Sunday tournament:',...win.map(r=>['1st','2nd','3rd'][r.place-1]+' '+pid(r.player).name+' ('+half(r.score)+' pts)'));
+ if(win.length)L.push('','Last tournament:',...win.map(r=>['1st','2nd','3rd'][r.place-1]+' '+pid(r.player).name+' ('+half(r.score)+' pts)'));
  if(nextT)L.push('','Next tournament: '+new Date(nextT.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Dubai'})+' at '+tm(nextT.starts)+'. Sign up on the homepage!');
  L.push('','Keep training! '+location.origin+location.pathname.replace(/coach\.html$/,''));return L.join('\n')}
 $('sumCopy').onclick=async()=>{try{await navigator.clipboard.writeText(clubSummary());toast('Summary copied.')}catch(e){}};
@@ -664,7 +664,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]')
 // ---------- tournaments ----------
 let trSel=null;
 function renderTours(){
- if(!TOURS.length){$('trList').innerHTML='<p class="muted">No tournaments yet. There is one every Sunday at 10 am.</p>';return}
+ if(!TOURS.length){$('trList').innerHTML='<p class="muted">No tournaments yet. There are tournaments every Wednesday 7 pm, Friday 5 pm, Saturday 10 am and Sunday 10 am.</p>';return}
  const shown=TOURS.filter(t=>t.status!=='cancelled'||TPL.some(r=>r.tid===t.id));
  if(trSel===null){const f=shown.find(t=>t.status==='running')||shown.find(t=>t.status==='finished')||shown[0];trSel=f?f.id:null}
  $('trList').innerHTML=shown.map(t=>{const ps=TPL.filter(r=>r.tid===t.id),w=ps.find(r=>r.place===1);
@@ -679,8 +679,8 @@ function renderTours(){
  for(let r=1;r<=t.round;r++){const rg=gs.filter(g=>g.round===r);if(rg.length)h+='<div class="rnd"><h3>Round '+r+'</h3>'+rg.map(gameLine).join('')+'</div>'}
  if(ps.length&&t.status==='finished'){const txt=tourText(t,ps);h+='<div class="mini"><button type="button" id="trCopy">🔗 Copy results</button><a target="_blank" rel="noopener" href="'+waLink(txt)+'"><i class="wadot"></i>Share results</a></div>'}
  $('trDetail').innerHTML=h;const c=$('trCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(tourText(t,ps));toast('Results copied.')}catch(e){}}}
-function tourText(t,ps){return ['Kids Chess Club - Sunday Tournament results','Sunday '+new Date(t.starts).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+ps.length+' players','',
- ...ps.map((r,i)=>(r.place||i+1)+'. '+pid(r.player).name+' - '+half(r.score)+' pts'),'','Well done everyone! Next tournament: Sunday at 10:00 am.',location.origin+location.pathname.replace(/coach\.html$/,'')+'#tour'].join('\n')}
+function tourText(t,ps){return ['Kids Chess Club - Tournament results',new Date(t.starts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})+' · '+ps.length+' players','',
+ ...ps.map((r,i)=>(r.place||i+1)+'. '+pid(r.player).name+' - '+half(r.score)+' pts'),'','Well done everyone! Next tournaments: Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am.',location.origin+location.pathname.replace(/coach\.html$/,'')+'#tour'].join('\n')}
 $('trList').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;trSel=+b.dataset.t;renderTours()});
 
 // ---------- replay viewer ----------
@@ -691,12 +691,12 @@ function openViewer(id){const g=GAMES.find(x=>x.id===id);if(!g)return;
  for(const u of g.moves||[]){const m=legal(pos).find(x=>uci(x)===u||(uci(x)===u+'q'&&u.length===4));if(!m)break;sans.push(san(pos,m));pos=makeMove(pos,m);states.push({pos,last:m})}
  V={g,states,sans,i:states.length-1};const w=pid(g.white).name,b=pid(g.black).name;
  $('vTitle').textContent='⚪ '+w+' vs ⚫ '+b;
- $('vSub').textContent=new Date(g.updated).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+g.minutes+' min'+(g.tid?' · Sunday tournament, round '+g.round:'');
+ $('vSub').textContent=new Date(g.updated).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+g.minutes+' min'+(g.tid?' · tournament, round '+g.round:'');
  $('vRes').textContent=g.status==='active'?'Game still being played.':'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+g.reason+')':'')+(CC.isShortDraw(g)?' · early draw: −500 points each':'');
  const txt=gameText(g,w,b);$('vWa').href=waLink(txt);$('vCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Moves copied.')}catch(e){}};
  drawV();$('viewer').showModal()}
 function gameText(g,w,b){let out=[],n=1;V.sans.forEach((m,i)=>{if(i%2===0)out.push(n+'. '+m);else{out[out.length-1]+=' '+m;n++}});
- return ['Kids Chess Club - game replay','White: '+w+'  vs  Black: '+b,new Date(g.updated).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+(g.tid?' · Sunday tournament, round '+g.round:''),'',out.join('  ')||'(no moves)','',
+ return ['Kids Chess Club - game replay','White: '+w+'  vs  Black: '+b,new Date(g.updated).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+(g.tid?' · tournament, round '+g.round:''),'',out.join('  ')||'(no moves)','',
   g.status==='active'?'Still being played.':'Result: '+(g.result==='1/2-1/2'?'draw':(g.result==='1-0'?w:b)+' won')+(g.reason?' ('+g.reason+')':'')].join('\n')}
 function drawV(){const {pos,last}=V.states[V.i];let h='';
  for(let s=0;s<64;s++){const r=s>>3,f=s&7,p=pos.b[s],hl=last&&(last.from===s||last.to===s);
