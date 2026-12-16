@@ -18,8 +18,8 @@
   const isBot = id => BOTS.includes(String(id || '').toLowerCase()) || RETIRED.includes(String(id || '').toLowerCase());
   // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
   // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
-  const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 500, mak: 700, almir: 900 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 400, mak: 600, almir: 800 },
-    CEIL = { mujo: 600, mak: 800, almir: 1000 }; // Mujo, Mak and Almir stay inside their range; the others have no ceiling
+  const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 500, mak: 500, almir: 500 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 500, mak: 500, almir: 500 },
+    CEIL = { mujo: 500, mak: 500, almir: 500 }; // Mujo, Mak and Almir play at a fixed 500 (16 Dec 2026)
   const REL = {};
   const setElo = (bot, player, v) => { REL[String(bot).toLowerCase() + '|' + String(player).toLowerCase()] = +v; };
   function elo(id, opp) {
