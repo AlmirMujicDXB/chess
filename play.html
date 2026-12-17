@@ -94,6 +94,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .over > div{background:var(--card);color:var(--ink);border-radius:20px;padding:26px;text-align:center;max-width:380px;border:4px solid var(--gold)}
 .over b.big{display:block;font-size:64px;line-height:1}
 .over h3{margin:8px 0 4px;font-size:28px}
+.over .elo{display:block;margin:10px auto 2px;padding:10px 14px;border-radius:14px;font-weight:800;font-size:18px}.over .elo b{font-size:22px}.over .elo small{display:block;font-weight:700;font-size:14px;opacity:.85;margin-top:2px}
+.over .elo.up{background:#e3f6ea;color:#16794a;border:2px solid #2fa866}.over .elo.down{background:#fde8e8;color:#c62828;border:2px solid #e05555}.over .elo.same{background:#eef1ec;color:#5b6b61}
 .over p{margin:0 0 16px;color:var(--mute)}
 .over .btns{justify-content:center}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
@@ -189,11 +191,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612161700"></script>
-<script src="db.js?v=202612161700"></script>
-<script src="engine.js?v=202612161700"></script><script src="sf.js?v=202612161700"></script>
-<script src="bot.js?v=202612161700"></script>
-<script src="share.js?v=202612161700"></script>
+<script src="supabase-config.js?v=202612171111"></script>
+<script src="db.js?v=202612171111"></script>
+<script src="engine.js?v=202612171111"></script><script src="sf.js?v=202612171111"></script>
+<script src="bot.js?v=202612171111"></script>
+<script src="share.js?v=202612171111"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -317,6 +319,7 @@ async function loadGame(first){if(!G)return;tourneyTick();let rows;try{rows=awai
  const changed=!G.data||g.moves.length!==G.data.moves.length||g.status!==G.data.status;
  const theirMove=G.data&&g.moves.length>G.data.moves.length;
  G.data=g;G.color=myColor(g);
+ if(g.status==='active'&&G.r0===undefined){const GG=G;GG.r0=null;CC.read('players?select=rating&id=eq.'+encodeURIComponent(myId)).then(x=>{if(x&&x[0]&&x[0].rating!=null&&GG.r0==null)GG.r0=x[0].rating}).catch(()=>{})} // my rating before the game ends
  if(changed){const r=replay(g.moves);G.pos=r.pos;G.sans=r.sans;G.last=r.last;if(theirMove){sel=-1;tick();if(inCheck(G.pos))beep([[880,.1],[660,.15]])}renderGame()}
  else renderSides();
  if(g.status==='finished'&&!G.shownEnd){G.shownEnd=true;showEnd(g)}}
@@ -477,8 +480,13 @@ function showEnd(g){const r=outcome(g),o=P(opp(g));
  const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';
  const pts=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
- const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<span class="elo" id="eloChg" hidden></span>'+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
  document.body.appendChild(d);
+ // rating change (the server updates the rating the moment the game finishes)
+ if(G.r0!=null&&(g.moves||[]).length>=2){const r0=G.r0;setTimeout(async()=>{try{const x=(await CC.read('players?select=rating&id=eq.'+encodeURIComponent(myId)))[0];if(!x||x.rating==null)return;
+  const dd=x.rating-r0,el=d.querySelector('#eloChg');if(!el)return;el.hidden=false;el.className='elo '+(dd>0?'up':dd<0?'down':'same');
+  el.innerHTML=(dd>0?'▲ You won <b>+'+dd+'</b> rating points':dd<0?'▼ You lost <b>'+dd+'</b> rating points':'Your rating stayed the same')+'<small>New rating ⚡'+x.rating+'</small>';
+  const pl=players.find(p=>CC.idOf(p.name)===myId);if(pl)pl.rating=x.rating}catch(e){}},1200)}
  {const wa=d.querySelector('a.wa');if(wa&&window.CCShare){gameShare(g);const info=gameInfo;CCShare.attach(wa,()=>info)()}}
  d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
  d.querySelector('#rematch').onclick=async()=>{d.remove();try{await CC.rpc('cc_challenge',{p_name:me,p_pin:pin,p_opp:opp(g),p_minutes:g.minutes||10});toast('Challenge sent to '+o.name+'!')}catch(e){}backToLobby()}}
