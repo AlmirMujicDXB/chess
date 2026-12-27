@@ -195,6 +195,8 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .ovc{padding:16px 18px}.ovh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ovh h2{margin:0;font-size:19px}.ovh .small{margin:0}
 .ovcol{display:flex;flex-direction:column;gap:18px}.ovcol .card{margin:0}
 .otw{overflow-x:auto}
+.pc{display:inline-block;min-width:28px;padding:2px 9px;border-radius:999px;background:#e5484d;color:#fff;font-size:15px;text-align:center;vertical-align:middle}.pc:empty{display:none}
+.pend{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line,#dde3dc)}.pend:first-child{border-top:0}.pend .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;flex:none}.pend .who{flex:1;min-width:0}.pend .who b{display:block;font-size:17px}.pend .who small{color:var(--mute,#6b7a70);font-weight:600}.pend button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}.pend .acc{background:#1f6b45;color:#fff}.pend .dec{background:#fff;border:1px solid var(--line,#dde3dc);color:#b42318}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dnav button{border:1px solid var(--line,#dde3dc);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.dnav button:disabled{opacity:.35;cursor:default}.dnav b{min-width:150px;text-align:center}.dcp{margin-left:6px}.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dsum span{background:#e8f2ec;color:#1f6b45;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}.dtb td small{color:var(--mute,#6b7a70);font-weight:600}
 .otb{width:100%;border-collapse:collapse;font-size:14px}
 .otb th{text-align:left;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
@@ -238,6 +240,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="ov">
   <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
   <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
+  <div class="card ovc" id="pendCard"><div class="ovh"><h2>🆕 New players waiting <span class="pc" id="pendN"></span></h2></div><div id="pendList"><p class="muted">Loading…</p></div></div>
   <div class="card ovc" id="dayCard"><div class="ovh"><h2>📅 Daily report</h2><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">◀</button><b id="dDate"></b><button type="button" id="dNext" aria-label="Next day">▶</button><button type="button" id="dCopy" class="dcp">📋 Copy for WhatsApp</button></span></div><div id="dSum" class="dsum"></div><div class="otw" id="dTbl"></div><p class="muted small" id="dAway" style="margin-top:10px"></p></div>
   <details class="card ovc wbn" id="wbn"><summary class="ovh"><h2>🧭 What to build next</h2><span class="muted small" id="wbnSum">how far the furthest students got in each part of the site</span><span class="wbnTog" aria-hidden="true">▾</span></summary><div id="ovFocus"></div><div class="otw" id="ovCov"></div></details>
   <div class="ovgrid">
@@ -299,13 +302,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612272125"></script>
-<script src="puzzles-data.js?v=202612272125"></script><script src="puzzles-extra.js?v=202612272125"></script>
-<script src="learn-data.js?v=202612272125"></script>
-<script src="db.js?v=202612272125"></script>
-<script src="share.js?v=202612272125"></script>
-<script src="engine.js?v=202612272125"></script>
-<script src="bot.js?v=202612272125"></script>
+<script src="supabase-config.js?v=202612272130"></script>
+<script src="puzzles-data.js?v=202612272130"></script><script src="puzzles-extra.js?v=202612272130"></script>
+<script src="learn-data.js?v=202612272130"></script>
+<script src="db.js?v=202612272130"></script>
+<script src="share.js?v=202612272130"></script>
+<script src="engine.js?v=202612272130"></script>
+<script src="bot.js?v=202612272130"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -332,6 +335,7 @@ const online=p=>p.last_seen&&Date.now()-Date.parse(p.last_seen)<60000;
 async function load(){
  let data=await CC.rpc('cc_coach',{p_pass:pass});
  if(data===null)throw new Error('wrong');
+ loadPending().catch(e=>console.warn('pending',e));
  const [gst,tpl]=await Promise.all([CC.gameStats(),CC.tourneyPlaces()]);
  const d0=new Date();d0.setHours(0,0,0,0);const since=new Date(d0.getTime()-6*864e5);
  let vis=[];try{vis=await CC.read('events?select=player,at&kind=eq.visit&at=gte.'+since.toISOString()+'&order=at.asc')}catch(e){console.warn('visits',e)}
@@ -506,6 +510,15 @@ async function loadExtra(){
  renderOverview();renderGames();renderTours()}
 
 // ---------- overview ----------
+
+// ===== New players waiting for the coach (supabase-update-37) =====
+async function loadPending(){const L=await CC.rpc('cc_coach_pending',{p_pass:pass})||[];$('pendN').textContent=L.length||'';
+ $('pendList').innerHTML=L.length?L.map(p=>'<div class="pend"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'</span><span class="who"><b>'+esc(p.name)+'</b><small>📱 '+esc(p.phone||'no number')+' · registered '+new Date(p.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'})+'</small></span><button type="button" class="acc" data-acc="'+esc(p.id)+'">✓ Accept</button><button type="button" class="dec" data-dec="'+esc(p.id)+'" data-n="'+esc(p.name)+'">Decline</button></div>').join(''):'<p class="muted">No new players waiting. When someone registers, they appear here for you to accept.</p>'}
+$('pendList').addEventListener('click',async e=>{const a=e.target.closest('[data-acc]'),d=e.target.closest('[data-dec]');if(!a&&!d)return;
+ if(d&&d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to decline';setTimeout(()=>{if(d.isConnected){d.dataset.sure='';d.textContent='Decline'}},4000);return}
+ const id=(a||d).dataset.acc||(a||d).dataset.dec;(a||d).disabled=true;
+ try{const r=await CC.rpc('cc_coach_approve',{p_pass:pass,p_id:id,p_accept:!!a});toast(r==='accepted'?'✅ Player activated. They can log in now.':r==='declined'?'Registration declined and removed.':'Already done.');await load()}
+ catch(x){toast('Could not save. Try again.');(a||d).disabled=false}});
 
 // ===== Daily report: what each student did on one day (Dubai time) =====
 let DOFF=0,DTXT='';

@@ -576,17 +576,17 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612272125"></script>
-<script src="puzzles-data.js?v=202612272125"></script><script src="puzzles-extra.js?v=202612272125"></script>
-<script src="famous-data.js?v=202612272125"></script>
-<script src="openings-data.js?v=202612272125"></script>
-<script src="learn-data.js?v=202612272125"></script>
-<script src="tips-data.js?v=202612272125"></script>
-<script src="db.js?v=202612272125"></script>
-<script src="live.js?v=202612272125"></script>
-<script src="share.js?v=202612272125"></script>
-<script src="engine.js?v=202612272125"></script><script src="sf.js?v=202612272125"></script>
-<script src="bot.js?v=202612272125"></script>
+<script src="supabase-config.js?v=202612272130"></script>
+<script src="puzzles-data.js?v=202612272130"></script><script src="puzzles-extra.js?v=202612272130"></script>
+<script src="famous-data.js?v=202612272130"></script>
+<script src="openings-data.js?v=202612272130"></script>
+<script src="learn-data.js?v=202612272130"></script>
+<script src="tips-data.js?v=202612272130"></script>
+<script src="db.js?v=202612272130"></script>
+<script src="live.js?v=202612272130"></script>
+<script src="share.js?v=202612272130"></script>
+<script src="engine.js?v=202612272130"></script><script src="sf.js?v=202612272130"></script>
+<script src="bot.js?v=202612272130"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -634,10 +634,12 @@ $('join').addEventListener('submit',async e=>{e.preventDefault();const name=CC.c
  let phone=$('jPhone').value.replace(/[^0-9]/g,'');if(/^9715\d{8}$/.test(phone))phone='0'+phone.slice(3);
  if(mode==='reg'&&!/^05\d{8}$/.test(phone)){err.textContent='Please enter a UAE mobile number, like 050 123 4567.';return}
  err.textContent=mode==='reg'?'Registering…':'Logging in…';$('joinBtn').disabled=true;
- try{me=mode==='reg'?await CC.register(name,pin,PIECES[piece].icon,PIECES[piece].color,phone):await CC.login(name,pin);
+ try{const got=mode==='reg'?await CC.register(name,pin,PIECES[piece].icon,PIECES[piece].color,phone):await CC.login(name,pin);
+  if(!got){$('jPin').value='';setMode('log');$('jName').value=name;err.innerHTML='✅ <b>Registered!</b> The coach will check and activate the account soon. Then log in here with your name and PIN.';return}
+  me=got;
   $('jPin').value='';err.textContent='';await loadPlayers();renderAll();$('dash').scrollIntoView({behavior:'smooth',block:'start'})}
  catch(x){const m=x&&x.message;
-  err.textContent=m==='taken'?'That name is already taken. Pick another, or log in if it\'s you.':m==='notfound'?'No player with that name. Check the spelling or register.':m==='pin'?'Wrong PIN. Try again.':m==='phone'?'Please enter a UAE mobile number, like 050 123 4567.':m==='realname'?'Please use your real first name (at least 3 letters), for example Omar or Sara Khan.':'Something went wrong. Check your internet and try again.';
+  err.textContent=m==='taken'?'That name is already taken. Pick another, or log in if it\'s you.':m==='notfound'?'No player with that name. Check the spelling or register.':m==='pin'?'Wrong PIN. Try again.':m==='pending'?'⏳ This account is waiting for the coach to activate it. Please try again a little later.':m==='phone'?'Please enter a UAE mobile number, like 050 123 4567.':m==='realname'?'Please use your real first name (at least 3 letters), for example Omar or Sara Khan.':'Something went wrong. Check your internet and try again.';
   console.warn(x)}
  finally{$('joinBtn').disabled=false}});
 

@@ -184,6 +184,8 @@
       catch (e) { if (/realname/.test(e.message)) throw new Error('realname'); if (/phone/.test(e.message)) throw new Error('phone'); throw e; }
       if (!ok) throw new Error('taken');
       notifyCoach(name, phone, icon);
+      ls.set('cc_pin_' + idOf(name), pinH);
+      return null; // waits for the coach to accept it in the Coach's room (supabase-update-37)
     } else {
       const list = localPlayers();
       if (list.some(p => idOf(p.name) === idOf(name))) throw new Error('taken');
