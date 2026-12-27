@@ -14,6 +14,10 @@
   // a name from an id when the player row is not at hand: 'ranjith' -> 'Ranjith'
   const cap = id => String(id || '').replace(/(^|\s)\S/g, c => c.toUpperCase());
   const cleanName = n => String(n).trim().replace(/\s+/g, ' ');
+  // New players must use a real name: letters only, at least 3 of them, and not a word like "AI" or "Bot" (also checked by the server, update 36)
+  const NOT_NAMES = ['ai','a i','al','bot','robot','chatgpt','gpt','claude','gemini','copilot','computer','engine','stockfish','test','tester','admin','coach','player','guest','user','unknown','anonymous','nobody','someone','chess','kid','kids'];
+  const realName = n => { n = cleanName(n); const w = n.toLowerCase().replace(/[.'-]/g, ' ').split(/\s+/).filter(Boolean);
+    return /^\p{L}[\p{L} .'-]{1,19}$/u.test(n) && (n.match(/\p{L}/gu) || []).length >= 3 && !NOT_NAMES.includes(w.join(' ')) && !w.some(x => ['bot','robot','gpt','chatgpt'].includes(x)); };
 
   async function api(path, body) {
     const h = { apikey: cfg.key, 'Content-Type': 'application/json' };
@@ -177,7 +181,7 @@
     if (online) {
       let ok;
       try { ok = await api('rpc/cc_register', { p_name: name, p_pin: pinH, p_icon: icon, p_color: color, p_phone: phone }); }
-      catch (e) { if (/phone/.test(e.message)) throw new Error('phone'); throw e; }
+      catch (e) { if (/realname/.test(e.message)) throw new Error('realname'); if (/phone/.test(e.message)) throw new Error('phone'); throw e; }
       if (!ok) throw new Error('taken');
       notifyCoach(name, phone, icon);
     } else {
@@ -294,5 +298,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { realName, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();
