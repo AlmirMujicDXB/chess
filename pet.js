@@ -402,10 +402,10 @@
   try {
     if (!document.getElementById('pav-css')) {
       const st = document.createElement('style'); st.id = 'pav-css';
-      st.textContent = '.pav,.av.pav{position:relative;display:inline-block;flex:none;border-radius:30%;color:inherit;font-size:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--pc) 28%,#fff) 85%);box-shadow:0 0 0 2px var(--pc);vertical-align:middle;overflow:visible}' +
-        '.pav .pavS{position:absolute;inset:6% 4% 2%;width:92%;height:92%}.pav .pavS ellipse[ry="8"][fill="#000"]{display:none}' +
-        '.pav .plv{position:absolute;right:-6px;bottom:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#14211a;color:#ffd451;font:900 11px/18px Archivo,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
-        '.pav .pflag{position:absolute;left:-5px;top:-5px;width:42%;min-width:16px;max-width:30px;aspect-ratio:4/3;object-fit:cover;border-radius:3px;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.3);background:#fff}' +
+      st.textContent = '.pav,.av.pav{position:relative;display:inline-block;container-type:inline-size;flex:none;border-radius:30%;color:inherit;font-size:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--pc) 28%,#fff) 85%);box-shadow:0 0 0 2px var(--pc);vertical-align:middle;overflow:visible}' +
+        '.pav .pavS{position:absolute;inset:8% 6% 4%;width:88%;height:88%}.pav .pavS ellipse[ry="8"][fill="#000"]{display:none}' +
+        '.pav .plv{position:absolute;right:-5px;bottom:-5px;min-width:clamp(14px,34cqw,20px);height:clamp(14px,34cqw,20px);padding:0 clamp(2px,6cqw,5px);border-radius:999px;background:#14211a;color:#ffd451;font:900 clamp(9px,21cqw,12px)/clamp(14px,34cqw,20px) Archivo,Arial,sans-serif;text-align:center;box-shadow:0 0 0 1.5px #fff;letter-spacing:-.3px}' +
+        '.pav .pflag{position:absolute;left:-5px;top:-5px;width:clamp(13px,36cqw,26px);aspect-ratio:4/3;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.35);background:#fff}' +
         '.pav .dot{position:absolute;left:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#b8c1bb;box-shadow:0 0 0 2px #fff}.pav .dot.on{background:#22c55e}';
       document.head.appendChild(st);
     }
