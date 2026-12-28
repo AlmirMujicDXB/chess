@@ -140,10 +140,10 @@ tr.me td{background:var(--hl)}tr.out td{opacity:.6}
 </div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="supabase-config.js?v=202612281731"></script>
-<script src="db.js?v=202612281731"></script>
-<script src="pet.js?v=202612281731"></script>
-<script src="engine.js?v=202612281731"></script><script src="sf.js?v=202612281731"></script>
+<script src="supabase-config.js?v=202612281734"></script>
+<script src="db.js?v=202612281734"></script>
+<script src="pet.js?v=202612281734"></script>
+<script src="engine.js?v=202612281734"></script><script src="sf.js?v=202612281734"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -179,7 +179,7 @@ const maxRounds=(t,n)=>n<2?t.rounds:Math.min(t.rounds,n%2?n:n-1);
 // ---------- loading ----------
 async function loadMeta(){
  if(CC.tourneyWindow())try{await CC.rpc('cc_tourney_tick',{})}catch(e){}
- const [pl,ts]=await Promise.all([CC.read('players?select=name,icon,color,pet_char,pet_color,pet_equip,pet_lv').catch(()=>CC.read('players?select=name,icon,color')),CC.read('tournaments?select=*&status=neq.cancelled&order=starts.desc&limit=60')]);
+ const [pl,ts]=await Promise.all([CC.read('players?select=name,icon,color,pet_char,pet_color,pet_equip,pet_lv,pet_flag').catch(()=>CC.read('players?select=name,icon,color')),CC.read('tournaments?select=*&status=neq.cancelled&order=starts.desc&limit=60')]);
  PL={};pl.forEach(p=>PL[CC.idOf(p.name)]=p);TOURS=ts;
  TPS=ts.length?await CC.read('tourney_players?select=tid,player,score,tb,byes,withdrawn,place,joined&tid=in.('+ts.map(t=>+t.id).join(',')+')'):[];
 }

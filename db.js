@@ -240,6 +240,11 @@
     if (!online || !pinH) return false;
     return api('rpc/cc_pet_save', { p_name: name, p_pin: pinH, p_char: d.char || null, p_pet: d.name || null, p_color: d.color || null, p_equip: d.equip || null });
   }
+  async function petFlag(name, flag) { // buddy's national flag (supabase-update-43)
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    if (!online || !pinH) return false;
+    return api('rpc/cc_pet_flag', { p_name: name, p_pin: pinH, p_flag: flag || null });
+  }
   async function petLv(name, lv) { // keep the buddy level others see up to date
     const pinH = ls.get('cc_pin_' + idOf(name));
     if (!online || !pinH) return false;
@@ -300,7 +305,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color,pet_char,pet_items,pet_equip,pet_spent')
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color,pet_char,pet_items,pet_equip,pet_spent,pet_lv,pet_flag')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color,pet_char,pet_items,pet_equip,pet_spent'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus'))
@@ -315,7 +321,7 @@
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
         wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0, extra: ext[idOf(p.name)] || 0 };
-      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, pet_name: p.pet_name || null, pet_color: p.pet_color || null, pet_char: p.pet_char || null, pet_items: p.pet_items || [], pet_equip: p.pet_equip || {}, pet_spent: p.pet_spent || 0, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
+      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, pet_name: p.pet_name || null, pet_color: p.pet_color || null, pet_char: p.pet_char || null, pet_flag: p.pet_flag || null, pet_items: p.pet_items || [], pet_equip: p.pet_equip || {}, pet_spent: p.pet_spent || 0, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
   }
@@ -325,5 +331,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { realName, pet, petSave, petBuy, petLv, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { realName, pet, petSave, petBuy, petLv, petFlag, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

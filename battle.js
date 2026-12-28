@@ -19,7 +19,7 @@
 .btlFig svg{width:100%;height:auto;display:block;overflow:visible}
 .btlFig.L{left:6%}.btlFig.R{right:6%}
 .btlFig.R .flip{transform:scaleX(-1)}
-.btlTag{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#14211a;border-radius:999px;padding:5px 14px;font-weight:900;font-size:clamp(13px,2.4vw,17px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.btlFlag{height:.95em;width:auto;margin-left:6px;vertical-align:-1px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.btlTag{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#14211a;border-radius:999px;padding:5px 14px;font-weight:900;font-size:clamp(13px,2.4vw,17px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .btlTag i{font-style:normal;color:#8a5a00;margin-left:6px}
 .btlTag.w{background:#fff}.btlTag.b{background:#14211a;color:#fff}.btlTag.b i{color:#ffd451}
 /* intro */
@@ -72,7 +72,7 @@
   }
   const SWORDS = `<svg viewBox="0 0 200 200"><g class="sL"><g transform="rotate(-45 100 100)"><path d="M95 20 L100 8 L105 20 L105 128 L95 128 Z" fill="#e4ecf2" stroke="#7d8c99" stroke-width="3"/><path d="M100 14 L100 126" stroke="#fff" stroke-width="2" opacity=".7"/><rect x="76" y="126" width="48" height="10" rx="4" fill="#ffd451" stroke="#b88a12" stroke-width="3"/><rect x="95" y="136" width="10" height="34" rx="4" fill="#7a4f22"/><circle cx="100" cy="176" r="7" fill="#ffd451" stroke="#b88a12" stroke-width="3"/></g></g>` +
     `<g class="sR"><g transform="rotate(45 100 100)"><path d="M95 20 L100 8 L105 20 L105 128 L95 128 Z" fill="#e4ecf2" stroke="#7d8c99" stroke-width="3"/><path d="M100 14 L100 126" stroke="#fff" stroke-width="2" opacity=".7"/><rect x="76" y="126" width="48" height="10" rx="4" fill="#ffd451" stroke="#b88a12" stroke-width="3"/><rect x="95" y="136" width="10" height="34" rx="4" fill="#7a4f22"/><circle cx="100" cy="176" r="7" fill="#ffd451" stroke="#b88a12" stroke-width="3"/></g></g></svg>`;
-  const tag = (p, col) => `<span class="btlTag ${col}">${col === 'w' ? '♔' : '♚'} ${esc(p.name)}<i>Lv ${lvOf(p)}</i></span>`;
+  const tag = (p, col) => `<span class="btlTag ${col}">${col === 'w' ? '♔' : '♚'} ${esc(p.name)}${window.CCPet && CCPet.flagImg ? CCPet.flagImg(p.pet_flag, 'btlFlag') : ''}<i>Lv ${lvOf(p)}</i></span>`;
   const fig = (side, p, col, mood, cls, extra) => `<div class="btlFig ${side} ${cls || ''}"><div class="bob"><div class="fall"><div class="flip">${buddy(p, mood)}</div>${extra || ''}</div></div>${tag(p, col)}</div>`;
 
   function show(cls, inner, ms) {

@@ -378,6 +378,16 @@
     return d < 1 ? 'happy' : d < 2 ? 'ok' : 'sleepy';
   }
 
+
+  // National flags (free to choose in the Buddy room; others see it on your buddy). Pictures from flagcdn.com.
+  const FLAGS = 'ad ae af ag ai al am ao ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gt gu gw gy hk hn hr ht hu id ie il im in iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st sv sx sy sz tc td tg th tj tk tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
+  const FLAG_TOP = ['ae', 'ba', 'in', 'pk', 'gb', 'us', 'ph', 'eg', 'sa', 'ru', 'ua', 'cn', 'de', 'fr', 'lb', 'jo', 'ca', 'au', 'za', 'ng', 'bd', 'lk', 'np', 'ir', 'tr', 'hr', 'rs', 'it', 'es', 'nl'];
+  let DN = null; try { DN = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+  const flagName = c => { const k = String(c || '').toUpperCase(); if (k === 'XK') return 'Kosovo'; try { return (DN && DN.of(k)) || k; } catch (e) { return k; } };
+  const flagOk = c => /^[a-z]{2}$/.test(String(c || '')) && FLAGS.includes(c);
+  const flagUrl = c => flagOk(c) ? 'https://flagcdn.com/' + c + '.svg' : '';
+  const flagImg = (c, cls) => flagOk(c) ? `<img class="${cls || 'pflagI'}" src="${flagUrl(c)}" alt="${flagName(c)} flag" title="${flagName(c)}" loading="lazy" draggable="false">` : '';
+
   // A player's buddy as their picture everywhere (leaderboard, game room, tournaments, coach room).
   // p: { pet_char, pet_color, pet_equip, pet_lv or points, name }. Backgrounds and magic are left out at this size.
   function avatar(p, opts = {}) {
@@ -387,7 +397,7 @@
     const col = charColor(p.pet_char || 'pawn', p.pet_color || 'green');
         return `<span class="pav${opts.cls ? ' ' + opts.cls : ''}" style="--pc:${col}${opts.size ? `;width:${opts.size}px;height:${opts.size}px` : ''}" title="${(p.name || '').replace(/"/g, '')}${p.name ? ' · ' : ''}${charOf(p.pet_char || 'pawn').name} · level ${lv}">` +
       svg({ char: p.pet_char || 'pawn', color: p.pet_color || 'green', equip: eq, mood: opts.mood || 'happy', bg: false }).replace('<svg ', '<svg class="pavS" preserveAspectRatio="xMidYMid meet" ') +
-      (opts.noLv ? '' : `<b class="plv">${lv}</b>`) + (opts.dot ? `<i class="dot${opts.on ? ' on' : ''}"></i>` : '') + `</span>`;
+      (opts.noFlag ? '' : flagImg(p.pet_flag, 'pflag')) + (opts.noLv ? '' : `<b class="plv">${lv}</b>`) + (opts.dot ? `<i class="dot${opts.on ? ' on' : ''}"></i>` : '') + `</span>`;
   }
   try {
     if (!document.getElementById('pav-css')) {
@@ -395,6 +405,7 @@
       st.textContent = '.pav,.av.pav{position:relative;display:inline-block;flex:none;border-radius:30%;color:inherit;font-size:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--pc) 28%,#fff) 85%);box-shadow:0 0 0 2px var(--pc);vertical-align:middle;overflow:visible}' +
         '.pav .pavS{position:absolute;inset:6% 4% 2%;width:92%;height:92%}.pav .pavS ellipse[ry="8"][fill="#000"]{display:none}' +
         '.pav .plv{position:absolute;right:-6px;bottom:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#14211a;color:#ffd451;font:900 11px/18px Archivo,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
+        '.pav .pflag{position:absolute;left:-5px;top:-5px;width:42%;min-width:16px;max-width:30px;aspect-ratio:4/3;object-fit:cover;border-radius:3px;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.3);background:#fff}' +
         '.pav .dot{position:absolute;left:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#b8c1bb;box-shadow:0 0 0 2px #fff}.pav .dot.on{background:#22c55e}';
       document.head.appendChild(st);
     }
@@ -405,7 +416,7 @@
   const stage = lv => ({ level: lv, piece: { id: 'pawn', name: 'Pawn', from: 1, n: 15 }, k: 0, n: 15, name: 'Pawn', gear: 'new items in the shop', evolved: false });
   const PIECES = [{ id: 'pawn', name: 'Pawn', from: 1, n: 100 }];
 
-  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
+  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, FLAGS, FLAG_TOP, flagName, flagUrl, flagImg, flagOk, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
 
   // an old cached buddy page: load the new one (a fresh address skips the browser's copy)
   try {

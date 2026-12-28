@@ -214,14 +214,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612281731"></script>
-<script src="db.js?v=202612281731"></script>
-<script src="pet.js?v=202612281731"></script>
-<script src="battle.js?v=202612281731"></script>
-<script src="promo.js?v=202612281731"></script>
-<script src="engine.js?v=202612281731"></script><script src="sf.js?v=202612281731"></script>
-<script src="bot.js?v=202612281731"></script>
-<script src="share.js?v=202612281731"></script>
+<script src="supabase-config.js?v=202612281734"></script>
+<script src="db.js?v=202612281734"></script>
+<script src="pet.js?v=202612281734"></script>
+<script src="battle.js?v=202612281734"></script>
+<script src="promo.js?v=202612281734"></script>
+<script src="engine.js?v=202612281734"></script><script src="sf.js?v=202612281734"></script>
+<script src="bot.js?v=202612281734"></script>
+<script src="share.js?v=202612281734"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -265,7 +265,7 @@ function captured(pos,color){ // pieces of `color` that are gone
 
 // ---------- data ----------
 var BUSY={};
-async function loadPlayers(){loadMyLv();[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen,rating,pet_char,pet_color,pet_equip,pet_lv&order=name').catch(()=>CC.read('players?select=name,icon,color,last_seen,rating&order=name')).catch(()=>CC.read('players?select=name,icon,color,last_seen&order=name')),CC.busyMap()])}
+async function loadPlayers(){loadMyLv();[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen,rating,pet_char,pet_color,pet_equip,pet_lv,pet_flag&order=name').catch(()=>CC.read('players?select=name,icon,color,last_seen,rating&order=name')).catch(()=>CC.read('players?select=name,icon,color,last_seen&order=name')),CC.busyMap()])}
 async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
  games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
 async function ping(){if(document.hidden)return;try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}
