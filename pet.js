@@ -188,6 +188,12 @@
   // ---------- face (mood: happy / ok / sleepy) ----------
   function faceSVG(A, F, mood) {
     const fx = A.fx, fy = F.fy || A.fy, ex = F.ex || 12;
+    if (mood === 'ko') {
+      const X = (x, c) => `<path d="M${x - 7} ${fy - 7} L${x + 7} ${fy + 7} M${x + 7} ${fy - 7} L${x - 7} ${fy + 7}" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+      const c = F.robot ? '#4fd1c5' : '#1d2a22', e2 = F.robot ? 14 : F.alien ? 17 : ex;
+      const my = F.my === 999 ? null : (F.my || fy + 15);
+      return X(fx - e2, c) + X(fx + e2, c) + (my == null ? '' : `<path d="M${fx - 10} ${my} q5 -5 10 0 t10 0" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`);
+    }
     if (F.robot) {
       const eye = x => mood === 'sleepy' ? `<rect x="${x - 9}" y="${fy}" width="18" height="4" rx="2" fill="#4fd1c5"/>` : mood === 'happy' ? `<path d="M${x - 9} ${fy + 4} Q${x} ${fy - 8} ${x + 9} ${fy + 4}" stroke="#4fd1c5" stroke-width="4" fill="none" stroke-linecap="round"/>` : `<rect class="pb-eye" x="${x - 7}" y="${fy - 9}" width="14" height="18" rx="5" fill="#4fd1c5"/>`;
       return eye(fx - 14) + eye(fx + 14) + `<path d="M${fx - 12} ${fy + 14} Q${fx} ${fy + (mood === 'sleepy' ? 14 : 20)} ${fx + 12} ${fy + 14}" stroke="#4fd1c5" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;

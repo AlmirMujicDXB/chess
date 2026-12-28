@@ -191,12 +191,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612280752"></script>
-<script src="db.js?v=202612280752"></script>
-<script src="pet.js?v=202612280752"></script>
-<script src="engine.js?v=202612280752"></script><script src="sf.js?v=202612280752"></script>
-<script src="bot.js?v=202612280752"></script>
-<script src="share.js?v=202612280752"></script>
+<script src="supabase-config.js?v=202612281203"></script>
+<script src="db.js?v=202612281203"></script>
+<script src="pet.js?v=202612281203"></script>
+<script src="battle.js?v=202612281203"></script>
+<script src="engine.js?v=202612281203"></script><script src="sf.js?v=202612281203"></script>
+<script src="bot.js?v=202612281203"></script>
+<script src="share.js?v=202612281203"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -320,6 +321,7 @@ async function loadGame(first){if(!G)return;tourneyTick();let rows;try{rows=awai
  const changed=!G.data||g.moves.length!==G.data.moves.length||g.status!==G.data.status;
  const theirMove=G.data&&g.moves.length>G.data.moves.length;
  G.data=g;G.color=myColor(g);
+ if(g.status==='active'&&!G.introShown&&(g.moves||[]).length<=1&&window.CCBattle){G.introShown=true;const k='cc_bt_'+g.id;let seen=false;try{seen=!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}if(!seen)CCBattle.intro(P(myId),P(opp(g)),myColor(g),{tournament:!!g.tid,minutes:g.minutes})} // battle intro with both Chess Buddies
  if(g.status==='active'&&G.r0===undefined){const GG=G;GG.r0=null;CC.read('players?select=rating&id=eq.'+encodeURIComponent(myId)).then(x=>{if(x&&x[0]&&x[0].rating!=null&&GG.r0==null)GG.r0=x[0].rating}).catch(()=>{})} // my rating before the game ends
  if(changed){const r=replay(g.moves);G.pos=r.pos;G.sans=r.sans;G.last=r.last;if(theirMove){sel=-1;tick();if(inCheck(G.pos))beep([[880,.1],[660,.15]])}renderGame()}
  else renderSides();
@@ -479,6 +481,7 @@ $('revBox').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');
 function showEnd(g){const r=outcome(g),o=P(opp(g));
  const icon=r==='win'?'🏆':r==='draw'?'🤝':'💪',title=r==='win'?'You won!':r==='draw'?'It\'s a draw!':o.name+' won';
  const why={checkmate:r==='win'?'Checkmate! Brilliant play.':'Checkmate. Good fight, try again!',stalemate:'Stalemate: no legal moves but no check.',resigned:r==='win'?o.name+' resigned.':'You resigned.',left:r==='win'?o.name+' left the game.':'You left the game.',draw:'Only kings (or not enough pieces) are left.',agreed:'You both agreed to a draw. Well played!',time:r==='win'?o.name+' ran out of time ⏰':'Your clock ran out ⏰. Try to move a bit faster!'}[g.reason]||'';
+ if((g.moves||[]).length>=2&&window.CCBattle)CCBattle.end(P(myId),o,myColor(g),r==='win'?'win':r==='draw'?'draw':'loss',why.replace(/[🏆⏰]/g,'').trim()); // winner celebrates, loser falls over, or a handshake
  const pts=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
  const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<span class="elo" id="eloChg" hidden></span>'+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
