@@ -214,13 +214,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612281719"></script>
-<script src="db.js?v=202612281719"></script>
-<script src="pet.js?v=202612281719"></script>
-<script src="battle.js?v=202612281719"></script>
-<script src="engine.js?v=202612281719"></script><script src="sf.js?v=202612281719"></script>
-<script src="bot.js?v=202612281719"></script>
-<script src="share.js?v=202612281719"></script>
+<script src="supabase-config.js?v=202612281731"></script>
+<script src="db.js?v=202612281731"></script>
+<script src="pet.js?v=202612281731"></script>
+<script src="battle.js?v=202612281731"></script>
+<script src="promo.js?v=202612281731"></script>
+<script src="engine.js?v=202612281731"></script><script src="sf.js?v=202612281731"></script>
+<script src="bot.js?v=202612281731"></script>
+<script src="share.js?v=202612281731"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -404,7 +405,7 @@ function renderGame(){const g=G.data,pos=G.pos,flip=G.color==='b';if(g){$('waGam
 
 $('board').addEventListener('click',async e=>{const q=e.target.closest('.sq');if(!q||!G||sending)return;const s=+q.dataset.sq;
  if(!myTurn())return;const pos=G.pos;
- if(sel>=0){const m=legal(pos).filter(x=>x.from===sel&&x.to===s);if(m.length){await play(m.find(x=>!x.promo||x.promo==='q'));return}}
+ if(sel>=0){const m=legal(pos).filter(x=>x.from===sel&&x.to===s);if(m.length){const mv=await CCPromo.choose(m,G.color);if(!mv||!myTurn()){sel=-1;renderGame();return}await play(mv);return}}
  const p=pos.b[s];sel=p&&colorOf(p)===G.color&&sel!==s?s:-1;renderGame()});
 
 // Practice players (Mujo, Mak, Almir when away): when it is their turn, this page picks their move and sends it

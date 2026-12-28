@@ -100,10 +100,11 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612281719"></script>
-<script src="db.js?v=202612281719"></script>
-<script src="engine.js?v=202612281719"></script><script src="openings-data.js?v=202612281719"></script><script src="sf.js?v=202612281719"></script>
-<script src="bot.js?v=202612281719"></script>
+<script src="supabase-config.js?v=202612281731"></script>
+<script src="db.js?v=202612281731"></script>
+<script src="promo.js?v=202612281731"></script>
+<script src="engine.js?v=202612281731"></script><script src="openings-data.js?v=202612281731"></script><script src="sf.js?v=202612281731"></script>
+<script src="bot.js?v=202612281731"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -206,7 +207,7 @@ function userMove(m){
  if(S.mode==='blind'){blindAnswer(m);return}
  if(!play(m))botMove()}
 $('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q||!S||S.over||thinking||S.pos.turn!==S.me)return;const s=+q.dataset.sq,pos=S.pos;
- if(S.sel>=0){const m=legal(pos).find(x=>x.from===S.sel&&x.to===s&&(!x.promo||'qQ'.includes(x.promo)));if(m){userMove(m);return}}
+ if(S.sel>=0){const ms=legal(pos).filter(x=>x.from===S.sel&&x.to===s);if(ms.length){CCPromo.choose(ms,S.me).then(m=>{if(m&&!S.over&&S.pos===pos)userMove(m);else{S.sel=-1;render()}});return}}
  S.sel=pos.b[s]&&colorOf(pos.b[s])===S.me?s:-1;render()});
 $('hintBtn').onclick=async()=>{if(!S.hints||S.over)return;$('hintBtn').disabled=true;let u=null;
  if(S.mode==='opening')u=S.book[S.sans.length];else{status('💡 Looking for a good move…');const r=await CCSF.analyse(fenNow(),{depth:14,ms:1200});u=r&&r.best}

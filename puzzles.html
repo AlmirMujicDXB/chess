@@ -158,12 +158,13 @@ input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line)
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612281719"></script>
-<script src="db.js?v=202612281719"></script>
-<script src="live.js?v=202612281719"></script>
-<script src="engine.js?v=202612281719"></script><script src="sf.js?v=202612281719"></script>
-<script src="share.js?v=202612281719"></script>
-<script src="puzzles-data.js?v=202612281719"></script><script src="puzzles-extra.js?v=202612281719"></script>
+<script src="supabase-config.js?v=202612281731"></script>
+<script src="db.js?v=202612281731"></script>
+<script src="live.js?v=202612281731"></script>
+<script src="promo.js?v=202612281731"></script>
+<script src="engine.js?v=202612281731"></script><script src="sf.js?v=202612281731"></script>
+<script src="share.js?v=202612281731"></script>
+<script src="puzzles-data.js?v=202612281731"></script><script src="puzzles-extra.js?v=202612281731"></script>
 <script>
 {
 // ===== Coach settings: put your WhatsApp number here (country code, digits only, e.g. "971501234567"). Empty = student picks the contact.
@@ -283,9 +284,10 @@ function line(){let out=[],n=1,w=S.side==='w';
   if(white)out.push(n+'.'+m);else{if(i===0)out.push(n+'...'+m);else out.push(m);n++}});
  return out.join(' ')}
 
-function tryMove(from,to){if(S.locked||S.solved||S.wrong)return false;
+function tryMove(from,to,pr){if(S.locked||S.solved||S.wrong)return false;
  let ms=legal(S.pos).filter(m=>m.from===from&&m.to===to);if(!ms.length)return false;
- const m=ms.find(x=>!x.promo||x.promo==='q');
+ if(ms.length>1&&!pr){const at=S.pos;CCPromo.choose(ms,S.pos.turn).then(x=>{if(x&&S.pos===at)tryMove(from,to,x.promo);else render()});return true}
+ const m=pr?ms.find(x=>x.promo===pr):ms[0];
  const P=PUZZLES[cur];if(S.ply===0)S.line=P.sol?(P.alt&&P.alt[uci(m)]?[uci(m)].concat(P.alt[uci(m)].sol):P.sol):null;
  const L=S.line||P.sol,expected=L?L[S.ply]:null,LAST=(S.line&&P.alt&&P.alt[S.line[0]])?P.alt[S.line[0]].last:P.last;
  const before=S.pos,after=makeMove(before,m),s=san(before,m);
