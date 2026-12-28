@@ -332,12 +332,34 @@
     return d < 1 ? 'happy' : d < 2 ? 'ok' : 'sleepy';
   }
 
+  // A player's buddy as their picture everywhere (leaderboard, game room, tournaments, coach room).
+  // p: { pet_char, pet_color, pet_equip, pet_lv or points, name }. Backgrounds and magic are left out at this size.
+  function avatar(p, opts = {}) {
+    p = p || {};
+    const lv = p.pet_lv > 1 ? p.pet_lv : p.points != null ? level(p.points) : (p.pet_lv || 1);
+    const eq = Object.assign({}, p.pet_equip || {}); delete eq.bg; delete eq.aura;
+    const col = charColor(p.pet_char || 'pawn', p.pet_color || 'green');
+        return `<span class="pav${opts.cls ? ' ' + opts.cls : ''}" style="--pc:${col}${opts.size ? `;width:${opts.size}px;height:${opts.size}px` : ''}" title="${(p.name || '').replace(/"/g, '')}${p.name ? ' · ' : ''}${charOf(p.pet_char || 'pawn').name} · level ${lv}">` +
+      svg({ char: p.pet_char || 'pawn', color: p.pet_color || 'green', equip: eq, mood: opts.mood || 'happy', bg: false }).replace('<svg ', '<svg class="pavS" preserveAspectRatio="xMidYMid meet" ') +
+      (opts.noLv ? '' : `<b class="plv">${lv}</b>`) + (opts.dot ? `<i class="dot${opts.on ? ' on' : ''}"></i>` : '') + `</span>`;
+  }
+  try {
+    if (!document.getElementById('pav-css')) {
+      const st = document.createElement('style'); st.id = 'pav-css';
+      st.textContent = '.pav,.av.pav{position:relative;display:inline-block;flex:none;border-radius:30%;color:inherit;font-size:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--pc) 28%,#fff) 85%);box-shadow:0 0 0 2px var(--pc);vertical-align:middle;overflow:visible}' +
+        '.pav .pavS{position:absolute;inset:6% 4% 2%;width:92%;height:92%}.pav .pavS ellipse[ry="8"][fill="#000"]{display:none}' +
+        '.pav .plv{position:absolute;right:-6px;bottom:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#14211a;color:#ffd451;font:900 11px/18px Archivo,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
+        '.pav .dot{position:absolute;left:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#b8c1bb;box-shadow:0 0 0 2px #fff}.pav .dot.on{background:#22c55e}';
+      document.head.appendChild(st);
+    }
+  } catch (e) {}
+
   // Old cached pages (before the shop) call svg(level, opts) and stage(level): keep them working
   const svgAny = (a, b) => typeof a === 'object' && a !== null ? svg(a) : svg(Object.assign({ char: 'pawn' }, b || {}));
   const stage = lv => ({ level: lv, piece: { id: 'pawn', name: 'Pawn', from: 1, n: 15 }, k: 0, n: 15, name: 'Pawn', gear: 'new items in the shop', evolved: false });
   const PIECES = [{ id: 'pawn', name: 'Pawn', from: 1, n: 100 }];
 
-  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
+  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
 
   // an old cached buddy page: load the new one (a fresh address skips the browser's copy)
   try {

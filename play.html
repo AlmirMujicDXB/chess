@@ -191,11 +191,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612280746"></script>
-<script src="db.js?v=202612280746"></script>
-<script src="engine.js?v=202612280746"></script><script src="sf.js?v=202612280746"></script>
-<script src="bot.js?v=202612280746"></script>
-<script src="share.js?v=202612280746"></script>
+<script src="supabase-config.js?v=202612280752"></script>
+<script src="db.js?v=202612280752"></script>
+<script src="pet.js?v=202612280752"></script>
+<script src="engine.js?v=202612280752"></script><script src="sf.js?v=202612280752"></script>
+<script src="bot.js?v=202612280752"></script>
+<script src="share.js?v=202612280752"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -210,7 +211,7 @@ let picking=null,offset=0,flagAsk=0,players=[],games=[],view='lobby',G=null,sel=
 // ---------- helpers ----------
 const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE_MS;
 const P=id=>players.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#1f6b45'};
-const av=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>';
+const av=p=>window.CCPet?CCPet.avatar(p,{cls:'av',dot:true,on:online(p)}):'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>';
 const opp=g=>g.white===myId?g.black:g.white;
 const myColor=g=>g.white===myId?'w':'b';
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
@@ -239,7 +240,7 @@ function captured(pos,color){ // pieces of `color` that are gone
 
 // ---------- data ----------
 var BUSY={};
-async function loadPlayers(){loadMyLv();[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen,rating&order=name').catch(()=>CC.read('players?select=name,icon,color,last_seen&order=name')),CC.busyMap()])}
+async function loadPlayers(){loadMyLv();[players,BUSY]=await Promise.all([CC.read('players?select=name,icon,color,last_seen,rating,pet_char,pet_color,pet_equip,pet_lv&order=name').catch(()=>CC.read('players?select=name,icon,color,last_seen,rating&order=name')).catch(()=>CC.read('players?select=name,icon,color,last_seen&order=name')),CC.busyMap()])}
 async function loadGames(){const q='"'+myId.replace(/"/g,'')+'"';
  games=await CC.read('games?select=*&or='+encodeURIComponent('(white.eq.'+q+',black.eq.'+q+')')+'&order=updated.desc&limit=40')}
 async function ping(){if(document.hidden)return;try{await CC.rpc('cc_seen',{p_name:me,p_pin:pin})}catch(e){}}

@@ -240,6 +240,11 @@
     if (!online || !pinH) return false;
     return api('rpc/cc_pet_save', { p_name: name, p_pin: pinH, p_char: d.char || null, p_pet: d.name || null, p_color: d.color || null, p_equip: d.equip || null });
   }
+  async function petLv(name, lv) { // keep the buddy level others see up to date
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    if (!online || !pinH) return false;
+    return api('rpc/cc_pet_lv', { p_name: name, p_pin: pinH, p_lv: lv });
+  }
   async function petBuy(name, item, pts) {
     const pinH = ls.get('cc_pin_' + idOf(name));
     if (!online || !pinH) return { error: 'offline' };
@@ -320,5 +325,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { realName, pet, petSave, petBuy, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { realName, pet, petSave, petBuy, petLv, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

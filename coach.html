@@ -302,13 +302,14 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612280746"></script>
-<script src="puzzles-data.js?v=202612280746"></script><script src="puzzles-extra.js?v=202612280746"></script>
-<script src="learn-data.js?v=202612280746"></script>
-<script src="db.js?v=202612280746"></script>
-<script src="share.js?v=202612280746"></script>
-<script src="engine.js?v=202612280746"></script>
-<script src="bot.js?v=202612280746"></script>
+<script src="supabase-config.js?v=202612280752"></script>
+<script src="puzzles-data.js?v=202612280752"></script><script src="puzzles-extra.js?v=202612280752"></script>
+<script src="learn-data.js?v=202612280752"></script>
+<script src="db.js?v=202612280752"></script>
+<script src="pet.js?v=202612280752"></script>
+<script src="share.js?v=202612280752"></script>
+<script src="engine.js?v=202612280752"></script>
+<script src="bot.js?v=202612280752"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -371,7 +372,7 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
  const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','#8e44ad'];
  const LC=window.COURSES||{},lessonBars=Object.values(LC).map(c=>{const ids=c.lessons.map(l=>l.id),d=ids.filter(i=>s.learned.includes(i)).length;return bar(c.title,d,ids.length,d+'/'+ids.length)}).join('')+(()=>{const d=s.learned.filter(i=>/^g\d+$/.test(i)).length;return bar('Famous games',d,100,d+'/100')})();
  return '<article class="card pc">'+
-  '<div class="top"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;<i class="dot'+(online(p)?' on':'')+'"></i></span>'+
+  '<div class="top">'+(window.CCPet?CCPet.avatar(p,{cls:'av',dot:true,on:online(p)}):'')+''+
   '<div><h3>'+esc(p.name)+(isNew(p)?'<span class="newtag">NEW</span>':'')+'</h3><div class="sub">#'+rank+' · active '+(online(p)?'<b style="color:var(--win)">now</b>':ago(p.last))+'</div></div>'+
   '<div class="pts"><b>'+p.points+'</b><span>points</span></div></div>'+
   '<div class="quick">'+quick(p)+'</div>'+
@@ -423,7 +424,7 @@ function render(){
  if(known){const fresh=rows.filter(p=>!known.has(p.name));if(fresh.length){toast('🎉 New player joined: '+fresh.map(p=>p.name).join(', '));document.title='🎉 New player · Coach Platform'}}
  known=names;
  const newest=[...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)).slice(0,6);
- $('newest').innerHTML=newest.length?newest.map(p=>'<div class="nw"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span><span><b>'+esc(p.name)+'</b>'+(isNew(p)?'<span class="newtag">NEW</span>':'')+'<br><span class="muted" style="font-size:13px">'+(p.phone?'📱 '+esc(fmtPhone(p.phone)):'no mobile number')+'</span></span><span class="when">joined<br>'+esc(new Date(p.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
+ $('newest').innerHTML=newest.length?newest.map(p=>'<div class="nw">'+avs(p)+'<span><b>'+esc(p.name)+'</b>'+(isNew(p)?'<span class="newtag">NEW</span>':'')+'<br><span class="muted" style="font-size:13px">'+(p.phone?'📱 '+esc(fmtPhone(p.phone)):'no mobile number')+'</span></span><span class="when">joined<br>'+esc(new Date(p.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>').join(''):'<p class="muted">No students yet.</p>';
  const byPts=[...rows].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
  const rank=new Map();let r=0,prev=null;byPts.forEach((p,i)=>{if(p.points!==prev){r=i+1;prev=p.points}rank.set(p.name,r)});
  const week=Date.now()-7*864e5;
@@ -493,7 +494,7 @@ else{const saved=ss.get('cc_coach');if(saved)open(saved,false);setInterval(()=>{
 const plainText=t=>t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/^ +/gm,'').replace(/ {2,}/g,' ');
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).toLowerCase();
 const pid=id=>rows.find(p=>CC.idOf(p.name)===id)||{name:CC.cap(id),icon:'♟',color:'#8a978f'};
-const avs=p=>'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span>';
+const avs=p=>window.CCPet?CCPet.avatar(p,{cls:'av'}):'<span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span>';
 const waLink=(text,phone)=>'https://api.whatsapp.com/send?'+(phone?'phone='+phone+'&':'')+'text='+encodeURIComponent(text);
 const dubaiDay=t=>new Date(t+4*36e5).toISOString().slice(0,10);
 const half=x=>{x=+x;const w=Math.floor(x);return x-w?(w?w:'')+'½':String(w)};
@@ -759,7 +760,7 @@ function renderTable(list,rank){list.forEach(p=>p._rank=rank.get(p.name));
  const body=list.map(p=>{const s=p.s,o=openRows.has(p.name),r=p._rank,med=['🥇','🥈','🥉'][r-1];
   const det=o?card(p,r).replace('<details class="more"','<details class="more" open'):'';
   return '<tr class="sr'+(o?' open':'')+'" data-n="'+esc(p.name)+'" tabindex="0" aria-expanded="'+o+'"><td class="num">'+(med||r)+'</td>'+
-   '<td class="who"><span class="av" style="background:'+esc(p.color||'#1f6b45')+'">'+esc(p.icon||'♟')+'&#xFE0E;</span><span><b>'+esc(p.name)+'</b>'+(isNew(p)?' <span class="newtag">NEW</span>':'')+'<small>'+esc(fmtPhone(p.phone)||'no mobile')+'</small></span></td>'+
+   '<td class="who">'+avs(p)+'<span><b>'+esc(p.name)+'</b>'+(isNew(p)?' <span class="newtag">NEW</span>':'')+'<small>'+esc(fmtPhone(p.phone)||'no mobile')+'</small></span></td>'+
    '<td>'+statusPill(p)+'</td><td class="num">'+(p.time.today?hm(p.time.today):'–')+'</td><td class="num">'+(p.time.week?hm(p.time.week):'–')+'</td><td class="num">'+(p.time.total?hm(p.time.total):'–')+'</td>'+
    '<td class="num"><b>'+p.points+'</b></td><td class="num">'+s.solved.length+'</td><td class="num">'+CC.lessonCount(s.learned)+'</td><td class="num">'+famCount(p)+'</td>'+
    '<td class="num">'+s.wins+'-'+s.draws+'-'+s.losses+(s.shortDraws?' <span class="pill bad" title="early draws">−'+s.shortDraws*500+'</span>':'')+'</td>'+
