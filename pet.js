@@ -385,7 +385,9 @@
   let DN = null; try { DN = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
   const flagName = c => { const k = String(c || '').toUpperCase(); if (k === 'XK') return 'Kosovo'; try { return (DN && DN.of(k)) || k; } catch (e) { return k; } };
   const flagOk = c => /^[a-z]{2}$/.test(String(c || '')) && FLAGS.includes(c);
-  const flagUrl = c => flagOk(c) ? 'https://flagcdn.com/' + c + '.svg' : '';
+  // UAE drawn here in its official proportions (1:2, red band a quarter of the length) and colours
+  const AE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6"><rect width="12" height="2" fill="#00843D"/><rect y="2" width="12" height="2" fill="#FFFFFF"/><rect y="4" width="12" height="2" fill="#000000"/><rect width="3" height="6" fill="#EF3340"/></svg>');
+  const flagUrl = c => !flagOk(c) ? '' : c === 'ae' ? AE : 'https://flagcdn.com/' + c + '.svg';
   const flagImg = (c, cls) => flagOk(c) ? `<img class="${cls || 'pflagI'}" src="${flagUrl(c)}" alt="${flagName(c)} flag" title="${flagName(c)}" loading="lazy" draggable="false">` : '';
 
   // A player's buddy as their picture everywhere (leaderboard, game room, tournaments, coach room).
@@ -405,7 +407,7 @@
       st.textContent = '.pav,.av.pav{position:relative;display:inline-block;container-type:inline-size;flex:none;border-radius:30%;color:inherit;font-size:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--pc) 28%,#fff) 85%);box-shadow:0 0 0 2px var(--pc);vertical-align:middle;overflow:visible}' +
         '.pav .pavS{position:absolute;inset:8% 6% 4%;width:88%;height:88%}.pav .pavS ellipse[ry="8"][fill="#000"]{display:none}' +
         '.pav .plv{position:absolute;right:-5px;bottom:-5px;min-width:clamp(14px,34cqw,20px);height:clamp(14px,34cqw,20px);padding:0 clamp(2px,6cqw,5px);border-radius:999px;background:#14211a;color:#ffd451;font:900 clamp(9px,21cqw,12px)/clamp(14px,34cqw,20px) Archivo,Arial,sans-serif;text-align:center;box-shadow:0 0 0 1.5px #fff;letter-spacing:-.3px}' +
-        '.pav .pflag{position:absolute;left:-5px;top:-5px;width:clamp(13px,36cqw,26px);aspect-ratio:4/3;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.35);background:#fff}' +
+        '.pav .pflag{position:absolute;left:-5px;top:-5px;height:clamp(10px,26cqw,19px);width:auto;max-width:clamp(20px,52cqw,38px);border-radius:2px;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.35);background:#fff}' +
         '.pav .dot{position:absolute;left:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#b8c1bb;box-shadow:0 0 0 2px #fff}.pav .dot.on{background:#22c55e}';
       document.head.appendChild(st);
     }

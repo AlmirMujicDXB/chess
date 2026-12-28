@@ -83,7 +83,7 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 .flH{margin:14px 0 8px}.flH[hidden]{display:none}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .fl{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 6px;display:grid;justify-items:center;gap:6px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:inherit}
-.fl .flI{width:64px;aspect-ratio:4/3;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.fl .flI{height:44px;width:auto;max-width:96px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .fl span{line-height:1.15;text-align:center}
 .fl.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,#fff)}
 .fl[hidden]{display:none}
@@ -105,9 +105,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612282042"></script>
-<script src="db.js?v=202612282042"></script>
-<script src="pet.js?v=202612282042"></script>
+<script src="supabase-config.js?v=202612282053"></script>
+<script src="db.js?v=202612282053"></script>
+<script src="pet.js?v=202612282053"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
