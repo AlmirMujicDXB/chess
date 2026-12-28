@@ -7,160 +7,189 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Chess Buddy room: the child's pet grows 1 level per 1000 points (pet.js) */
-:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14211a;--mute:#566a5d;--line:#d3ded5;--green:#1f6b45;--gold:#e3a72f;--soft:#f2f6f2}
+/* Chess Buddy room: pick a character, buy items with coins (= points earned), dress it up (pet.js) */
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14211a;--mute:#566a5d;--line:#d3ded5;--green:#1f6b45;--gold:#e3a72f;--soft:#f2f6f2;--bud:#2f9e63}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
 .homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,sans-serif;text-decoration:none}
 header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:900}
-header p{margin:6px 0 0;opacity:.9;font-size:15px;max-width:720px}
-.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 50px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(20,40,30,.08)}
-.stage{position:relative;border-radius:20px;display:grid;place-items:center;min-height:360px;overflow:hidden}
-.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
-.stage .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 40px,rgba(0,0,0,.05) 40px 80px);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
-.stage svg{position:relative;width:min(320px,90%);height:auto;cursor:pointer}
-.lvlTag{position:absolute;top:14px;left:14px;background:#14211a;color:#ffd451;font-weight:900;border-radius:999px;padding:6px 14px;font-size:15px;z-index:2}
+header p{margin:6px 0 0;opacity:.9;font-size:15px;max-width:760px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;background:var(--card);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(20,40,30,.08);border:3px solid var(--bud)}
+.stage{position:relative;border-radius:20px;display:grid;place-items:center;min-height:340px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--bud) 22%,#fff) 80%)}
+.stage svg{width:min(330px,94%);height:auto;cursor:pointer;position:relative}
+.stage.bgon svg{width:100%;border-radius:16px}
+.lvlTag{position:absolute;top:12px;left:12px;background:#14211a;color:#ffd451;font-weight:900;border-radius:999px;padding:6px 14px;font-size:15px;z-index:2}
+.try{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;background:rgba(20,33,26,.92);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.try b{flex:1 1 140px}.try button{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:900;cursor:pointer}
+.try .buy{background:#ffd451;color:#3b2a00}.try .stop{background:#ffffff22;color:#fff}
 .info h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .edit{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.sname{font-weight:800;color:var(--green);font-size:20px;margin-top:4px}
-.mood{margin:12px 0;padding:12px 14px;border-radius:14px;font-weight:700}
+.sub{font-weight:800;color:var(--green);font-size:18px;margin-top:4px}
+.coins{display:flex;align-items:center;gap:12px;margin:14px 0 8px;background:linear-gradient(135deg,#fff3c4,#ffd451);border-radius:18px;padding:12px 16px;border:2px solid #e3b500}
+.coins .c{font-size:34px;line-height:1}.coins b{font-size:30px;font-weight:900;line-height:1}.coins small{display:block;font-size:13px;font-weight:700;color:#7a5a00}
+.mood{margin:10px 0;padding:10px 14px;border-radius:14px;font-weight:700}
 .mood.happy{background:#e3f6ea;color:#16794a}.mood.ok{background:#fff6dd;color:#8a5a00}.mood.sleepy{background:#e9ecf7;color:#3b4a7a}
-.xp{margin:14px 0 6px}
-.xpbar{height:22px;border-radius:999px;background:#e4ebe5;overflow:hidden;position:relative}
-.xpbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#2f9e63,#1f6b45)}
-.xpbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#14211a;font-weight:900}
+.xpbar{height:18px;border-radius:999px;background:#e4ebe5;overflow:hidden;position:relative}
+.xpbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--bud)}
+.xpbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#14211a;font-weight:900}
 .small{font-size:14px;color:var(--mute);font-weight:600}
-.next{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px;margin-top:12px}
-.next svg{width:74px;height:82px;flex:none}
-.next.lock svg{filter:brightness(0);opacity:.22}
-.feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.feed a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:800;transition:transform .15s,border-color .15s}
-.feed a:hover{transform:translateY(-2px);border-color:var(--green)}
-.feed a span{font-size:13px;color:var(--mute);font-weight:700}
-h3.sec{margin:30px 0 6px;font-size:24px;font-weight:900}
-.path{display:grid;gap:16px}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
-.pc h4{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pc h4 small{color:var(--mute);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.st{position:relative;border-radius:14px;background:var(--soft);text-align:center;padding:4px 2px 6px;font-size:11px;font-weight:800;color:var(--mute);border:2px solid transparent}
-.st svg{width:100%;height:auto;display:block}
-.st.lock svg{filter:brightness(0);opacity:.16}
-.st.lock::after{content:"🔒";position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:20px}
-.st.now{border-color:var(--gold);background:#fff7e0;color:#8a5a00}
-.st.got{color:var(--green)}
-dialog{border:0;border-radius:24px;padding:0;max-width:min(480px,94vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(10,30,20,.55)}
-.dlg{padding:24px;text-align:center}
-.dlg h3{margin:0 0 4px;font-size:26px;font-weight:900}
-.dlg svg.prev{width:180px;height:auto}
-.dlg input{width:100%;font:inherit;font-size:20px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
-.sw{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 14px}
-.sw button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.earn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.earn a{text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
+.earn a:hover{border-color:var(--green)}
+.tabs{display:flex;gap:8px;margin:24px 0 12px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-weight:800;cursor:pointer}
+.cats button.on{background:#14211a;color:#fff;border-color:#14211a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.it{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 8px 10px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;font:inherit;color:inherit}
+.it:hover{transform:translateY(-2px);border-color:var(--green)}
+.it svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--soft)}
+.it .nm{display:block;font-weight:900;font-size:15px;margin-top:4px;line-height:1.2}
+.it .pr{display:inline-block;margin-top:4px;font-weight:900;font-size:14px;border-radius:999px;padding:3px 10px;background:#fff3c4;color:#7a5a00}
+.it.own .pr{background:#e3f6ea;color:#16794a}.it.wear{border-color:var(--bud);box-shadow:0 0 0 3px color-mix(in srgb,var(--bud) 30%,transparent)}
+.it.lock svg{filter:grayscale(1) opacity(.55)}.it.lock .pr{background:#eef0f4;color:#5b6478}
+.rib{position:absolute;top:8px;right:8px;background:#14211a;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px}
+.rib.new{background:#e0524a}.rib.wear{background:var(--green)}
+.empty{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mute);font-weight:700}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ch{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 4px 8px;text-align:center;cursor:pointer;font:inherit;font-weight:800;color:inherit}
+.ch svg{width:100%;height:auto;display:block}.ch.on{border-color:var(--bud);background:color-mix(in srgb,var(--bud) 12%,#fff)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.sw button{width:40px;height:40px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
 .sw button.on{box-shadow:0 0 0 4px #14211a}
+dialog{border:0;border-radius:24px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,30,20,.55)}
+.dlg{padding:22px;text-align:center;max-height:88vh;overflow:auto}
+.dlg h3{margin:0 0 6px;font-size:26px;font-weight:900}
+.dlg input{width:100%;font:inherit;font-size:20px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.dlg .chars{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:8px 0 12px}
 .go{border:0;border-radius:999px;padding:14px 28px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;min-width:200px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14211a;color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .party{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .party i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .out{max-width:520px;margin:40px auto;text-align:center;background:var(--card);border-radius:24px;padding:30px;border:1px solid var(--line)}
-@media (max-width:760px){.hero{grid-template-columns:1fr}.stage{min-height:300px}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.stage{min-height:280px}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
 </head>
 <body>
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
- <h1 id="ttl">🐣 Chess Buddy</h1>
- <p>Your buddy grows with every point you earn: 1 level for every 1,000 points, up to level 100. It starts as a little Pawn and evolves into a Knight, Bishop, Rook, Queen and King, with new gear at every level!</p>
+ <h1 id="ttl">🐾 Chess Buddy</h1>
+ <p>Every point you earn is also a 🪙 coin. Spend coins in the shop to dress up your buddy: hats, glasses, wings, swords, magic and amazing places. Spending coins never lowers your leaderboard points!</p>
 </header>
 <div class="wrap" id="app"><p class="small">Loading your buddy…</p></div>
 
 <dialog id="pick"><div class="dlg">
- <h3 id="pickT">Choose your chess buddy!</h3>
- <div id="pickPrev"></div>
+ <h3>Choose your chess buddy!</h3>
+ <p class="small" style="margin:0">Pick a character and give it a name. You can change it any time.</p>
+ <div class="chars" id="pickChars"></div>
  <input id="pickName" maxlength="14" placeholder="Give it a name" autocomplete="off">
- <div class="sw" id="pickSw"></div>
- <button class="go" id="pickGo" type="button">Save my buddy</button>
+ <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<dialog id="lvup"><div class="dlg">
- <h3 id="lvT">🎉 Level up!</h3>
- <div id="lvPrev"></div>
- <p id="lvP" style="font-size:18px;font-weight:700;margin:6px 0 16px"></p>
- <button class="go" type="button" id="lvGo">Yay!</button>
-</div></dialog>
-
-<script src="supabase-config.js?v=202612280723"></script>
-<script src="db.js?v=202612280723"></script>
-<script src="pet.js?v=202612280723"></script>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
+<script src="pet.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=window.CCPet,ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const me=ls.get('cc_student');
-let pts=0,petName='',petColor='green',lastTrained=null;
+const S={pts:0,spent:0,items:[],equip:{},char:'pawn',name:'',color:'green',last:null,tab:'shop',cat:'head',tryOn:null};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
 
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function confetti(){const box=document.createElement('div');box.className='party';const cs=['#ffd451','#e0524a','#3d7be0','#2f9e63','#e45ca8','#8e5ad8'];
- for(let i=0;i<80;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cs[i%cs.length];c.style.animationDelay=(Math.random()*.8)+'s';c.style.animationDuration=(2+Math.random()*1.4)+'s';box.appendChild(c)}
- document.body.appendChild(box);setTimeout(()=>box.remove(),4000)}
+ for(let i=0;i<70;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cs[i%cs.length];c.style.animationDelay=(Math.random()*.6)+'s';box.appendChild(c)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),3600)}
+const MOODS={happy:n=>'😄 '+n+' is super happy! You trained today.',ok:n=>'🙂 '+n+' misses you a little. Train today to make '+n+' happy!',sleepy:n=>'😴 '+n+' fell asleep waiting for you… Solve a puzzle to wake '+n+' up!'};
 
-const MOODS={happy:n=>'😄 '+n+' is super happy! You trained today. Keep going!',ok:n=>'🙂 '+n+' misses you a little. Train today to make '+n+' happy!',sleepy:n=>'😴 '+n+' fell asleep waiting for you… Solve a puzzle to wake '+n+' up!'};
+const coinsLeft=()=>P.coins(S.pts,S.spent),lv=()=>P.level(S.pts);
+const outfit=extra=>Object.assign({},S.equip,extra||{});
+const buddy=(o={})=>P.svg(Object.assign({char:S.char,color:S.color,equip:S.equip,mood:'ok'},o));
+
+function state(it){const own=S.items.includes(it.id),wear=S.equip[it.slot]===it.id;
+ if(own)return {own,wear,label:wear?'Wearing':'Owned ✓'};
+ if(lv()<it.lvl)return {lock:true,label:'🔒 Level '+it.lvl};
+ if(coinsLeft()<it.price)return {poor:true,label:'🪙 '+fmt(it.price)};
+ return {buy:true,label:'🪙 '+fmt(it.price)}}
 
 function render(){
- const lv=P.level(pts),st=P.stage(lv),nx=P.toNext(pts),mood=P.mood(lastTrained),nm=petName||'Buddy';
- $('ttl').textContent='🐣 '+me+'\u2019s Chess Buddy';
- const nextLv=Math.min(P.MAX,lv+1),ns=P.stage(nextLv),evo=ns.piece.id!==st.piece.id;
- const bg=P.colorOf(petColor);
- let h='<div class="hero"><div class="stage" style="background:linear-gradient(160deg,'+bg+'33,'+bg+'88)"><span class="lvlTag">Level '+lv+' / '+P.MAX+'</span><div class="floor"></div><span id="big">'+P.svg(lv,{color:petColor,mood,anim:true})+'</span></div>'+
-  '<div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Name &amp; colour</button></h2>'+
-  '<div class="sname">'+esc(st.name)+' · stage '+(st.k+1)+' of '+st.n+' as a '+st.piece.name+'</div>'+
+ const L=lv(),nx=P.toNext(S.pts),mood=P.mood(S.last),nm=S.name||'Buddy',ch=P.charOf(S.char),col=P.charColor(S.char,S.color);
+ document.documentElement.style.setProperty('--bud',col);
+ $('ttl').textContent='🐾 '+me+'\u2019s Chess Buddy';
+ const view=S.tryOn?outfit({[S.tryOn.slot]:S.tryOn.id}):S.equip,hasBg=!!view.bg;
+ let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span><span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true})+'</span>';
+ if(S.tryOn){const it=S.tryOn,st=state(it);h+='<div class="try"><b>👀 Trying on: '+esc(it.name)+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmt(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmt(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
+ h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Name</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+
+  '<div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div>'+
+  '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
   '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
-  '<div class="xp"><div class="xpbar"><i style="width:'+(lv>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(lv>=P.MAX?'MAX LEVEL! 🏆':nx.have+' / '+nx.need+' XP')+'</b></div>'+
-  '<div class="small" style="margin-top:6px">'+(lv>=P.MAX?esc(nm)+' is a Mythic King, the strongest buddy in the club!':'⭐ '+pts.toLocaleString('en-US')+' points · <b>'+nx.left+'</b> more points to level '+nextLv)+'</div></div>'+
-  (lv<P.MAX?'<div class="next lock">'+P.svg(nextLv,{color:petColor})+'<div><b>'+(evo?'✨ At level '+nextLv+' '+esc(nm)+' EVOLVES into a '+ns.piece.name+'!':'Next at level '+nextLv+': '+esc(nm)+' gets '+ns.gear+'!')+'</b><div class="small">'+ns.name+'</div></div></div>':'')+
-  '<div class="feed">'+[['puzzles.html','🧩 Solve puzzles','up to +100 each'],['learn.html','📚 Lessons','+5 each'],['openings.html','📖 Openings','+20 each'],['play.html','⚔️ Play a game','win +200'],['train.html','🎯 Practice room','bonus points'],['famous.html','👑 Famous games','+10 each']].map(([u,t,s])=>'<a href="'+u+'">'+t+'<span>'+s+'</span></a>').join('')+'</div>'+
-  '</div></div>';
- h+='<h3 class="sec">🗺️ Evolution path</h3><p class="small" style="margin:0 0 12px">Collect all 100 looks! You have unlocked <b>'+lv+'</b>.</p><div class="path">'+
-  P.PIECES.map(pc=>{const to=pc.from+pc.n-1,got=Math.max(0,Math.min(pc.n,lv-pc.from+1));
-   return '<div class="pc"><h4>'+pc.name+' <small>Levels '+pc.from+'–'+to+' · '+got+'/'+pc.n+' unlocked</small></h4><div class="grid">'+
-    Array.from({length:pc.n},(_,i)=>{const L=pc.from+i,s=P.stage(L),cls=L===lv?'now':L<lv?'got':'lock';
-     return '<div class="st '+cls+'" title="Level '+L+': '+s.name+'">'+P.svg(L,{color:petColor})+'Lv '+L+'</div>'}).join('')+'</div></div>'}).join('')+'</div>';
+  '<div class="small">Earn more coins:</div><div class="earn">'+[['puzzles.html','🧩 Puzzles'],['learn.html','📚 Lessons'],['openings.html','📖 Openings'],['play.html','⚔️ Play'],['train.html','🎯 Practice'],['famous.html','👑 Famous games']].map(([u,t])=>'<a href="'+u+'">'+t+'</a>').join('')+'</div></div></div>';
+ h+='<div class="tabs">'+[['shop','🛍️ Shop'],['ward','👕 My wardrobe ('+S.items.length+')'],['char','🐾 Characters']].map(([k,t])=>'<button type="button" data-tab="'+k+'" class="'+(S.tab===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
+ if(S.tab==='shop'){
+  h+='<div class="cats">'+P.SLOTS.map(s=>'<button type="button" data-cat="'+s.id+'" class="'+(S.cat===s.id?'on':'')+'">'+s.ico+' '+s.name+'</button>').join('')+'</div><div class="grid">'+
+   P.ITEMS.filter(i=>i.slot===S.cat).map(it=>{const st=state(it);return '<button type="button" class="it'+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
+    buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg'})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
+ }else if(S.tab==='ward'){
+  const own=P.ITEMS.filter(i=>S.items.includes(i.id));
+  h+=own.length?P.SLOTS.filter(s=>own.some(i=>i.slot===s.id)).map(s=>'<h3 style="margin:14px 0 8px">'+s.ico+' '+s.name+'</h3><div class="grid">'+own.filter(i=>i.slot===s.id).map(it=>{const w=S.equip[it.slot]===it.id;
+    return '<button type="button" class="it own'+(w?' wear':'')+'" data-wear="'+it.id+'">'+(w?'<span class="rib wear">Wearing</span>':'')+buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg'})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+(w?'Tap to take off':'Tap to wear')+'</span></button>'}).join('')+'</div>').join('')
+   :'<div class="empty">🛍️ Your wardrobe is empty. Visit the shop and buy your first item. You have 🪙 '+fmt(coinsLeft())+' coins!</div>';
+ }else{
+  h+='<p class="small" style="margin:0 0 10px">Switch characters any time, it\'s free! Your items fit every character.</p><div class="chars">'+P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===S.char?' on':'')+'" data-char="'+c.id+'">'+P.svg({char:c.id,color:S.color,equip:{},mood:c.id===S.char?'happy':'ok'})+c.name+'</button>').join('')+'</div>';
+  if(ch.g==='piece')h+='<h3 style="margin:18px 0 0">🎨 Colour for your '+esc(ch.name)+'</h3><div class="sw">'+P.COLORS.map(c=>'<button type="button" title="'+c.name+'" data-col="'+c.id+'" class="'+(c.id===S.color?'on':'')+'" style="background:'+c.c+'"></button>').join('')+'</div>';
+ }
  $('app').innerHTML=h;
- $('editB').onclick=()=>openPick(false);
- $('big').onclick=()=>{const b=$('big').firstElementChild;b.animate([{transform:'scale(1)'},{transform:'scale(1.12) rotate(-4deg)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'})};
- // level-up celebration since the last visit
- const key='cc_petlv_'+CC.idOf(me),seen=+(ls.get(key)||0);
- if(seen&&lv>seen){const was=P.stage(seen);$('lvT').textContent=was.piece.id!==st.piece.id?'✨ '+nm+' evolved!':'🎉 Level up!';
-  $('lvPrev').innerHTML=P.svg(lv,{color:petColor,mood:'happy',anim:true}).replace('<svg','<svg class="prev" style="width:200px"');
-  $('lvP').innerHTML=was.piece.id!==st.piece.id?esc(nm)+' is now a <b>'+st.piece.name+'</b>! Level '+lv+': '+esc(st.name)+'.':esc(nm)+' reached <b>level '+lv+'</b> and got '+st.gear+'!';
-  $('lvup').showModal();confetti()}
- ls.set(key,lv);
 }
 
-// choose / rename the buddy
-let pc='green';
-function openPick(first){pc=petColor;$('pickT').textContent=first?'Meet your chess buddy!':'Change your buddy';$('pickName').value=petName||'';
- const draw=()=>{$('pickPrev').innerHTML=P.svg(P.level(pts),{color:pc,mood:'happy',anim:true}).replace('<svg','<svg class="prev"');
-  $('pickSw').innerHTML=P.COLORS.map(c=>'<button type="button" title="'+c.name+'" data-c="'+c.id+'" class="'+(c.id===pc?'on':'')+'" style="background:'+c.c+'"></button>').join('')};
- draw();$('pickSw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pc=b.dataset.c;draw()}};$('pick').showModal();setTimeout(()=>$('pickName').focus(),50)}
-$('pickGo').onclick=async()=>{const n=$('pickName').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14)||'Buddy';petName=n;petColor=pc;$('pick').close();render();
- try{await CC.pet(me,n,pc)}catch(e){console.warn('pet save',e)}};
-$('lvGo').onclick=()=>$('lvup').close();
+async function save(d){try{await CC.petSave(me,d)}catch(e){console.warn('pet save',e);toast('Could not save. Check your internet.')}}
+async function buy(it){
+ const st=state(it);if(!st.buy){toast(st.lock?'Reach level '+it.lvl+' to unlock this!':'You need 🪙 '+fmt(it.price-coinsLeft())+' more coins.');return}
+ let r;try{r=await CC.petBuy(me,it.id,S.pts)}catch(e){r={error:'net'}}
+ if(!r||r.error){toast(r&&r.error==='coins'?'Not enough coins yet.':r&&r.error==='level'?'Reach level '+it.lvl+' first!':'Could not buy right now. Try again.');return}
+ S.spent=r.spent;S.items=r.items;S.equip[it.slot]=it.id;S.tryOn=null;render();confetti();toast('🎉 You bought '+it.name+'!');save({equip:S.equip});
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-cat],[data-try],[data-wear],[data-char],[data-col],#tBuy,#tWear,#tStop,#editB,#big');if(!t||t.closest('dialog'))return;
+ if(t.dataset.tab){S.tab=t.dataset.tab;S.tryOn=null;render();return}
+ if(t.dataset.cat){S.cat=t.dataset.cat;render();return}
+ if(t.dataset.try){const it=P.itemOf(t.dataset.try);if(S.items.includes(it.id)){S.equip[it.slot]===it.id?delete S.equip[it.slot]:S.equip[it.slot]=it.id;S.tryOn=null;render();save({equip:S.equip})}else{S.tryOn=it;render();window.scrollTo({top:0,behavior:'smooth'})}return}
+ if(t.dataset.wear){const it=P.itemOf(t.dataset.wear);S.equip[it.slot]===it.id?delete S.equip[it.slot]:S.equip[it.slot]=it.id;render();save({equip:S.equip});return}
+ if(t.dataset.char){S.char=t.dataset.char;render();save({char:S.char});return}
+ if(t.dataset.col){S.color=t.dataset.col;render();save({color:S.color});return}
+ if(t.id==='tBuy'){buy(S.tryOn);return}
+ if(t.id==='tWear'){S.equip[S.tryOn.slot]=S.tryOn.id;S.tryOn=null;render();save({equip:S.equip});return}
+ if(t.id==='tStop'){S.tryOn=null;render();return}
+ if(t.id==='editB'){openPick();return}
+ if(t.id==='big'){const b=t.firstElementChild;b.animate([{transform:'scale(1)'},{transform:'scale(1.1) rotate(-4deg)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'})}
+});
+
+// first visit / rename: choose a character and a name
+let pc='pawn';
+function openPick(){pc=S.char;$('pickName').value=S.name||'';
+ const draw=()=>{$('pickChars').innerHTML=P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===pc?' on':'')+'" data-pc="'+c.id+'">'+P.svg({char:c.id,color:S.color,mood:c.id===pc?'happy':'ok'})+'<span style="font-size:12px">'+c.name+'</span></button>').join('')};
+ draw();$('pickChars').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){pc=b.dataset.pc;draw()}};$('pick').showModal()}
+$('pickGo').onclick=()=>{S.name=$('pickName').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14)||'Buddy';S.char=pc;$('pick').close();render();save({char:S.char,name:S.name})};
 
 async function load(){
  if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your buddy is waiting!</h2><p>Log in on the homepage to meet your chess buddy.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
  let mine=null;try{const list=await CC.listPlayers();mine=list.find(p=>p.name===me)}catch(e){}
- const loc=(()=>{try{return JSON.parse(ls.get('cc_pet_'+CC.idOf(me))||'null')}catch(e){return null}})();
- pts=mine?mine.points:(CC.localStats?0:0);petName=(mine&&mine.pet_name)||(loc&&loc.n)||'';petColor=(mine&&mine.pet_color)||(loc&&loc.c)||'green';
- // when did this child last train? (latest puzzle/lesson/game/practice)
+ if(mine){S.pts=mine.points||0;S.spent=mine.pet_spent||0;S.items=mine.pet_items||[];S.equip=mine.pet_equip||{};S.char=mine.pet_char||'pawn';S.name=mine.pet_name||'';S.color=mine.pet_color||'green'}
  try{const id=encodeURIComponent(CC.idOf(me));const [ev,ex,gm]=await Promise.all([
    CC.read('events?select=at&player=eq.'+id+'&kind=neq.visit&order=at.desc&limit=1').catch(()=>[]),
    CC.read('extra_points?select=at&player=eq.'+id+'&order=at.desc&limit=1').catch(()=>[]),
    CC.read('games?select=updated&status=eq.finished&or=(white.eq.'+id+',black.eq.'+id+')&order=updated.desc&limit=1').catch(()=>[])]);
-  lastTrained=[ev[0]&&ev[0].at,ex[0]&&ex[0].at,gm[0]&&gm[0].updated].filter(Boolean).sort().pop()||null}catch(e){}
+  S.last=[ev[0]&&ev[0].at,ex[0]&&ex[0].at,gm[0]&&gm[0].updated].filter(Boolean).sort().pop()||null}catch(e){}
+ const q=new URLSearchParams(location.search).get('tab');if(q)S.tab=q;
  render();
- if(!petName)openPick(true);
+ if(!S.name||!(mine&&mine.pet_char))openPick();
 }
 load();
 }

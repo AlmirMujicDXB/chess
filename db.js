@@ -231,9 +231,19 @@
   // Chess Buddy: rename or recolour the pet (supabase-update-38)
   async function pet(name, petName, petColor) {
     const pinH = ls.get('cc_pin_' + idOf(name));
-    ls.set('cc_pet_' + idOf(name), JSON.stringify({ n: petName, c: petColor }));
     if (!online || !pinH) return true;
     return api('rpc/cc_pet', { p_name: name, p_pin: pinH, p_pet: petName, p_color: petColor });
+  }
+  // Chess Buddy shop (supabase-update-39): save character/name/colour/outfit, buy an item with coins
+  async function petSave(name, d) {
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    if (!online || !pinH) return false;
+    return api('rpc/cc_pet_save', { p_name: name, p_pin: pinH, p_char: d.char || null, p_pet: d.name || null, p_color: d.color || null, p_equip: d.equip || null });
+  }
+  async function petBuy(name, item, pts) {
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    if (!online || !pinH) return { error: 'offline' };
+    return api('rpc/cc_pet_buy', { p_name: name, p_pin: pinH, p_item: item, p_points: Math.floor(pts || 0) });
   }
 
   function logout() { ls.set('cc_student', '') }
@@ -285,7 +295,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color')
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color,pet_char,pet_items,pet_equip,pet_spent')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen'))
@@ -299,7 +310,7 @@
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
         wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0, extra: ext[idOf(p.name)] || 0 };
-      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, pet_name: p.pet_name || null, pet_color: p.pet_color || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
+      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, pet_name: p.pet_name || null, pet_color: p.pet_color || null, pet_char: p.pet_char || null, pet_items: p.pet_items || [], pet_equip: p.pet_equip || {}, pet_spent: p.pet_spent || 0, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
   }
@@ -309,5 +320,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { realName, pet, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { realName, pet, petSave, petBuy, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();
