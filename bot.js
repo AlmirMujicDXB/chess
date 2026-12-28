@@ -4,7 +4,7 @@
 (function () {
   // Practice players: the database says who they are (players.is_bot). Mujo, Mak and Almir are the coach's own accounts:
   // they play as practice players until the real person logs in, then they stop.
-  const BOTS = ['mujo', 'mak', 'almir'];
+  const BOTS = ['mujo', 'mak', 'almir', 'jenny'];
   async function loadBots() {
     try {
       if (!window.CC || !CC.online) return;
@@ -18,8 +18,8 @@
   const isBot = id => BOTS.includes(String(id || '').toLowerCase()) || RETIRED.includes(String(id || '').toLowerCase());
   // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
   // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
-  const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 500, mak: 500, almir: 500 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 500, mak: 500, almir: 500 },
-    CEIL = { mujo: 500, mak: 500, almir: 500 }; // Mujo, Mak and Almir play at a fixed 500 (16 Dec 2026)
+  const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 400, mak: 500, almir: 500, jenny: 300 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 400, mak: 500, almir: 500, jenny: 300 },
+    CEIL = { mujo: 400, mak: 500, almir: 500, jenny: 300 }; // fixed strengths: Mujo 400, Mak and Almir 500, Jenny 300 (28 Dec 2026)
   const REL = {};
   const setElo = (bot, player, v) => { REL[String(bot).toLowerCase() + '|' + String(player).toLowerCase()] = +v; };
   function elo(id, opp) {
@@ -106,7 +106,9 @@
     if (e >= 1300) return { depth: 3, noise: Math.max(4, 8 + (1600 - e) / 30), slip: 0.04, win: 60, blunder: 0 };
     if (e >= 1000) return { depth: 2, noise: 20 + (1300 - e) / 15, slip: 0.10, win: 90, blunder: 0.01 };
     if (e >= 800) return { depth: 2, noise: 40, slip: 0.16, win: 150, blunder: 0.03 };
-    return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
+    if (e >= 450) return { depth: 1, noise: 60, slip: 0.22, win: 220, blunder: 0.07 };
+    if (e >= 350) return { depth: 1, noise: 80, slip: 0.28, win: 260, blunder: 0.10 };
+    return { depth: 1, noise: 100, slip: 0.33, win: 300, blunder: 0.14 };
   }
   // tournament games: 30% weaker
   const TOURNEY_FACTOR = 1; // bots play at full strength in tournaments too (10 Dec 2026)
