@@ -195,7 +195,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 .ovc{padding:16px 18px}.ovh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ovh h2{margin:0;font-size:19px}.ovh .small{margin:0}
 .ovcol{display:flex;flex-direction:column;gap:18px}.ovcol .card{margin:0}
 .otw{overflow-x:auto}
-.pc{display:inline-block;min-width:28px;padding:2px 9px;border-radius:999px;background:#e5484d;color:#fff;font-size:15px;text-align:center;vertical-align:middle}.pc:empty{display:none}
+.pendBadge{display:inline-block;min-width:28px;padding:2px 9px;border-radius:999px;background:#e5484d;color:#fff;font-size:15px;text-align:center;vertical-align:middle}.pendBadge:empty{display:none}
 .pend{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line,#dde3dc)}.pend:first-child{border-top:0}.pend .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;flex:none}.pend .who{flex:1;min-width:0}.pend .who b{display:block;font-size:17px}.pend .who small{color:var(--mute,#6b7a70);font-weight:600}.pend button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}.pend .acc{background:#1f6b45;color:#fff}.pend .dec{background:#fff;border:1px solid var(--line,#dde3dc);color:#b42318}
 .dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dnav button{border:1px solid var(--line,#dde3dc);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.dnav button:disabled{opacity:.35;cursor:default}.dnav b{min-width:150px;text-align:center}.dcp{margin-left:6px}.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dsum span{background:#e8f2ec;color:#1f6b45;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}.dtb td small{color:var(--mute,#6b7a70);font-weight:600}
 .otb{width:100%;border-collapse:collapse;font-size:14px}
@@ -240,7 +240,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
   <div data-pane="ov">
   <div hidden><div id="tiles"></div><div id="newest"></div><div id="ranking"></div><div id="act14"></div><div id="nudge"></div><div id="topWeek"></div></div>
   <div class="card ovc"><div class="ovh"><h2>Key figures</h2><span class="muted small" id="ovNote"></span></div><div class="otw" id="ovKey"></div></div>
-  <div class="card ovc" id="pendCard"><div class="ovh"><h2>🆕 New players waiting <span class="pc" id="pendN"></span></h2></div><div id="pendList"><p class="muted">Loading…</p></div></div>
+  <div class="card ovc" id="pendCard"><div class="ovh"><h2>🆕 New players waiting <span class="pendBadge" id="pendN"></span></h2></div><div id="pendList"><p class="muted">Loading…</p></div></div>
   <div class="card ovc" id="dayCard"><div class="ovh"><h2>📅 Daily report</h2><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">◀</button><b id="dDate"></b><button type="button" id="dNext" aria-label="Next day">▶</button><button type="button" id="dCopy" class="dcp">📋 Copy for WhatsApp</button></span></div><div id="dSum" class="dsum"></div><div class="otw" id="dTbl"></div><p class="muted small" id="dAway" style="margin-top:10px"></p></div>
   <details class="card ovc wbn" id="wbn"><summary class="ovh"><h2>🧭 What to build next</h2><span class="muted small" id="wbnSum">how far the furthest students got in each part of the site</span><span class="wbnTog" aria-hidden="true">▾</span></summary><div id="ovFocus"></div><div class="otw" id="ovCov"></div></details>
   <div class="ovgrid">
@@ -302,13 +302,13 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612272132"></script>
-<script src="puzzles-data.js?v=202612272132"></script><script src="puzzles-extra.js?v=202612272132"></script>
-<script src="learn-data.js?v=202612272132"></script>
-<script src="db.js?v=202612272132"></script>
-<script src="share.js?v=202612272132"></script>
-<script src="engine.js?v=202612272132"></script>
-<script src="bot.js?v=202612272132"></script>
+<script src="supabase-config.js?v=202612280654"></script>
+<script src="puzzles-data.js?v=202612280654"></script><script src="puzzles-extra.js?v=202612280654"></script>
+<script src="learn-data.js?v=202612280654"></script>
+<script src="db.js?v=202612280654"></script>
+<script src="share.js?v=202612280654"></script>
+<script src="engine.js?v=202612280654"></script>
+<script src="bot.js?v=202612280654"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -365,8 +365,8 @@ function quick(p){const s=p.s,d=p.last?Math.floor((Date.now()-Date.parse(p.last)
  const st=online(p)?'<span class="ok">● Online now</span>':d===null?'<span class="warn">Never active</span>':d===0?'<span class="ok">Active today</span>':d>=7?'<span class="warn">Inactive '+d+' days</span>':'<span>Active '+d+' day'+(d>1?'s':'')+' ago</span>';
  return st+'<span>⏱ '+hm(p.time.week)+' this week</span><span>🧩 '+s.solved.length+'</span><span>📚 '+CC.lessonCount(s.learned)+'</span><span>⚔️ '+s.wins+'-'+s.draws+'-'+s.losses+'</span>'+(s.places.filter(x=>x<=3).length?'<span>🏆 '+s.places.filter(x=>x<=3).map(x=>['🥇','🥈','🥉'][x-1]).join('')+'</span>':'')}
 function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
- const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
-  const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar((L.sets.length>1?L.name+' · ':'')+set,d,ids.length,d+'/'+ids.length))}
+ const sets=[];for(const L of LV){const ids=PZ.filter(x=>x.level===L.level).map(x=>x.id);if(!ids.length)continue; // one row per level (each level has many sets)
+  const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar(L.name,d,ids.length,d+'/'+ids.length))}
  const games=s.wins+s.draws+s.losses;
  const ptsTotal=p.points||1,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','#8e44ad'];
  const LC=window.COURSES||{},lessonBars=Object.values(LC).map(c=>{const ids=c.lessons.map(l=>l.id),d=ids.filter(i=>s.learned.includes(i)).length;return bar(c.title,d,ids.length,d+'/'+ids.length)}).join('')+(()=>{const d=s.learned.filter(i=>/^g\d+$/.test(i)).length;return bar('Famous games',d,100,d+'/100')})();
@@ -399,8 +399,8 @@ function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
 
 // A short progress report for parents (no phone numbers in it)
 function report(p,rank){const s=p.s,lines=['♟️ Chess progress: '+p.name,'🏆 '+p.points+' points (#'+rank+' of '+rows.length+')'];
- const sets=[];for(const L of LV)for(const set of L.sets){const ids=PZ.filter(x=>x.level===L.level&&x.set===set).map(x=>x.id);if(!ids.length)continue;
-  sets.push((L.sets.length>1?'L'+L.level+'-'+set.replace('Set ',''):L.name)+' '+ids.filter(i=>s.solved.includes(i)).length+'/'+ids.length)}
+ const sets=[];for(const L of LV){const ids=PZ.filter(x=>x.level===L.level).map(x=>x.id);if(!ids.length)continue;const d=ids.filter(i=>s.solved.includes(i)).length;
+  if(d)sets.push('Level '+L.level+' '+d+'/'+ids.length)}
  lines.push('🧩 Puzzles: '+s.solved.length+' solved ('+sets.join(', ')+')');
  lines.push('🧠 Memory game: '+MEM[s.mem]);
  lines.push('⚡ Coordinates race best: '+s.coord);
