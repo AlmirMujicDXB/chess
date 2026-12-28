@@ -129,6 +129,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px
 .join label{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
 .join input{width:100%;min-height:46px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:#fff;color:#14211a;font:600 17px Archivo,sans-serif;padding:0 12px;margin-bottom:12px}
 .pieces{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.budPick{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:14px}.budPrev{display:block;background:rgba(255,255,255,.9);border-radius:14px;padding:2px}.budPrev svg{width:100%;height:auto;display:block}.budSw{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.budSw button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;cursor:pointer;padding:0}.budSw button.on{box-shadow:0 0 0 3px #14211a}
 .pieces button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;color:#fff;font-size:26px;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif}
 .pieces button.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
 .joinBtn{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#1b1300;font:800 18px Archivo,sans-serif;cursor:pointer}
@@ -428,6 +429,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .psBusy{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}
 .tSec{margin-top:4px}.tSec.more{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tSec h4{margin:0 0 10px;font:800 18px Archivo,sans-serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tSec h4 small{font:600 13px Inter,Archivo,sans-serif;color:var(--mute)}
 .rtc{font-weight:800;color:var(--ink)}.rtg{font-weight:800}
+.bud{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center}.budPet{display:block;border-radius:16px;background:radial-gradient(circle at 50% 45%,#fff,#e8f2ec 70%);padding:4px}.budPet svg{width:100%;height:auto;display:block}.budInfo{display:grid;gap:3px}.budNm{font-size:20px;font-weight:800;line-height:1.1}.budSt{color:var(--green);font-weight:700;font-size:14px}.budLv{font-weight:800;font-size:15px}.budLv small{color:var(--mute);font-weight:600}.budMood{font-size:13px;font-weight:700;border-radius:10px;padding:5px 8px;margin-top:2px}.budMood.happy{background:#e3f6ea;color:#16794a}.budMood.ok{background:#fff6dd;color:#8a5a00}.budMood.sleepy{background:#e9ecf7;color:#3b4a7a}
 .lcList{display:grid;gap:7px;margin-top:2px}.lc{display:grid;grid-template-columns:minmax(0,1fr) 70px 40px;align-items:center;gap:8px;font-size:14px}.lc b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc i{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.lc em{display:block;height:100%;background:var(--gold,#e3a72f)}.lc small{text-align:right;color:var(--mute)}.lc.now b{color:var(--green,#1f6b45)}
 .sta.bv{display:flex;flex-direction:column}.bvHead{display:flex;align-items:center;gap:16px}.bvHead .ico{margin:0}.bvHead h3{margin:0}.bvHead small{color:var(--mute);font-size:14px}
 .bvTx{margin:12px 0 4px}.bvRow{display:grid;gap:4px;padding:14px 0 4px;border-top:1px solid var(--line);text-decoration:none;color:inherit;margin-top:10px}
@@ -481,6 +483,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
   <div id="phoneWrap"><label for="jPhone">Parent's UAE mobile number <span style="font-weight:500;opacity:.85">(only the coach sees it)</span></label>
   <input id="jPhone" type="tel" inputmode="tel" maxlength="16" placeholder="05X XXX XXXX" autocomplete="tel"></div>
   <div id="pickWrap"><label>Pick your piece</label><div class="pieces" id="pieces"></div></div>
+  <div id="budWrap"><label for="jPet">Name your chess buddy <span style="font-weight:500;opacity:.85">(it grows as you train!)</span></label>
+   <div class="budPick"><span class="budPrev" id="budPrev"></span><span><input id="jPet" maxlength="14" placeholder="e.g. Sparky" autocomplete="off"><span class="budSw" id="budSw"></span></span></div></div>
   <button class="joinBtn" id="joinBtn" type="submit">Join the competition</button>
   <p class="err" id="jErr" role="alert"></p>
  </form><div class="skyline" aria-hidden="true"><svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax meet" fill="currentColor"><g opacity=".6"><g transform="translate(150 382) scale(1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-20 -20 L-17 -92 H17 L20 -20Z"/><path d="M-28 -92 H28 V-104 H18 V-116 H8 V-104 H-8 V-116 H-18 V-104 H-28Z"/></g><g transform="translate(280 382) scale(1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-24 -20 C-22 -44 -10 -58 -4 -66 C-12 -64 -22 -62 -30 -70 C-40 -78 -36 -88 -28 -94 C-18 -104 -6 -114 2 -126 L6 -138 L12 -126 C30 -112 34 -80 28 -50 C26 -38 24 -28 24 -20Z"/></g><g transform="translate(410 382) scale(1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path fill-rule="evenodd" d="M-18 -20 C-30 -54 -16 -98 0 -126 C16 -98 30 -54 18 -20Z M-2 -86 L12 -104 L15 -100 L1 -82Z"/><circle cx="0" cy="-136" r="8"/></g><g transform="translate(540 382) scale(1.5 1.5)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-24 -20 V-176 L-18 -184 L-16 -170 C14 -150 34 -110 32 -64 C31 -44 26 -30 22 -20Z"/><rect x="-27" y="-214" width="5" height="44"/><ellipse cx="-30" cy="-132" rx="12" ry="3.5"/><path d="M-24 -20 C-6 -60 4 -110 -16 -170" fill="none" stroke="#164f33" stroke-width="3"/></g><g transform="translate(660 382) scale(1.5 1.5)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-22 -20 V-74 H-16 V-118 H-11 V-156 H-7 V-186 H-4 V-208 H-1.6 V-244 H1.6 V-208 H4 V-186 H7 V-156 H11 V-118 H16 V-74 H22 V-20Z"/><rect x="-1.6" y="-262" width="3.2" height="18"/></g><g transform="translate(790 382) scale(1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path fill-rule="evenodd" d="M-18 -20 C-30 -54 -16 -98 0 -126 C16 -98 30 -54 18 -20Z M-2 -86 L12 -104 L15 -100 L1 -82Z"/><circle cx="0" cy="-136" r="8"/></g><g transform="translate(920 382) scale(-1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-24 -20 C-22 -44 -10 -58 -4 -66 C-12 -64 -22 -62 -30 -70 C-40 -78 -36 -88 -28 -94 C-18 -104 -6 -114 2 -126 L6 -138 L12 -126 C30 -112 34 -80 28 -50 C26 -38 24 -28 24 -20Z"/></g><g transform="translate(1050 382) scale(1 1)"><rect x="-34" y="-12" width="68" height="12" rx="4"/><rect x="-26" y="-20" width="52" height="10" rx="3"/><path d="M-20 -20 L-17 -92 H17 L20 -20Z"/><path d="M-28 -92 H28 V-104 H18 V-116 H8 V-104 H-8 V-116 H-18 V-104 H-28Z"/></g></g><g stroke="#164f33" stroke-width="5" paint-order="stroke"><g transform="translate(150 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(280 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(410 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(540 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(660 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(790 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(920 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g><g transform="translate(1050 418) scale(1.05 1.05)"><rect x="-28" y="-11" width="56" height="11" rx="4"/><path d="M-20 -11 C-18 -26 -12 -38 -10 -46 H10 C12 -38 18 -26 20 -11Z"/><rect x="-14" y="-52" width="28" height="7" rx="3"/><circle cx="0" cy="-64" r="13"/></g></g></svg></div></div>
@@ -584,17 +588,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612280654"></script>
-<script src="puzzles-data.js?v=202612280654"></script><script src="puzzles-extra.js?v=202612280654"></script>
-<script src="famous-data.js?v=202612280654"></script>
-<script src="openings-data.js?v=202612280654"></script>
-<script src="learn-data.js?v=202612280654"></script>
-<script src="tips-data.js?v=202612280654"></script>
-<script src="db.js?v=202612280654"></script>
-<script src="live.js?v=202612280654"></script>
-<script src="share.js?v=202612280654"></script>
-<script src="engine.js?v=202612280654"></script><script src="sf.js?v=202612280654"></script>
-<script src="bot.js?v=202612280654"></script>
+<script src="supabase-config.js?v=202612280717"></script>
+<script src="puzzles-data.js?v=202612280717"></script><script src="puzzles-extra.js?v=202612280717"></script>
+<script src="famous-data.js?v=202612280717"></script>
+<script src="openings-data.js?v=202612280717"></script>
+<script src="pet.js?v=202612280717"></script>
+<script src="learn-data.js?v=202612280717"></script>
+<script src="tips-data.js?v=202612280717"></script>
+<script src="db.js?v=202612280717"></script>
+<script src="live.js?v=202612280717"></script>
+<script src="share.js?v=202612280717"></script>
+<script src="engine.js?v=202612280717"></script><script src="sf.js?v=202612280717"></script>
+<script src="bot.js?v=202612280717"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -620,7 +625,7 @@ let me=store.get('cc_student')||null,players=[],loaded=false,mode='reg',piece=0;
 // ---- join / log in ----
 function renderPieces(){$('pieces').innerHTML=PIECES.map((p,i)=>'<button type="button" class="'+(i===piece?'on':'')+'" data-i="'+i+'" style="background:'+p.color+'" aria-label="Piece '+(i+1)+'">'+p.icon+'&#xFE0E;</button>').join('')}
 function setMode(m){mode=m;$('join').querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
- $('pickWrap').hidden=m!=='reg';$('phoneWrap').hidden=m!=='reg';$('joinBtn').textContent=m==='reg'?'Join the competition':'Log in';$('jErr').textContent=''}
+ $('pickWrap').hidden=m!=='reg';$('budWrap').hidden=m!=='reg';$('phoneWrap').hidden=m!=='reg';$('joinBtn').textContent=m==='reg'?'Join the competition':'Log in';$('jErr').textContent=''}
 function renderHero(){const p=players.find(x=>x.name===me);
  $('join').hidden=!!me;$('meBox').hidden=!me;
  $('heroText').textContent=me?'Welcome back! Train hard and climb the leaderboard.':'Join the competition: register your name, train, and climb the leaderboard.';
@@ -636,6 +641,8 @@ function renderHero(){const p=players.find(x=>x.name===me);
 document.body.appendChild($('regOk')); // keep it outside sections that are hidden before login
 $('regOkBtn').onclick=()=>$('regOk').close();
 $('join').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+let budC='green';function renderBudPick(){$('budPrev').innerHTML=CCPet.svg(1,{color:budC,mood:'happy',anim:true});$('budSw').innerHTML=CCPet.COLORS.map(c=>'<button type="button" title="'+c.name+'" aria-label="'+c.name+'" data-bc="'+c.id+'" class="'+(c.id===budC?'on':'')+'" style="background:'+c.c+'"></button>').join('')}
+$('budSw').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(b){budC=b.dataset.bc;renderBudPick()}});renderBudPick();
 $('pieces').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;piece=+b.dataset.i;renderPieces()});
 $('join').addEventListener('submit',async e=>{e.preventDefault();const name=CC.cleanName($('jName').value),pin=$('jPin').value.trim(),err=$('jErr');
  if(!/^[\p{L}\p{N} .'-]{2,20}$/u.test(name)){err.textContent='Use 2 to 20 letters or numbers for your name.';return}
@@ -644,7 +651,7 @@ $('join').addEventListener('submit',async e=>{e.preventDefault();const name=CC.c
  let phone=$('jPhone').value.replace(/[^0-9]/g,'');if(/^9715\d{8}$/.test(phone))phone='0'+phone.slice(3);
  if(mode==='reg'&&!/^05\d{8}$/.test(phone)){err.textContent='Please enter a UAE mobile number, like 050 123 4567.';return}
  err.textContent=mode==='reg'?'Registering…':'Logging in…';$('joinBtn').disabled=true;
- try{const got=mode==='reg'?await CC.register(name,pin,PIECES[piece].icon,PIECES[piece].color,phone):await CC.login(name,pin);
+ try{const got=mode==='reg'?await CC.register(name,pin,PIECES[piece].icon,PIECES[piece].color,phone,$('jPet').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14)||'Buddy',budC):await CC.login(name,pin);
   if(!got){$('jPin').value='';setMode('log');$('jName').value=name;$('regNm').textContent=name;try{$('regOk').showModal()}catch(e){}err.innerHTML='✅ <b>Registered!</b> The coach will check and activate the account soon. Then log in here with your name and PIN.';return}
   me=got;
   $('jPin').value='';err.textContent='';await loadPlayers();renderAll();$('dash').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -653,6 +660,14 @@ $('join').addEventListener('submit',async e=>{e.preventDefault();const name=CC.c
   console.warn(x)}
  finally{$('joinBtn').disabled=false}});
 
+// ---- Chess Buddy mood: when did this child last train? (pet.js) ----
+let budLast=undefined;
+async function loadBudMood(){if(budLast!==undefined)return;budLast=null;const id=encodeURIComponent(CC.idOf(me));
+ try{const [ev,ex,gm]=await Promise.all([CC.read('events?select=at&player=eq.'+id+'&kind=neq.visit&order=at.desc&limit=1').catch(()=>[]),
+  CC.read('extra_points?select=at&player=eq.'+id+'&order=at.desc&limit=1').catch(()=>[]),
+  CC.read('games?select=updated&status=eq.finished&or=(white.eq.'+id+',black.eq.'+id+')&order=updated.desc&limit=1').catch(()=>[])]);
+  budLast=[ev[0]&&ev[0].at,ex[0]&&ex[0].at,gm[0]&&gm[0].updated].filter(Boolean).sort().pop()||null}catch(e){budLast=null}
+ if(me)renderDash()}
 // ---- dashboard ----
 const MEM=['not started','Easy','Medium','Hard','Master'];
 function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;const t=CC.localStats(me);
@@ -660,7 +675,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  const st=[
   (()=>{let P={};try{P=JSON.parse(store.get('cc_'+me+'_prac')||'{}')}catch(e){}const ks=Object.keys(P),c=p=>ks.filter(k=>k.startsWith(p)).length,td=new Date(Date.now()+4*36e5).toISOString().slice(0,10),dr=Math.min(c('drill:'),9),ld=Math.min(c('ladder:'),10),dy=P['daily:'+td]?1:0,row=(ico,t,n,all,lab)=>'<span class="lc"><b>'+ico+' '+t+'</b><i><em style="width:'+(all?n/all*100:0)+'%"></em></i><small>'+(lab||n+'/'+all)+'</small></span>';return {href:'train.html',ico:'♝',t:'Practice room',p:'<span class="lcList">'+row('♜&#xFE0E;','Endgame drills',dr,9)+row('🪜','Bot ladder',ld,10)+row('📅','Daily challenge',dy,1,dy?'✓ today':'0/1')+row('👁','Board vision',Math.min(t.coord,25),25,'Best '+t.coord)+row('🎲','Fun games',0,0,'5')+'</span>',prog:(dr+ld)+'/19 done · bonus points',pc:(dr+ld)/19*100,cls:'prac'}})(),
   {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'',extra:(()=>{const L=window.PUZZLE_LEVELS||[],P=window.PUZZLES||[],sv=new Set(t.solved);return '<span class="pzGrid">'+L.filter(l=>l.level<20).map(l=>{const ps=P.filter(x=>x.level===l.level),d=ps.filter(x=>sv.has(x.id)).length;return '<span class="pz"><b>'+esc(l.name)+'</b><i><em style="width:'+(ps.length?d/ps.length*100:0)+'%"></em></i><small>'+d+'/'+ps.length+'</small></span>'}).join('')+'</span>'})(),prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
-  (()=>{let P={};try{P=JSON.parse(store.get('cc_'+me+'_prac')||'{}')}catch(e){}const O=window.OPENINGS||[],dn=o=>!!P['opening:'+o.id],n=O.filter(dn).length,nx=O.find(o=>!dn(o)),row=(ico,t,f,cur)=>{const a=O.filter(f),d=a.filter(dn).length;return '<span class="lc'+(cur?' now':'')+'"><b>'+ico+' '+t+'</b><i><em style="width:'+(a.length?d/a.length*100:0)+'%"></em></i><small>'+d+'/'+a.length+'</small></span>'};return {href:'openings.html'+(nx?'?o='+nx.id:''),ico:'♗',t:'Openings',p:'<span class="lcList">'+row('♔&#xFE0E;','Play as White',o=>o.me==='w',nx&&nx.me==='w')+row('♚&#xFE0E;','Play as Black',o=>o.me==='b',nx&&nx.me==='b')+row('🌱','Beginner',o=>o.lvl==='Beginner')+row('🌳','Intermediate',o=>o.lvl!=='Beginner')+(nx?'<span class="lc"><b>▶ Next: '+nx.t+'</b></span>':'<span class="lc"><b>🏆 All openings learned!</b></span>')+'</span>',prog:n+'/'+O.length+' learned · +20 each',pc:O.length?n/O.length*100:0,cls:'open'}})(),
+  (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),sg=B.stage(lv),nx=B.toNext(pts),loc=(()=>{try{return JSON.parse(store.get('cc_pet_'+CC.idOf(me))||'null')}catch(e){return null}})(),nm=pl.pet_name||(loc&&loc.n)||'',col=pl.pet_color||(loc&&loc.c)||'green',md=budLast===undefined?'ok':B.mood(budLast),say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+(nm||'your buddy')+' up!'}[md];if(budLast===undefined)loadBudMood();return {href:'pet.html',ico:'♙',t:esc(me)+'\u2019s Chess Buddy',cls:'buddy',p:'',extra:'<span class="bud"><span class="budPet">'+B.svg(lv,{color:col,mood:md,anim:true})+'</span><span class="budInfo"><b class="budNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="budSt">'+esc(sg.name)+'</span><span class="budLv">Level '+lv+' <small>of '+B.MAX+'</small></span><span class="budMood '+md+'">'+say+'</span></span></span>',prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})(),
   {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   (()=>{const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),ks=['basics','castle','tactics','mates'],ico={basics:'♙',castle:'♚',tactics:'♘',mates:'♛'};
    const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>lp[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});

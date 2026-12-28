@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Buddy · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Chess Buddy room: the child's pet grows 1 level per 1000 points (pet.js) */
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14211a;--mute:#566a5d;--line:#d3ded5;--green:#1f6b45;--gold:#e3a72f;--soft:#f2f6f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px)}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,sans-serif;text-decoration:none}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:900}
+header p{margin:6px 0 0;opacity:.9;font-size:15px;max-width:720px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 50px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(20,40,30,.08)}
+.stage{position:relative;border-radius:20px;display:grid;place-items:center;min-height:360px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+.stage .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 40px,rgba(0,0,0,.05) 40px 80px);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.stage svg{position:relative;width:min(320px,90%);height:auto;cursor:pointer}
+.lvlTag{position:absolute;top:14px;left:14px;background:#14211a;color:#ffd451;font-weight:900;border-radius:999px;padding:6px 14px;font-size:15px;z-index:2}
+.info h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.edit{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.sname{font-weight:800;color:var(--green);font-size:20px;margin-top:4px}
+.mood{margin:12px 0;padding:12px 14px;border-radius:14px;font-weight:700}
+.mood.happy{background:#e3f6ea;color:#16794a}.mood.ok{background:#fff6dd;color:#8a5a00}.mood.sleepy{background:#e9ecf7;color:#3b4a7a}
+.xp{margin:14px 0 6px}
+.xpbar{height:22px;border-radius:999px;background:#e4ebe5;overflow:hidden;position:relative}
+.xpbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#2f9e63,#1f6b45)}
+.xpbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#14211a;font-weight:900}
+.small{font-size:14px;color:var(--mute);font-weight:600}
+.next{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px;margin-top:12px}
+.next svg{width:74px;height:82px;flex:none}
+.next.lock svg{filter:brightness(0);opacity:.22}
+.feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.feed a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:800;transition:transform .15s,border-color .15s}
+.feed a:hover{transform:translateY(-2px);border-color:var(--green)}
+.feed a span{font-size:13px;color:var(--mute);font-weight:700}
+h3.sec{margin:30px 0 6px;font-size:24px;font-weight:900}
+.path{display:grid;gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.pc h4{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pc h4 small{color:var(--mute);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.st{position:relative;border-radius:14px;background:var(--soft);text-align:center;padding:4px 2px 6px;font-size:11px;font-weight:800;color:var(--mute);border:2px solid transparent}
+.st svg{width:100%;height:auto;display:block}
+.st.lock svg{filter:brightness(0);opacity:.16}
+.st.lock::after{content:"🔒";position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:20px}
+.st.now{border-color:var(--gold);background:#fff7e0;color:#8a5a00}
+.st.got{color:var(--green)}
+dialog{border:0;border-radius:24px;padding:0;max-width:min(480px,94vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,30,20,.55)}
+.dlg{padding:24px;text-align:center}
+.dlg h3{margin:0 0 4px;font-size:26px;font-weight:900}
+.dlg svg.prev{width:180px;height:auto}
+.dlg input{width:100%;font:inherit;font-size:20px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.sw{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 14px}
+.sw button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 4px #14211a}
+.go{border:0;border-radius:999px;padding:14px 28px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;min-width:200px}
+.party{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.party i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.out{max-width:520px;margin:40px auto;text-align:center;background:var(--card);border-radius:24px;padding:30px;border:1px solid var(--line)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.stage{min-height:300px}}
+</style>
+</head>
+<body>
+<header>
+ <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
+ <h1 id="ttl">🐣 Chess Buddy</h1>
+ <p>Your buddy grows with every point you earn: 1 level for every 1,000 points, up to level 100. It starts as a little Pawn and evolves into a Knight, Bishop, Rook, Queen and King, with new gear at every level!</p>
+</header>
+<div class="wrap" id="app"><p class="small">Loading your buddy…</p></div>
+
+<dialog id="pick"><div class="dlg">
+ <h3 id="pickT">Choose your chess buddy!</h3>
+ <div id="pickPrev"></div>
+ <input id="pickName" maxlength="14" placeholder="Give it a name" autocomplete="off">
+ <div class="sw" id="pickSw"></div>
+ <button class="go" id="pickGo" type="button">Save my buddy</button>
+</div></dialog>
+
+<dialog id="lvup"><div class="dlg">
+ <h3 id="lvT">🎉 Level up!</h3>
+ <div id="lvPrev"></div>
+ <p id="lvP" style="font-size:18px;font-weight:700;margin:6px 0 16px"></p>
+ <button class="go" type="button" id="lvGo">Yay!</button>
+</div></dialog>
+
+<script src="supabase-config.js?v=202612280717"></script>
+<script src="db.js?v=202612280717"></script>
+<script src="pet.js?v=202612280717"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=window.CCPet,ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const me=ls.get('cc_student');
+let pts=0,petName='',petColor='green',lastTrained=null;
+
+function confetti(){const box=document.createElement('div');box.className='party';const cs=['#ffd451','#e0524a','#3d7be0','#2f9e63','#e45ca8','#8e5ad8'];
+ for(let i=0;i<80;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cs[i%cs.length];c.style.animationDelay=(Math.random()*.8)+'s';c.style.animationDuration=(2+Math.random()*1.4)+'s';box.appendChild(c)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),4000)}
+
+const MOODS={happy:n=>'😄 '+n+' is super happy! You trained today. Keep going!',ok:n=>'🙂 '+n+' misses you a little. Train today to make '+n+' happy!',sleepy:n=>'😴 '+n+' fell asleep waiting for you… Solve a puzzle to wake '+n+' up!'};
+
+function render(){
+ const lv=P.level(pts),st=P.stage(lv),nx=P.toNext(pts),mood=P.mood(lastTrained),nm=petName||'Buddy';
+ $('ttl').textContent='🐣 '+me+'\u2019s Chess Buddy';
+ const nextLv=Math.min(P.MAX,lv+1),ns=P.stage(nextLv),evo=ns.piece.id!==st.piece.id;
+ const bg=P.colorOf(petColor);
+ let h='<div class="hero"><div class="stage" style="background:linear-gradient(160deg,'+bg+'33,'+bg+'88)"><span class="lvlTag">Level '+lv+' / '+P.MAX+'</span><div class="floor"></div><span id="big">'+P.svg(lv,{color:petColor,mood,anim:true})+'</span></div>'+
+  '<div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Name &amp; colour</button></h2>'+
+  '<div class="sname">'+esc(st.name)+' · stage '+(st.k+1)+' of '+st.n+' as a '+st.piece.name+'</div>'+
+  '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
+  '<div class="xp"><div class="xpbar"><i style="width:'+(lv>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(lv>=P.MAX?'MAX LEVEL! 🏆':nx.have+' / '+nx.need+' XP')+'</b></div>'+
+  '<div class="small" style="margin-top:6px">'+(lv>=P.MAX?esc(nm)+' is a Mythic King, the strongest buddy in the club!':'⭐ '+pts.toLocaleString('en-US')+' points · <b>'+nx.left+'</b> more points to level '+nextLv)+'</div></div>'+
+  (lv<P.MAX?'<div class="next lock">'+P.svg(nextLv,{color:petColor})+'<div><b>'+(evo?'✨ At level '+nextLv+' '+esc(nm)+' EVOLVES into a '+ns.piece.name+'!':'Next at level '+nextLv+': '+esc(nm)+' gets '+ns.gear+'!')+'</b><div class="small">'+ns.name+'</div></div></div>':'')+
+  '<div class="feed">'+[['puzzles.html','🧩 Solve puzzles','up to +100 each'],['learn.html','📚 Lessons','+5 each'],['openings.html','📖 Openings','+20 each'],['play.html','⚔️ Play a game','win +200'],['train.html','🎯 Practice room','bonus points'],['famous.html','👑 Famous games','+10 each']].map(([u,t,s])=>'<a href="'+u+'">'+t+'<span>'+s+'</span></a>').join('')+'</div>'+
+  '</div></div>';
+ h+='<h3 class="sec">🗺️ Evolution path</h3><p class="small" style="margin:0 0 12px">Collect all 100 looks! You have unlocked <b>'+lv+'</b>.</p><div class="path">'+
+  P.PIECES.map(pc=>{const to=pc.from+pc.n-1,got=Math.max(0,Math.min(pc.n,lv-pc.from+1));
+   return '<div class="pc"><h4>'+pc.name+' <small>Levels '+pc.from+'–'+to+' · '+got+'/'+pc.n+' unlocked</small></h4><div class="grid">'+
+    Array.from({length:pc.n},(_,i)=>{const L=pc.from+i,s=P.stage(L),cls=L===lv?'now':L<lv?'got':'lock';
+     return '<div class="st '+cls+'" title="Level '+L+': '+s.name+'">'+P.svg(L,{color:petColor})+'Lv '+L+'</div>'}).join('')+'</div></div>'}).join('')+'</div>';
+ $('app').innerHTML=h;
+ $('editB').onclick=()=>openPick(false);
+ $('big').onclick=()=>{const b=$('big').firstElementChild;b.animate([{transform:'scale(1)'},{transform:'scale(1.12) rotate(-4deg)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'})};
+ // level-up celebration since the last visit
+ const key='cc_petlv_'+CC.idOf(me),seen=+(ls.get(key)||0);
+ if(seen&&lv>seen){const was=P.stage(seen);$('lvT').textContent=was.piece.id!==st.piece.id?'✨ '+nm+' evolved!':'🎉 Level up!';
+  $('lvPrev').innerHTML=P.svg(lv,{color:petColor,mood:'happy',anim:true}).replace('<svg','<svg class="prev" style="width:200px"');
+  $('lvP').innerHTML=was.piece.id!==st.piece.id?esc(nm)+' is now a <b>'+st.piece.name+'</b>! Level '+lv+': '+esc(st.name)+'.':esc(nm)+' reached <b>level '+lv+'</b> and got '+st.gear+'!';
+  $('lvup').showModal();confetti()}
+ ls.set(key,lv);
+}
+
+// choose / rename the buddy
+let pc='green';
+function openPick(first){pc=petColor;$('pickT').textContent=first?'Meet your chess buddy!':'Change your buddy';$('pickName').value=petName||'';
+ const draw=()=>{$('pickPrev').innerHTML=P.svg(P.level(pts),{color:pc,mood:'happy',anim:true}).replace('<svg','<svg class="prev"');
+  $('pickSw').innerHTML=P.COLORS.map(c=>'<button type="button" title="'+c.name+'" data-c="'+c.id+'" class="'+(c.id===pc?'on':'')+'" style="background:'+c.c+'"></button>').join('')};
+ draw();$('pickSw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pc=b.dataset.c;draw()}};$('pick').showModal();setTimeout(()=>$('pickName').focus(),50)}
+$('pickGo').onclick=async()=>{const n=$('pickName').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14)||'Buddy';petName=n;petColor=pc;$('pick').close();render();
+ try{await CC.pet(me,n,pc)}catch(e){console.warn('pet save',e)}};
+$('lvGo').onclick=()=>$('lvup').close();
+
+async function load(){
+ if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your buddy is waiting!</h2><p>Log in on the homepage to meet your chess buddy.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
+ let mine=null;try{const list=await CC.listPlayers();mine=list.find(p=>p.name===me)}catch(e){}
+ const loc=(()=>{try{return JSON.parse(ls.get('cc_pet_'+CC.idOf(me))||'null')}catch(e){return null}})();
+ pts=mine?mine.points:(CC.localStats?0:0);petName=(mine&&mine.pet_name)||(loc&&loc.n)||'';petColor=(mine&&mine.pet_color)||(loc&&loc.c)||'green';
+ // when did this child last train? (latest puzzle/lesson/game/practice)
+ try{const id=encodeURIComponent(CC.idOf(me));const [ev,ex,gm]=await Promise.all([
+   CC.read('events?select=at&player=eq.'+id+'&kind=neq.visit&order=at.desc&limit=1').catch(()=>[]),
+   CC.read('extra_points?select=at&player=eq.'+id+'&order=at.desc&limit=1').catch(()=>[]),
+   CC.read('games?select=updated&status=eq.finished&or=(white.eq.'+id+',black.eq.'+id+')&order=updated.desc&limit=1').catch(()=>[])]);
+  lastTrained=[ev[0]&&ev[0].at,ex[0]&&ex[0].at,gm[0]&&gm[0].updated].filter(Boolean).sort().pop()||null}catch(e){}
+ render();
+ if(!petName)openPick(true);
+}
+load();
+}
+</script>
+</body>
+</html>

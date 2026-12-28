@@ -175,12 +175,12 @@
 
   const localPlayers = () => { try { return JSON.parse(ls.get('cc_players') || '[]') } catch (e) { return [] } };
 
-  async function register(name, pin, icon, color, phone) {
+  async function register(name, pin, icon, color, phone, pet, petColor) {
     name = cleanName(name);
     const pinH = await hash(name, pin);
     if (online) {
       let ok;
-      try { ok = await api('rpc/cc_register', { p_name: name, p_pin: pinH, p_icon: icon, p_color: color, p_phone: phone }); }
+      try { ok = await api('rpc/cc_register', { p_name: name, p_pin: pinH, p_icon: icon, p_color: color, p_phone: phone, p_pet: pet || null, p_pet_color: petColor || null }); }
       catch (e) { if (/realname/.test(e.message)) throw new Error('realname'); if (/phone/.test(e.message)) throw new Error('phone'); throw e; }
       if (!ok) throw new Error('taken');
       notifyCoach(name, phone, icon);
@@ -226,6 +226,14 @@
     ls.set('cc_pin_' + idOf(p.name), pinH);
     ls.set('cc_student', p.name); lastVisit = 0; setTimeout(visit, 500);
     return p.name;
+  }
+
+  // Chess Buddy: rename or recolour the pet (supabase-update-38)
+  async function pet(name, petName, petColor) {
+    const pinH = ls.get('cc_pin_' + idOf(name));
+    ls.set('cc_pet_' + idOf(name), JSON.stringify({ n: petName, c: petColor }));
+    if (!online || !pinH) return true;
+    return api('rpc/cc_pet', { p_name: name, p_pin: pinH, p_pet: petName, p_color: petColor });
   }
 
   function logout() { ls.set('cc_student', '') }
@@ -277,7 +285,8 @@
   async function listPlayers() {
     let list;
     if (online) {
-      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games')
+      list = await api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games,pet_name,pet_color')
+        .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus,rating,rated_games'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen,bonus'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned,last_seen'))
         .catch(() => api('players?select=name,icon,color,solved,mem,coord,game,updated,pscores,learned'));
@@ -290,7 +299,7 @@
     return list.map(p => {
       const s = { solved: p.solved || [], mem: p.mem || 0, coord: p.coord || 0, game: !!p.game, pscores: p.pscores || {}, learned: p.learned || [],
         wins: 0, draws: 0, losses: 0, weekGames: 0, shortDraws: 0, ...(gst[idOf(p.name)] || {}), places: tpl[idOf(p.name)] || [], bonus: p.bonus || 0, extra: ext[idOf(p.name)] || 0 };
-      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
+      return { name: p.name, icon: p.icon || '♟', color: p.color || '#1f6b45', last_seen: p.last_seen || null, rating: p.rating || 1000, rated_games: p.rated_games || 0, pet_name: p.pet_name || null, pet_color: p.pet_color || null, updated: p.updated ? Date.parse(p.updated) || p.updated : 0, ...s,
         hw: homework(s).filter(g => g.d).length, hwTotal: homework(s).length, points: points(s) };
     });
   }
@@ -300,5 +309,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { realName, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { realName, pet, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();
