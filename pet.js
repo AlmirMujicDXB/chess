@@ -332,5 +332,18 @@
     return d < 1 ? 'happy' : d < 2 ? 'ok' : 'sleepy';
   }
 
-  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, level, toNext, coins, svg, mood, colorOf, charOf, charColor, itemOf };
+  // Old cached pages (before the shop) call svg(level, opts) and stage(level): keep them working
+  const svgAny = (a, b) => typeof a === 'object' && a !== null ? svg(a) : svg(Object.assign({ char: 'pawn' }, b || {}));
+  const stage = lv => ({ level: lv, piece: { id: 'pawn', name: 'Pawn', from: 1, n: 15 }, k: 0, n: 15, name: 'Pawn', gear: 'new items in the shop', evolved: false });
+  const PIECES = [{ id: 'pawn', name: 'Pawn', from: 1, n: 100 }];
+
+  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
+
+  // an old cached buddy page: load the new one (a fresh address skips the browser's copy)
+  try {
+    if (/pet\.html/.test(location.pathname) && !document.getElementById('pickChars') && !sessionStorage.getItem('cc_pet_reload')) {
+      sessionStorage.setItem('cc_pet_reload', '1');
+      location.replace(location.pathname + '?fresh=' + Date.now());
+    }
+  } catch (e) {}
 })();
