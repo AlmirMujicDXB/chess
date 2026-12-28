@@ -80,7 +80,7 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
  <h1 id="ttl">🐾 Chess Buddy</h1>
- <p>Every point you earn is also a 🪙 coin. Spend coins in the shop to dress up your buddy: hats, glasses, wings, swords, magic and amazing places. Spending coins never lowers your leaderboard points!</p>
+ <p>Every point you earn is also a 🪙 coin. Spend coins in the shop to dress up your buddy: hats, glasses, wings, swords, magic, places, rides from a scooter to a fighter jet, and homes up to the Burj Khalifa. Spending coins never lowers your leaderboard points!</p>
 </header>
 <div class="wrap" id="app"><p class="small">Loading your buddy…</p></div>
 
@@ -92,9 +92,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612281203"></script>
-<script src="db.js?v=202612281203"></script>
-<script src="pet.js?v=202612281203"></script>
+<script src="supabase-config.js?v=202612281215"></script>
+<script src="db.js?v=202612281215"></script>
+<script src="pet.js?v=202612281215"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,6 +102,8 @@ const P=window.CCPet,ls={get:k=>{try{return localStorage.getItem(k)}catch(e){ret
 const me=ls.get('cc_student');
 const S={pts:0,spent:0,items:[],equip:{},char:'pawn',name:'',color:'green',last:null,tab:'shop',cat:'head',tryOn:null};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fmtP=n=>n>=1e6?(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':fmt(n); // prices: 10M instead of 10,000,000
+const SCN=s=>s==='ride'||s==='home';
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function confetti(){const box=document.createElement('div');box.className='party';const cs=['#ffd451','#e0524a','#3d7be0','#2f9e63','#e45ca8','#8e5ad8'];
@@ -116,16 +118,16 @@ const buddy=(o={})=>P.svg(Object.assign({char:S.char,color:S.color,equip:S.equip
 function state(it){const own=S.items.includes(it.id),wear=S.equip[it.slot]===it.id;
  if(own)return {own,wear,label:wear?'Wearing':'Owned ✓'};
  if(lv()<it.lvl)return {lock:true,label:'🔒 Level '+it.lvl};
- if(coinsLeft()<it.price)return {poor:true,label:'🪙 '+fmt(it.price)};
- return {buy:true,label:'🪙 '+fmt(it.price)}}
+ if(coinsLeft()<it.price)return {poor:true,label:'🪙 '+fmtP(it.price)};
+ return {buy:true,label:'🪙 '+fmtP(it.price)}}
 
 function render(){
  const L=lv(),nx=P.toNext(S.pts),mood=P.mood(S.last),nm=S.name||'Buddy',ch=P.charOf(S.char),col=P.charColor(S.char,S.color);
  document.documentElement.style.setProperty('--bud',col);
  $('ttl').textContent='🐾 '+me+'\u2019s Chess Buddy';
  const view=S.tryOn?outfit({[S.tryOn.slot]:S.tryOn.id}):S.equip,hasBg=!!view.bg;
- let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span><span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true})+'</span>';
- if(S.tryOn){const it=S.tryOn,st=state(it);h+='<div class="try"><b>👀 Trying on: '+esc(it.name)+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmt(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmt(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
+ let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span><span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
+ if(S.tryOn){const it=S.tryOn,st=state(it);h+='<div class="try"><b>👀 Trying on: '+esc(it.name)+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
  h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+
   '<div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
@@ -135,14 +137,14 @@ function render(){
  if(S.tab==='shop'){
   h+='<div class="cats">'+P.SLOTS.map(s=>'<button type="button" data-cat="'+s.id+'" class="'+(S.cat===s.id?'on':'')+'">'+s.ico+' '+s.name+'</button>').join('')+'</div><div class="grid">'+
    P.ITEMS.filter(i=>i.slot===S.cat).map(it=>{const st=state(it);return '<button type="button" class="it'+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
-    buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg'})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
+    buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
  }else if(S.tab==='ward'){
   const own=P.ITEMS.filter(i=>S.items.includes(i.id));
   h+=own.length?P.SLOTS.filter(s=>own.some(i=>i.slot===s.id)).map(s=>'<h3 style="margin:14px 0 8px">'+s.ico+' '+s.name+'</h3><div class="grid">'+own.filter(i=>i.slot===s.id).map(it=>{const w=S.equip[it.slot]===it.id;
-    return '<button type="button" class="it own'+(w?' wear':'')+'" data-wear="'+it.id+'">'+(w?'<span class="rib wear">Wearing</span>':'')+buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg'})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+(w?'Tap to take off':'Tap to wear')+'</span></button>'}).join('')+'</div>').join('')
+    return '<button type="button" class="it own'+(w?' wear':'')+'" data-wear="'+it.id+'">'+(w?'<span class="rib wear">Wearing</span>':'')+buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+(w?'Tap to take off':'Tap to wear')+'</span></button>'}).join('')+'</div>').join('')
    :'<div class="empty">🛍️ Your wardrobe is empty. Visit the shop and buy your first item. You have 🪙 '+fmt(coinsLeft())+' coins!</div>';
  }else{
-  h+='<p class="small" style="margin:0 0 10px">Switch characters any time, it\'s free! Your items fit every character.</p><div class="chars">'+P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===S.char?' on':'')+'" data-char="'+c.id+'">'+P.svg({char:c.id,color:S.color,equip:{},mood:c.id===S.char?'happy':'ok'})+c.name+'</button>').join('')+'</div>';
+  h+='<p class="small" style="margin:0 0 10px">Switch characters any time, it\'s free! Your items, rides and homes go with you.</p><div class="chars">'+P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===S.char?' on':'')+'" data-char="'+c.id+'">'+P.svg({char:c.id,color:S.color,equip:{},mood:c.id===S.char?'happy':'ok'})+c.name+'</button>').join('')+'</div>';
   if(ch.g==='piece')h+='<h3 style="margin:18px 0 0">🎨 Colour for your '+esc(ch.name)+'</h3><div class="sw">'+P.COLORS.map(c=>'<button type="button" title="'+c.name+'" data-col="'+c.id+'" class="'+(c.id===S.color?'on':'')+'" style="background:'+c.c+'"></button>').join('')+'</div>';
  }
  $('app').innerHTML=h;
@@ -150,7 +152,7 @@ function render(){
 
 async function save(d){try{await CC.petSave(me,d)}catch(e){console.warn('pet save',e);toast('Could not save. Check your internet.')}}
 async function buy(it){
- const st=state(it);if(!st.buy){toast(st.lock?'Reach level '+it.lvl+' to unlock this!':'You need 🪙 '+fmt(it.price-coinsLeft())+' more coins.');return}
+ const st=state(it);if(!st.buy){toast(st.lock?'Reach level '+it.lvl+' to unlock this!':'You need 🪙 '+fmtP(it.price-coinsLeft())+' more coins.');return}
  let r;try{r=await CC.petBuy(me,it.id,S.pts)}catch(e){r={error:'net'}}
  if(!r||r.error){toast(r&&r.error==='coins'?'Not enough coins yet.':r&&r.error==='level'?'Reach level '+it.lvl+' first!':'Could not buy right now. Try again.');return}
  S.spent=r.spent;S.items=r.items;S.equip[it.slot]=it.id;S.tryOn=null;render();confetti();toast('🎉 You bought '+it.name+'!');save({equip:S.equip});
