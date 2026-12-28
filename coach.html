@@ -302,14 +302,14 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
  </div></dialog>
 </div>
 
-<script src="supabase-config.js?v=202612281714"></script>
-<script src="puzzles-data.js?v=202612281714"></script><script src="puzzles-extra.js?v=202612281714"></script>
-<script src="learn-data.js?v=202612281714"></script>
-<script src="db.js?v=202612281714"></script>
-<script src="pet.js?v=202612281714"></script>
-<script src="share.js?v=202612281714"></script>
-<script src="engine.js?v=202612281714"></script>
-<script src="bot.js?v=202612281714"></script>
+<script src="supabase-config.js?v=202612281719"></script>
+<script src="puzzles-data.js?v=202612281719"></script><script src="puzzles-extra.js?v=202612281719"></script>
+<script src="learn-data.js?v=202612281719"></script>
+<script src="db.js?v=202612281719"></script>
+<script src="pet.js?v=202612281719"></script>
+<script src="share.js?v=202612281719"></script>
+<script src="engine.js?v=202612281719"></script>
+<script src="bot.js?v=202612281719"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -365,7 +365,8 @@ const openCards=new Set();
 function quick(p){const s=p.s,d=p.last?Math.floor((Date.now()-Date.parse(p.last))/864e5):null;
  const st=online(p)?'<span class="ok">● Online now</span>':d===null?'<span class="warn">Never active</span>':d===0?'<span class="ok">Active today</span>':d>=7?'<span class="warn">Inactive '+d+' days</span>':'<span>Active '+d+' day'+(d>1?'s':'')+' ago</span>';
  return st+'<span>⏱ '+hm(p.time.week)+' this week</span><span>🧩 '+s.solved.length+'</span><span>📚 '+CC.lessonCount(s.learned)+'</span><span>⚔️ '+s.wins+'-'+s.draws+'-'+s.losses+'</span>'+(s.places.filter(x=>x<=3).length?'<span>🏆 '+s.places.filter(x=>x<=3).map(x=>['🥇','🥈','🥉'][x-1]).join('')+'</span>':'')}
-function card(p,rank){const s=p.s,ph=p.phone||'',wa=ph?'971'+ph.slice(1):'';
+function waNum(ph){const d=String(ph||'').replace(/\D/g,'');return !d?'':String(ph).trim().startsWith('+')?d:d.startsWith('0')?'971'+d.slice(1):d}
+function card(p,rank){const s=p.s,ph=p.phone||'',wa=waNum(ph);
  const sets=[];for(const L of LV){const ids=PZ.filter(x=>x.level===L.level).map(x=>x.id);if(!ids.length)continue; // one row per level (each level has many sets)
   const d=ids.filter(i=>s.solved.includes(i)).length;sets.push(bar(L.name,d,ids.length,d+'/'+ids.length))}
  const games=s.wins+s.draws+s.losses;
@@ -462,7 +463,7 @@ async function progressPhoto(p){const byPts=[...rows].sort((a,c)=>c.points-a.poi
  return {file:new File([blob],'chess-progress-'+p.name.replace(/[^a-z0-9]+/gi,'-')+'.png',{type:'image/png'}),text:'♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')'}}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;
  const p=rows.find(x=>x.name===b.dataset.photo);if(!p)return;
- const ph=(p.phone||'').replace(/\D/g,''),wa=ph?(ph.startsWith('0')?'971'+ph.slice(1):ph):'';
+ const ph=(p.phone||'').replace(/\D/g,''),wa=waNum(p.phone);
  const byPts=[...rows].sort((a,c)=>c.points-a.points),rank=byPts.findIndex(x=>x.name===p.name)+1;
  const text='♟️ Chess progress: '+p.name+' · '+p.points+' points (#'+rank+')';
  const ready=photoCache[p.name]?Promise.resolve(photoCache[p.name]):progressPhoto(p).then(g=>(photoCache[p.name]=g));
@@ -635,7 +636,7 @@ function renderOverview(){if(!rows.length)return;renderDaily().catch(e=>console.
  // needs a nudge
  const nud=rows.filter(p=>!p.last||now-Date.parse(p.last)>=7*D).sort((a,b)=>(Date.parse(a.last||0)||0)-(Date.parse(b.last||0)||0));
  {const ff=fairFlags();$('ovFair').innerHTML=ff.length?'<table class="otb"><thead><tr><th>Student</th><th class="num">Accuracy</th><th class="num">Rating</th><th>Game</th></tr></thead><tbody>'+ff.slice(0,8).map(x=>'<tr><td>'+esc(x.p.name)+'</td><td class="num"><b>'+x.a+'%</b></td><td class="num">'+x.rt+'</td><td><button type="button" class="lnk" data-g="'+x.g.id+'">'+esc(CC.cap(x.g.white))+' vs '+esc(CC.cap(x.g.black))+'</button></td></tr>').join('')+'</tbody></table>':'<p class="muted small" style="margin:0">Nothing unusual. Games show here when a player rated under 1300 plays a long game with 92%+ accuracy.</p>'}
- $('ovNudge').innerHTML=nud.length?'<table class="otb"><thead><tr><th>Student</th><th>Last active</th><th>Parent</th><th></th></tr></thead><tbody>'+nud.map(p=>{const d=p.last?Math.floor((now-Date.parse(p.last))/D):null,ph=p.phone?'971'+p.phone.slice(1):'';
+ $('ovNudge').innerHTML=nud.length?'<table class="otb"><thead><tr><th>Student</th><th>Last active</th><th>Parent</th><th></th></tr></thead><tbody>'+nud.map(p=>{const d=p.last?Math.floor((now-Date.parse(p.last))/D):null,ph=waNum(p.phone);
   const msg='Hello! This is Coach Almir from Kids Chess Club. We miss '+p.name+' on the chess platform. Even 10 minutes a day makes a big difference. Puzzles, lessons and the weekly tournament at 10 am are waiting: '+location.origin+location.pathname.replace(/coach\.html$/,'');
   return '<tr><td><span class="who3">'+avs(p)+esc(p.name)+'</span></td><td><span class="pill bad">'+(d===null?'never':d+' days ago')+'</span></td><td class="muted">'+(esc(fmtPhone(p.phone))||'no mobile')+'</td><td class="num">'+(ph?'<a class="rbtn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(msg,ph)+'">Remind parent</a>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Everyone was active in the last 7 days. 🎉</p>';
  // new players
