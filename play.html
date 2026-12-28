@@ -98,6 +98,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .over .elo.up{background:#e3f6ea;color:#16794a;border:2px solid #2fa866}.over .elo.down{background:#fde8e8;color:#c62828;border:2px solid #e05555}.over .elo.same{background:#eef1ec;color:#5b6b61}
 .over p{margin:0 0 16px;color:var(--mute)}
 .over .btns{justify-content:center}
+/* end-of-game result card */
+.over > div.endCard{padding:0;overflow:hidden;max-width:400px;width:100%;border:0;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.resTop{padding:22px 20px 18px;color:#fff;background:linear-gradient(160deg,#2f9e63,#1f6b45)}
+.endCard.r-loss .resTop{background:linear-gradient(160deg,#5b6fb0,#3b4a7a)}.endCard.r-draw .resTop{background:linear-gradient(160deg,#e3b13a,#b88a12)}
+.resVs{display:flex;align-items:center;justify-content:center;gap:16px}
+.resVs .vs{font-weight:900;font-size:15px;opacity:.85;letter-spacing:.08em}
+.resVs .who{position:relative;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:800;max-width:110px}
+.resVs .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.resVs .who .pav{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.resVs .crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.resTop h3{margin:12px 0 2px;font-size:28px;line-height:1.1;color:#fff}
+.resTop p{margin:0;color:rgba(255,255,255,.88);font-size:15px;font-weight:600}
+.resBody{padding:18px 20px 20px;display:grid;gap:12px}
+.resStats{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.resStats .st{border-radius:16px;padding:10px 8px;background:#f2f5f2;display:grid;gap:1px}
+.resStats .st small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5b6b61}
+.resStats .st b{font-size:26px;line-height:1.15}.resStats .st em{font-style:normal;font-size:13px;font-weight:700;color:#5b6b61}
+.resStats .st.ptsBox{background:#fff6dd}.resStats .st.ptsBox b{color:#8a5a00}
+.resStats .st.up{background:#e3f6ea}.resStats .st.up b{color:#16794a}.resStats .st.down{background:#fde8e8}.resStats .st.down b{color:#c62828}
+.resBody .btn{width:100%;margin:0;justify-content:center}
+.resRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resRow .btn{font-size:15px;padding-left:8px;padding-right:8px}
+
 .fx{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
 .fx span{position:absolute;top:-40px;font-size:28px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -191,13 +214,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612281221"></script>
-<script src="db.js?v=202612281221"></script>
-<script src="pet.js?v=202612281221"></script>
-<script src="battle.js?v=202612281221"></script>
-<script src="engine.js?v=202612281221"></script><script src="sf.js?v=202612281221"></script>
-<script src="bot.js?v=202612281221"></script>
-<script src="share.js?v=202612281221"></script>
+<script src="supabase-config.js?v=202612281706"></script>
+<script src="db.js?v=202612281706"></script>
+<script src="pet.js?v=202612281706"></script>
+<script src="battle.js?v=202612281706"></script>
+<script src="engine.js?v=202612281706"></script><script src="sf.js?v=202612281706"></script>
+<script src="bot.js?v=202612281706"></script>
+<script src="share.js?v=202612281706"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -484,12 +507,16 @@ function showEnd(g){const r=outcome(g),o=P(opp(g));
  if((g.moves||[]).length>=2&&window.CCBattle)CCBattle.end(P(myId),o,myColor(g),r==='win'?'win':r==='draw'?'draw':'loss',why.replace(/[🏆⏰]/g,'').trim()); // winner celebrates, loser falls over, or a handshake
  const pts=(g.moves||[]).length>=2?CC.GAME_PTS[r]:0;
  if(r==='win'){fanfare();confetti(50)}else beep([[440,.15],[523,.25]]);
- const d=document.createElement('div');d.className='over';d.innerHTML='<div><b class="big">'+icon+'</b><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+(pts?'<span class="pts">+'+pts+' points!</span>':'')+'<span class="elo" id="eloChg" hidden></span>'+'<a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener" style="margin-top:10px">Share this game on WhatsApp</a><div class="btns"><button class="btn gold" id="rematch">Play '+esc(o.name)+' again</button><button class="btn ghost" id="toLobby">Game room</button></div></div>';
+ const mine=P(myId),pic=(p,won)=>'<span class="who">'+(won?'<i class="crown">👑</i>':'')+(window.CCPet?CCPet.avatar(p,{size:64}):'<b class="big">'+esc(p.icon||'♟')+'</b>')+'<span>'+esc(p.name)+'</span></span>';
+ const showElo=G.r0!=null&&(g.moves||[]).length>=2;
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div class="endCard r-'+r+'"><div class="resTop"><div class="resVs">'+pic(mine,r==='win')+'<span class="vs">VS</span>'+pic(o,r==='loss')+'</div><h3>'+icon+' '+esc(title)+'</h3><p>'+esc(why)+'</p></div>'+
+  '<div class="resBody">'+(pts||showElo?'<div class="resStats">'+(pts?'<div class="st ptsBox"><small>⭐ Points</small><b>+'+pts+'</b><em>added to your total</em></div>':'')+(showElo?'<div class="st" id="eloChg"><small>⚡ Rating</small><b>…</b><em>updating</em></div>':'')+'</div>':'')+
+  '<button class="btn gold" id="rematch">⚔️ Play '+esc(o.name)+' again</button><div class="resRow"><a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener">📤 Share</a><button class="btn ghost" id="toLobby">🏠 Game room</button></div></div></div>';
  document.body.appendChild(d);
  // rating change (the server updates the rating the moment the game finishes)
- if(G.r0!=null&&(g.moves||[]).length>=2){const r0=G.r0;setTimeout(async()=>{try{const x=(await CC.read('players?select=rating&id=eq.'+encodeURIComponent(myId)))[0];if(!x||x.rating==null)return;
-  const dd=x.rating-r0,el=d.querySelector('#eloChg');if(!el)return;el.hidden=false;el.className='elo '+(dd>0?'up':dd<0?'down':'same');
-  el.innerHTML=(dd>0?'▲ You won <b>+'+dd+'</b> rating points':dd<0?'▼ You lost <b>'+dd+'</b> rating points':'Your rating stayed the same')+'<small>New rating ⚡'+x.rating+'</small>';
+ if(showElo){const r0=G.r0;setTimeout(async()=>{try{const x=(await CC.read('players?select=rating&id=eq.'+encodeURIComponent(myId)))[0];if(!x||x.rating==null)return;
+  const dd=x.rating-r0,el=d.querySelector('#eloChg');if(!el)return;el.className='st '+(dd>0?'up':dd<0?'down':'same');
+  el.innerHTML='<small>⚡ Rating</small><b>'+(dd>0?'▲ +'+dd:dd<0?'▼ '+dd:'±0')+'</b><em>now '+x.rating+'</em>';
   const pl=players.find(p=>CC.idOf(p.name)===myId);if(pl)pl.rating=x.rating}catch(e){}},1200)}
  {const wa=d.querySelector('a.wa');if(wa&&window.CCShare){gameShare(g);const info=gameInfo;CCShare.attach(wa,()=>info)()}}
  d.querySelector('#toLobby').onclick=()=>{d.remove();backToLobby()};
