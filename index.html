@@ -429,6 +429,20 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .psBusy{font-size:12px;font-weight:800;opacity:.8;white-space:nowrap}
 .tSec{margin-top:4px}.tSec.more{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tSec h4{margin:0 0 10px;font:800 18px Archivo,sans-serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tSec h4 small{font:600 13px Inter,Archivo,sans-serif;color:var(--mute)}
 .rtc{font-weight:800;color:var(--ink)}.rtg{font-weight:800}
+/* Chess Buddy card: border in the buddy's colour, a band of light circling it and a breathing glow */
+@property --budA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.sta.buddy{position:relative;border-color:transparent;isolation:isolate;animation:budGlow 2.8s ease-in-out infinite}
+.sta.buddy::before{content:"";position:absolute;inset:-1px;border-radius:17px;padding:3px;pointer-events:none;
+ background:conic-gradient(from var(--budA),var(--bud) 0deg,var(--bud) 250deg,#fff 300deg,var(--bud) 340deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:budSpin 3.2s linear infinite}
+.sta.buddy .ico{background:var(--bud)}
+.sta.buddy .sFoot i,.sta.buddy .bar i{background:var(--bud)}
+.sta.buddy .budPet{background:radial-gradient(circle at 50% 45%,#fff,var(--budS) 85%)}
+.sta.buddy:hover{transform:translateY(-3px) rotate(-.4deg)}
+@keyframes budSpin{to{--budA:360deg}}
+@keyframes budGlow{0%,100%{box-shadow:0 0 0 0 var(--budS),0 4px 14px rgba(0,0,0,.06)}50%{box-shadow:0 0 0 6px var(--budS),0 0 26px 4px var(--budS)}}
+@media(prefers-reduced-motion:reduce){.sta.buddy,.sta.buddy::before{animation:none}}
 .bud{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center}.budPet{display:block;border-radius:16px;background:radial-gradient(circle at 50% 45%,#fff,#e8f2ec 70%);padding:4px}.budPet svg{width:100%;height:auto;display:block}.budInfo{display:grid;gap:3px}.budNm{font-size:20px;font-weight:800;line-height:1.1}.budSt{color:var(--green);font-weight:700;font-size:14px}.budLv{font-weight:800;font-size:15px}.budLv small{color:var(--mute);font-weight:600}.budMood{font-size:13px;font-weight:700;border-radius:10px;padding:5px 8px;margin-top:2px}.budMood.happy{background:#e3f6ea;color:#16794a}.budMood.ok{background:#fff6dd;color:#8a5a00}.budMood.sleepy{background:#e9ecf7;color:#3b4a7a}
 .lcList{display:grid;gap:7px;margin-top:2px}.lc{display:grid;grid-template-columns:minmax(0,1fr) 70px 40px;align-items:center;gap:8px;font-size:14px}.lc b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc i{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.lc em{display:block;height:100%;background:var(--gold,#e3a72f)}.lc small{text-align:right;color:var(--mute)}.lc.now b{color:var(--green,#1f6b45)}
 .sta.bv{display:flex;flex-direction:column}.bvHead{display:flex;align-items:center;gap:16px}.bvHead .ico{margin:0}.bvHead h3{margin:0}.bvHead small{color:var(--mute);font-size:14px}
@@ -588,18 +602,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612280717"></script>
-<script src="puzzles-data.js?v=202612280717"></script><script src="puzzles-extra.js?v=202612280717"></script>
-<script src="famous-data.js?v=202612280717"></script>
-<script src="openings-data.js?v=202612280717"></script>
-<script src="pet.js?v=202612280717"></script>
-<script src="learn-data.js?v=202612280717"></script>
-<script src="tips-data.js?v=202612280717"></script>
-<script src="db.js?v=202612280717"></script>
-<script src="live.js?v=202612280717"></script>
-<script src="share.js?v=202612280717"></script>
-<script src="engine.js?v=202612280717"></script><script src="sf.js?v=202612280717"></script>
-<script src="bot.js?v=202612280717"></script>
+<script src="supabase-config.js?v=202612280723"></script>
+<script src="puzzles-data.js?v=202612280723"></script><script src="puzzles-extra.js?v=202612280723"></script>
+<script src="famous-data.js?v=202612280723"></script>
+<script src="openings-data.js?v=202612280723"></script>
+<script src="pet.js?v=202612280723"></script>
+<script src="learn-data.js?v=202612280723"></script>
+<script src="tips-data.js?v=202612280723"></script>
+<script src="db.js?v=202612280723"></script>
+<script src="live.js?v=202612280723"></script>
+<script src="share.js?v=202612280723"></script>
+<script src="engine.js?v=202612280723"></script><script src="sf.js?v=202612280723"></script>
+<script src="bot.js?v=202612280723"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -675,7 +689,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  const st=[
   (()=>{let P={};try{P=JSON.parse(store.get('cc_'+me+'_prac')||'{}')}catch(e){}const ks=Object.keys(P),c=p=>ks.filter(k=>k.startsWith(p)).length,td=new Date(Date.now()+4*36e5).toISOString().slice(0,10),dr=Math.min(c('drill:'),9),ld=Math.min(c('ladder:'),10),dy=P['daily:'+td]?1:0,row=(ico,t,n,all,lab)=>'<span class="lc"><b>'+ico+' '+t+'</b><i><em style="width:'+(all?n/all*100:0)+'%"></em></i><small>'+(lab||n+'/'+all)+'</small></span>';return {href:'train.html',ico:'♝',t:'Practice room',p:'<span class="lcList">'+row('♜&#xFE0E;','Endgame drills',dr,9)+row('🪜','Bot ladder',ld,10)+row('📅','Daily challenge',dy,1,dy?'✓ today':'0/1')+row('👁','Board vision',Math.min(t.coord,25),25,'Best '+t.coord)+row('🎲','Fun games',0,0,'5')+'</span>',prog:(dr+ld)+'/19 done · bonus points',pc:(dr+ld)/19*100,cls:'prac'}})(),
   {href:'puzzles.html',ico:'♛',t:'Puzzles',p:'',extra:(()=>{const L=window.PUZZLE_LEVELS||[],P=window.PUZZLES||[],sv=new Set(t.solved);return '<span class="pzGrid">'+L.filter(l=>l.level<20).map(l=>{const ps=P.filter(x=>x.level===l.level),d=ps.filter(x=>sv.has(x.id)).length;return '<span class="pz"><b>'+esc(l.name)+'</b><i><em style="width:'+(ps.length?d/ps.length*100:0)+'%"></em></i><small>'+d+'/'+ps.length+'</small></span>'}).join('')+'</span>'})(),prog:t.solved.length+' of '+CC.puzzleTotal()+' solved',pc:t.solved.length/CC.puzzleTotal()*100},
-  (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),sg=B.stage(lv),nx=B.toNext(pts),loc=(()=>{try{return JSON.parse(store.get('cc_pet_'+CC.idOf(me))||'null')}catch(e){return null}})(),nm=pl.pet_name||(loc&&loc.n)||'',col=pl.pet_color||(loc&&loc.c)||'green',md=budLast===undefined?'ok':B.mood(budLast),say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+(nm||'your buddy')+' up!'}[md];if(budLast===undefined)loadBudMood();return {href:'pet.html',ico:'♙',t:esc(me)+'\u2019s Chess Buddy',cls:'buddy',p:'',extra:'<span class="bud"><span class="budPet">'+B.svg(lv,{color:col,mood:md,anim:true})+'</span><span class="budInfo"><b class="budNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="budSt">'+esc(sg.name)+'</span><span class="budLv">Level '+lv+' <small>of '+B.MAX+'</small></span><span class="budMood '+md+'">'+say+'</span></span></span>',prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})(),
+  (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),sg=B.stage(lv),nx=B.toNext(pts),loc=(()=>{try{return JSON.parse(store.get('cc_pet_'+CC.idOf(me))||'null')}catch(e){return null}})(),nm=pl.pet_name||(loc&&loc.n)||'',col=pl.pet_color||(loc&&loc.c)||'green',md=budLast===undefined?'ok':B.mood(budLast),say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+(nm||'your buddy')+' up!'}[md];if(budLast===undefined)loadBudMood();const bc=B.colorOf(col);return {href:'pet.html',ico:'♙',t:esc(me)+'\u2019s Chess Buddy',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',extra:'<span class="bud"><span class="budPet">'+B.svg(lv,{color:col,mood:md,anim:true})+'</span><span class="budInfo"><b class="budNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="budSt">'+esc(sg.name)+'</span><span class="budLv">Level '+lv+' <small>of '+B.MAX+'</small></span><span class="budMood '+md+'">'+say+'</span></span></span>',prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})(),
   {href:'play.html',ico:'♚',t:'Play a friend',p:'See who is online and challenge them to a real game!',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   (()=>{const lp=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),ks=['basics','castle','tactics','mates'],ico={basics:'♙',castle:'♚',tactics:'♘',mates:'♛'};
    const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>lp[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});
@@ -740,7 +754,8 @@ $('lbMore').onclick=()=>{lbAll=!lbAll;lbFold()};
 // one station card: head (icon + title), body, foot (bar, progress, Start) always at the bottom
 function staHTML(s){if(s.html)return '<div class="sta bv">'+s.html+'</div>';
  const cls=s.cls?' '+s.cls:'',play=s.href==='play.html';
- return (play?'<div class="sta'+cls+'" data-href="play.html">':'<a class="sta'+cls+'" href="'+s.href+'">')+
+ const sty=s.style?' style="'+s.style+'"':'';
+ return (play?'<div class="sta'+cls+'" data-href="play.html"'+sty+'>':'<a class="sta'+cls+'" href="'+s.href+'"'+sty+'>')+
   '<div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div>'+
   '<div class="sBody">'+(s.p?'<p>'+s.p+'</p>':'')+(play?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+(s.extra||'')+'</div>'+
   '<div class="sFoot">'+(s.pc<0?'':'<span class="bar"><i style="width:'+s.pc+'%"></i></span>')+'<span class="prog">'+s.prog+'</span>'+(play?'<a class="go" href="play.html">Start →</a>':'<span class="go">Start →</span>')+'</div>'+
