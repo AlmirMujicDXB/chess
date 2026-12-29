@@ -115,15 +115,22 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 @keyframes sPop{0%{opacity:0;transform:translate(-50%,20px) scale(.4)}20%{opacity:1;transform:translate(-50%,0) scale(1.25)}100%{opacity:0;transform:translate(-50%,-110px) scale(1)}}
 .wallet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:stretch}.wallet .coins{margin:14px 0 8px}
 .dias{display:flex;align-items:center;gap:10px;margin:14px 0 8px;background:linear-gradient(135deg,#e3f2fd,#bfe0ff);border-radius:18px;padding:12px 14px;border:2px solid #6aaef0;color:#0d4a8a}.dias .c{font-size:30px}.dias b{display:block;font-size:26px;line-height:1}.dias small{font-size:12px;font-weight:800}.dias.zero{background:#f2f4f3;border-color:#c9d2cc;color:#7a867f}
+.ldCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;background:#fff;border:2px solid #e3c48a;border-radius:26px;padding:22px;margin-top:6px}
+@media(max-width:700px){.ldCard{grid-template-columns:1fr}}
+.ldPic{aspect-ratio:1;border-radius:20px}.ldTx{display:grid;gap:14px;align-content:start;padding-top:8px}.ldTx i{display:block;height:22px;border-radius:11px}.ldTx i:first-child{height:44px}
+.ldPic,.ldTx i{background:linear-gradient(90deg,#eef2ef 0%,#f8faf8 40%,#eef2ef 80%);background-size:200% 100%;animation:ldSh 1.3s linear infinite}
+@keyframes ldSh{to{background-position:-200% 0}}
+.ldMsg{text-align:center;font-weight:800;color:var(--mute,#667);margin-top:14px}
 </style>
 </head>
 <body>
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
- <h1 id="ttl">🐾 Chess Buddy</h1>
- <p>Every point you earn is also a 🪙 coin. Spend coins in the shop to dress up your buddy: hats, glasses, wings, swords, magic, places, rides from a scooter to a fighter jet, and homes up to the Burj Khalifa. Spending coins never lowers your leaderboard points!</p>
+ <h1 id="ttl">🐾 My character</h1>
+ <script>try{var _n=localStorage.getItem("cc_student");if(_n)document.getElementById("ttl").textContent="🐾 "+_n+"\u2019s character"}catch(e){}</script>
+ <p>Your character is <b>you</b> on the whole site! Earn 🪙 coins with lessons and puzzles, then dress up, train in the gym and get stronger for ⚔️ battles. Spending coins never lowers your leaderboard points.</p>
 </header>
-<div class="wrap" id="app"><p class="small">Loading your buddy…</p></div>
+<div class="wrap" id="app"><div class="ldCard"><div class="ldPic"></div><div class="ldTx"><i style="width:55%"></i><i style="width:35%"></i><i style="width:80%"></i><i style="width:70%"></i><i style="width:75%"></i></div></div><p class="ldMsg">🎨 Getting your character ready…</p></div>
 
 <dialog id="pick"><div class="dlg">
  <h3>Choose your character!</h3>
@@ -133,9 +140,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291943"></script>
-<script src="db.js?v=202612291943"></script>
-<script src="pet.js?v=202612291943"></script>
+<script src="supabase-config.js?v=202612291948"></script>
+<script src="db.js?v=202612291948"></script>
+<script src="pet.js?v=202612291948"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -270,7 +277,7 @@ async function load(){
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612291943"></script>
-<script src="coin.js?v=202612291943"></script>
+<script src="arena-invite.js?v=202612291948"></script>
+<script src="coin.js?v=202612291948"></script>
 </body>
 </html>

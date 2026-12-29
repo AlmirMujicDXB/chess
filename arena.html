@@ -147,10 +147,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291943"></script>
-<script src="db.js?v=202612291943"></script>
-<script src="arena-sound.js?v=202612291943"></script>
-<script src="pet.js?v=202612291943"></script>
+<script src="supabase-config.js?v=202612291948"></script>
+<script src="db.js?v=202612291948"></script>
+<script src="arena-sound.js?v=202612291948"></script>
+<script src="pet.js?v=202612291948"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -317,6 +317,6 @@ loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
 </script>
-<script src="coin.js?v=202612291943"></script>
+<script src="coin.js?v=202612291948"></script>
 </body>
 </html>
