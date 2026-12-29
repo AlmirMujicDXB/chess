@@ -92,6 +92,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .rules div{background:#fff;border-radius:16px;padding:12px 14px;font-size:15px}
 .rules b{display:block;font-size:17px}
+.sndBtn{position:absolute;right:12px;top:12px;z-index:8;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14211a;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;z-index:80;display:none}
 @media (max-width:560px){.me{grid-template-columns:1fr;justify-items:center;text-align:center}.me .stats{justify-content:center}.fighter{width:44%}.floor{min-height:300px}}
 </style>
@@ -109,6 +110,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
   <div class="side" id="sA"></div><div class="vs">VS</div><div class="side r" id="sB"></div>
  </div>
  <div class="floor" id="floor">
+  <button type="button" class="sndBtn" id="sndBtn" aria-label="Sound on or off">🔊</button>
   <div class="lights"></div>
   <div class="dice" id="dA"><div class="pair"></div><div class="calc"></div></div>
   <div class="dice" id="dB"><div class="pair"></div><div class="calc"></div></div>
@@ -122,11 +124,12 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291610"></script>
-<script src="db.js?v=202612291610"></script>
-<script src="pet.js?v=202612291610"></script>
+<script src="supabase-config.js?v=202612291613"></script>
+<script src="db.js?v=202612291613"></script>
+<script src="arena-sound.js?v=202612291613"></script>
+<script src="pet.js?v=202612291613"></script>
 <script>
-const P=window.CCPet,$=id=>document.getElementById(id);
+const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
 const me=ls.get('cc_student')||'',myId=CC.idOf(me);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,6 +168,7 @@ async function loadLobby(){
  if(!B)renderLobby();
 }
 document.addEventListener('click',async e=>{
+ if(e.target.closest('#sndBtn')){const m=SND.toggle();$('sndBtn').textContent=m?'🔇':'🔊';return}
  const t=e.target.closest('[data-fight],[data-acc],[data-dec],[data-act]');if(!t)return;
  if(t.dataset.fight){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};if(P.coins(mine.points||0,mine.pet_spent||0)<50){toast('A buddy battle costs 🪙 50. Solve puzzles or do lessons to earn coins!');return}
   t.disabled=true;const id=await CC.arena.start(t.dataset.fight,true,mine.points||0).catch(()=>null);
@@ -209,7 +213,7 @@ async function openBattle(id){
  // replay without animation for battles already under way
  const L=B.log||[];if(L.length){const last=L[L.length-1];setHP(last.ha,last.hb);shown=L.length}else setHP(B.hp_a,B.hp_b);
  if(B.status==='done'){finish();return}
- msg('⚔️ '+esc(B.sa.name)+' vs '+esc(B.sb.name)+'!');await wait(700);step();
+ msg('⚔️ '+esc(B.sa.name)+' vs '+esc(B.sb.name)+'!');SND.music(true);await wait(700);step();
  clearInterval(pollT);pollT=setInterval(poll,1500);
 }
 async function poll(){if(!B||busy)return;const r=await CC.arena.get(B.id).catch(()=>null);if(!r)return;B=r;await playNew();step()}
@@ -237,7 +241,7 @@ async function act(a){
  if(a==='leave'){if(B&&B.status==='invite')CC.arena.cancel(B.id).catch(()=>0);close()}
 }
 let quitAsk=0;function confirmQuit(){if(Date.now()-quitAsk<4000)return true;quitAsk=Date.now();toast('Tap "Give up" again to give up (it counts as a loss).');return false}
-function close(){clearInterval(pollT);clearInterval(waitInv);clearTimeout(step.t);B=null;$('bt').classList.remove('on');document.body.style.overflow='';loadLobby()}
+function close(){SND.music(false);clearInterval(pollT);clearInterval(waitInv);clearTimeout(step.t);B=null;$('bt').classList.remove('on');document.body.style.overflow='';loadLobby()}
 async function rollDice(box,vals,col,label){
  const pair=box.querySelector('.pair'),calc=box.querySelector('.calc');calc.className='calc';
  const t0=Date.now();pair.innerHTML=die(1,col)+die(1,col);pair.querySelectorAll('.die').forEach(d=>d.classList.add('spin'));
@@ -249,11 +253,13 @@ async function animate(e){
  const fa=$('f'+atk),fd=$('f'+def),dA=$('d'+atk),dD=$('d'+def);
  msg('🎲 '+esc(sa.name)+' attacks! '+esc(sd.name)+' defends!');
  const sumA=e.d[0]+e.d[1],sumD=e.e[0]+e.e[1];
+ SND.dice();setTimeout(()=>SND.land(),900);
  await Promise.all([rollDice(dA,e.d,atk==='A'?'red':'blue','⚔️ '+sa.atk+' × '+sumA+' = <b>'+e.A+'</b>'),rollDice(dD,e.e,def==='A'?'red':'blue','🛡️ '+sd.def+' × '+sumD+' = <b>'+e.D+'</b>')]);
  await wait(500);
  // charge
- const dir=atk==='A'?1:-1;fa.style.transform='translateX('+(dir*95)+'%) rotate('+(dir*8)+'deg)';await wait(320);
+ SND.whoosh();const dir=atk==='A'?1:-1;fa.style.transform='translateX('+(dir*95)+'%) rotate('+(dir*8)+'deg)';await wait(320);
  const fl=$('floor').getBoundingClientRect(),r=fd.getBoundingClientRect();const sl=$('slash');sl.style.left=(r.left-fl.left+r.width/2)+'px';sl.style.top=(r.top-fl.top+r.height*.4)+'px';sl.classList.remove('go');void sl.offsetWidth;sl.classList.add('go');
+ SND.slash();setTimeout(()=>{SND.hit(e.dmg>=40);if(e.dmg<e.A*0.45)SND.block()},80);
  fd.classList.remove('hit');void fd.offsetWidth;fd.classList.add('hit');
  const big=e.dmg>=40;const d=document.createElement('div');d.className='dmg';d.textContent='-'+e.dmg+(big?'!':'');d.style.left=(r.left-fl.left+r.width*.35)+'px';d.style.top=(r.top-fl.top)+'px';$('floor').appendChild(d);setTimeout(()=>d.remove(),1300);
  setHP(e.ha,e.hb);
@@ -263,13 +269,14 @@ async function animate(e){
 function finish(){
  clearInterval(pollT);const win=B.winner,ws=side(win),ls_=ws==='A'?'B':'A';
  if(ws){$('f'+ls_).innerHTML=fighterSVG(nameOf(ls_),'ko');$('f'+ls_).classList.add('ko');$('f'+ws).classList.add('win')}
- const iWon=win===myId;
+ const iWon=win===myId;SND.music(false);if(!finish.done||finish.done!==B.id){finish.done=B.id;setTimeout(()=>iWon?SND.win():SND.lose(),250)}
  msg(iWon?'🏆 YOU WIN! +🪙 '+(2*(B.stake||0))+' coins!':ws?'💪 '+esc(nameOf(ws).name)+' wins this time. Buy armour and try again!':'Battle over');
  acts('<button class="btn gold" data-act="again">⚔️ Rematch</button><button class="btn ghost" data-act="leave">Back to the arena</button>'+(iWon?'':'<a class="btn ghost" href="pet.html">🛍️ Make my buddy stronger</a>'));
  if(iWon)confetti();
 }
 function confetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.textContent=['🎉','⭐','✨','🏆'][i%4];c.style.cssText='position:fixed;z-index:60;left:'+(Math.random()*100)+'vw;top:-40px;font-size:'+(20+Math.random()*24)+'px;transition:transform '+(1.6+Math.random()*1.4)+'s ease-in,opacity 3s;pointer-events:none';document.body.appendChild(c);requestAnimationFrame(()=>{c.style.transform='translateY('+(window.innerHeight+80)+'px) rotate('+(Math.random()*720-360)+'deg)'});setTimeout(()=>c.remove(),3400)}}
 
+if(SND.muted)$('sndBtn').textContent='🔇';
 loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5000);
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
