@@ -254,7 +254,8 @@
     roll: id => arenaCall('cc_arena_roll', { p_id: id }),
     get: id => api('cc_arena?id=eq.' + (+id) + '&select=*').then(r => r[0] || null),
     invites: me => api('cc_arena?b=eq.' + encodeURIComponent(idOf(me)) + '&status=eq.invite&order=created.desc&limit=3&select=*'),
-    recent: () => api('cc_arena?status=eq.done&winner=not.is.null&order=updated.desc&limit=400&select=a,b,winner,updated')
+    recent: () => api('cc_arena?status=eq.done&winner=not.is.null&order=updated.desc&limit=400&select=a,b,winner,updated'),
+    bots: () => api('players?is_bot=eq.true&select=name').then(r => r.map(x => idOf(x.name)))
   };
   async function petLv(name, lv) { // keep the buddy level others see up to date
     const pinH = ls.get('cc_pin_' + idOf(name));

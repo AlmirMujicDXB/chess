@@ -112,3 +112,15 @@ grant execute on function cc_arena_answer(text, text, bigint, boolean) to anon, 
 grant execute on function cc_arena_cancel(text, text, bigint) to anon, authenticated;
 grant execute on function cc_arena_roll(text, text, bigint) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- 29 Dec 2026: battles only against players who are online (seen in the last 3 minutes, not played by the computer)
+-- and who accept the challenge. cc_arena_start refuses p_live = false.
+do $$ declare src text; begin
+  src := pg_get_functiondef('public.cc_arena_start(text,text,text,boolean)'::regprocedure);
+  src := replace(src,
+    'if not exists (select 1 from players where id = op and approved and not coalesce(hidden, false) and not coalesce(retired, false)) then return null; end if;',
+    'if not coalesce(p_live, false) then return null; end if;
+  if not exists (select 1 from players where id = op and approved and not coalesce(hidden, false) and not coalesce(retired, false)
+                 and last_seen > now() - interval ''3 minutes'' and not coalesce(is_bot, false)) then return null; end if;');
+  execute src;
+end $$;
