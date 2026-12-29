@@ -89,7 +89,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 #rollBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a06b00}
 .btRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btRow .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .rules div{background:#fff;border-radius:16px;padding:12px 14px;font-size:15px}
 .rules b{display:block;font-size:17px}
 .sndBtn{position:absolute;right:12px;top:12px;z-index:8;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
@@ -124,10 +124,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291630"></script>
-<script src="db.js?v=202612291630"></script>
-<script src="arena-sound.js?v=202612291630"></script>
-<script src="pet.js?v=202612291630"></script>
+<script src="supabase-config.js?v=202612291632"></script>
+<script src="db.js?v=202612291632"></script>
+<script src="arena-sound.js?v=202612291632"></script>
+<script src="pet.js?v=202612291632"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -151,9 +151,10 @@ function renderLobby(){
  invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (💎 1 each)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
  h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>💎 Diamonds</b>Each battle costs 💎 1 from each player. Earn 💎 1 for every ♟ chess game you play!</div></div>';
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
+ if(dia===0)h+='<div class="inv" style="animation:none;background:#e3f2fd;border-color:#6aaef0"><b style="flex:1">💎 You have no diamonds yet. Every chess game you play gives you 💎 1, then you can battle!</b><a class="btn green" href="play.html">♟ Play chess</a></div>';
  h+='<h2>Choose your opponent</h2><div class="opps">'+others.map(p=>{const st=statsOf(p),on=online(p),id=CC.idOf(p.name);
   return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ❤️ '+st.en+'</div></div>'+
-   '<div class="row">'+(on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 💎1</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
+   '<div class="row">'+(on&&dia===0?'<button class="btn ghost" disabled title="You need 1 diamond">💎 Need 1</button>':on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 💎1</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
   '<p class="small">🟢 You can battle only players who are online right now. They get your challenge on whatever page they are on, and the battle starts when they tap Fight! ♟ Chess works with anyone.</p>';
  const tally={};results.forEach(r=>{tally[r.winner]=(tally[r.winner]||0)+1});
  const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,10);

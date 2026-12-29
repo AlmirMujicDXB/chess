@@ -113,6 +113,8 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 .gMax{font-weight:900;color:#8a5a00;background:#fff3c4;border-radius:999px;padding:10px 18px}
 .statPop{position:absolute;z-index:90;transform:translateX(-50%);font:900 46px Archivo,sans-serif;text-shadow:0 4px 0 rgba(0,0,0,.25),0 0 18px #fff;pointer-events:none;animation:sPop 1.6s ease-out forwards}
 @keyframes sPop{0%{opacity:0;transform:translate(-50%,20px) scale(.4)}20%{opacity:1;transform:translate(-50%,0) scale(1.25)}100%{opacity:0;transform:translate(-50%,-110px) scale(1)}}
+.wallet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:stretch}.wallet .coins{margin:14px 0 8px}
+.dias{display:flex;align-items:center;gap:10px;margin:14px 0 8px;background:linear-gradient(135deg,#e3f2fd,#bfe0ff);border-radius:18px;padding:12px 14px;border:2px solid #6aaef0;color:#0d4a8a}.dias .c{font-size:30px}.dias b{display:block;font-size:26px;line-height:1}.dias small{font-size:12px;font-weight:800}.dias.zero{background:#f2f4f3;border-color:#c9d2cc;color:#7a867f}
 </style>
 </head>
 <body>
@@ -131,9 +133,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291630"></script>
-<script src="db.js?v=202612291630"></script>
-<script src="pet.js?v=202612291630"></script>
+<script src="supabase-config.js?v=202612291632"></script>
+<script src="db.js?v=202612291632"></script>
+<script src="pet.js?v=202612291632"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,7 +176,7 @@ function render(){
  let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span>'+(S.flag?'<span class="flagTag">'+P.flagImg(S.flag,'flagTI')+'</span>':'')+'<span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
  if(S.tryOn){const it=S.tryOn,st=state(it),a=ST(),b=P.stats(outfit({[it.slot]:it.id}),L,S.train),dd=k=>b[k]-a[k],ch=[['atk','⚔️'],['def','🛡️'],['en','❤️']].filter(([k])=>dd(k)).map(([k,i])=>'<span class="'+(dd(k)>0?'up':'dn')+'">'+i+' '+(dd(k)>0?'+':'')+dd(k)+'</span>').join(' ');h+='<div class="try"><b>👀 '+esc(it.name)+(ch?'<small class="tryCh">'+ch+'</small>':'')+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
  h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+statBars(ST())+
-  '<div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div>'+
+  '<div class="wallet"><div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div><div class="dias'+(S.dia===0?' zero':'')+'" title="1 for every chess game · 1 to join a buddy battle"><span class="c">💎</span><span><b>'+(typeof S.dia==='number'?S.dia:'…')+'</b><small>'+(S.dia===0?'play chess to get one':'for buddy battles')+'</small></span></div></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
   '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
   '<div class="small">Earn more coins:</div><div class="earn">'+[['puzzles.html','🧩 Puzzles'],['learn.html','📚 Lessons'],['openings.html','📖 Openings'],['play.html','⚔️ Play'],['train.html','🎯 Practice'],['famous.html','👑 Famous games']].map(([u,t])=>'<a href="'+u+'">'+t+'</a>').join('')+'</div></div></div>';
@@ -255,7 +257,7 @@ $('pickGo').onclick=()=>{S.name=$('pickName').value.replace(/[^\p{L} '-]/gu,'').
 async function load(){
  if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your buddy is waiting!</h2><p>Log in on the homepage to meet your chess buddy.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
  let mine=null;try{const list=await CC.listPlayers();mine=list.find(p=>p.name===me)}catch(e){}
- if(mine){S.pts=mine.points||0;S.spent=mine.pet_spent||0;S.items=mine.pet_items||[];S.equip=mine.pet_equip||{};S.char=mine.pet_char||'pawn';S.name=mine.pet_name||'';S.color=mine.pet_color||'green';S.flag=mine.pet_flag||null;S.train=mine.pet_train||{}}
+ if(mine){S.pts=mine.points||0;S.spent=mine.pet_spent||0;S.items=mine.pet_items||[];S.equip=mine.pet_equip||{};S.char=mine.pet_char||'pawn';S.name=mine.pet_name||'';S.color=mine.pet_color||'green';S.flag=mine.pet_flag||null;S.train=mine.pet_train||{};CC.arena.diamonds(me).then(d=>{S.dia=d;render()}).catch(()=>{})}
  try{const id=encodeURIComponent(CC.idOf(me));const [ev,ex,gm]=await Promise.all([
    CC.read('events?select=at&player=eq.'+id+'&kind=neq.visit&order=at.desc&limit=1').catch(()=>[]),
    CC.read('extra_points?select=at&player=eq.'+id+'&order=at.desc&limit=1').catch(()=>[]),
@@ -268,6 +270,6 @@ async function load(){
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612291630"></script>
+<script src="arena-invite.js?v=202612291632"></script>
 </body>
 </html>
