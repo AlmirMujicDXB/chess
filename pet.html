@@ -87,6 +87,7 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 .fl span{line-height:1.15;text-align:center}
 .fl.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,#fff)}
 .fl[hidden]{display:none}
+.pw{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.pw b{font-size:12px;font-weight:900;border-radius:999px;padding:1px 7px}.pw .a{background:#fde8e8;color:#b3261e}.pw .d{background:#e3ecfb;color:#1f4e9e}
 </style>
 </head>
 <body>
@@ -105,9 +106,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291435"></script>
-<script src="db.js?v=202612291435"></script>
-<script src="pet.js?v=202612291435"></script>
+<script src="supabase-config.js?v=202612291447"></script>
+<script src="db.js?v=202612291447"></script>
+<script src="pet.js?v=202612291447"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -141,7 +142,7 @@ function render(){
  const view=S.tryOn?outfit({[S.tryOn.slot]:S.tryOn.id}):S.equip,hasBg=!!view.bg;
  let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span>'+(S.flag?'<span class="flagTag">'+P.flagImg(S.flag,'flagTI')+'</span>':'')+'<span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
  if(S.tryOn){const it=S.tryOn,st=state(it);h+='<div class="try"><b>👀 Trying on: '+esc(it.name)+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
- h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+
+ h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+(()=>{const x=P.stats(S.equip,L);return '<div class="pw" style="justify-content:flex-start;margin-top:6px"><b class="a" style="font-size:14px">⚔️ Attack '+x.atk+'</b><b class="d" style="font-size:14px">🛡️ Defence '+x.def+'</b><a href="arena.html" style="font-size:14px;font-weight:900;color:#b3261e">→ Battle Arena</a></div>'})()+
   '<div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
   '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
@@ -150,7 +151,7 @@ function render(){
  if(S.tab==='shop'){
   h+='<div class="cats">'+P.SLOTS.map(s=>'<button type="button" data-cat="'+s.id+'" class="'+(S.cat===s.id?'on':'')+'">'+s.ico+' '+s.name+'</button>').join('')+'</div><div class="grid">'+
    P.ITEMS.filter(i=>i.slot===S.cat&&(!i.only||S.items.includes(i.id))).map(it=>{const st=state(it);return '<button type="button" class="it'+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
-    buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
+    buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="nm">'+esc(it.name)+'</span>'+(()=>{const x=P.itemStat(it);return x.atk||x.def?'<span class="pw">'+(x.atk?'<b class="a">⚔️ +'+x.atk+'</b>':'')+(x.def?'<b class="d">🛡️ +'+x.def+'</b>':'')+'</span>':''})()+'<span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
  }else if(S.tab==='ward'){
   const own=P.ITEMS.filter(i=>S.items.includes(i.id));
   h+=own.length?P.SLOTS.filter(s=>own.some(i=>i.slot===s.id)).map(s=>'<h3 style="margin:14px 0 8px">'+s.ico+' '+s.name+'</h3><div class="grid">'+own.filter(i=>i.slot===s.id).map(it=>{const w=S.equip[it.slot]===it.id;

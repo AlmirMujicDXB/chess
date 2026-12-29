@@ -421,6 +421,21 @@
   }
 
 
+  // Battle Arena strength (same formula as cc_pet_stats on the server; supabase-update-45)
+  const ATK_SLOTS = ['hand'], DEF_SLOTS = ['head', 'eyes', 'neck', 'back'];
+  const itemStat = it => {
+    if (!it) return { atk: 0, def: 0 };
+    const l = Math.log(it.price / 50 + 1), r = x => Math.round(x);
+    if (ATK_SLOTS.includes(it.slot)) return { atk: r(3 * l) + 2, def: 0 };
+    if (DEF_SLOTS.includes(it.slot)) return { atk: 0, def: r(2.4 * l) + 2 };
+    if (it.slot === 'aura') { const v = r(1.5 * l) + 1; return { atk: v, def: v }; }
+    return { atk: 0, def: 0 };
+  };
+  const stats = (equip, lv) => {
+    let atk = 12, def = 8;
+    Object.entries(equip || {}).forEach(([slot, id]) => { const it = ITEMS.find(i => i.id === id && i.slot === slot); const s = itemStat(it); atk += s.atk; def += s.def; });
+    return { atk, def, hp: 200 + 3 * (lv || 1) };
+  };
   // National flags (free to choose in the Buddy room; others see it on your buddy). Pictures from flagcdn.com.
   const FLAGS = 'ad ae af ag ai al am ao ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gt gu gw gy hk hn hr ht hu id ie il im in iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st sv sx sy sz tc td tg th tj tk tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
   const FLAG_TOP = ['ae', 'ba', 'in', 'pk', 'gb', 'us', 'ph', 'eg', 'sa', 'ru', 'ua', 'cn', 'de', 'fr', 'lb', 'jo', 'ca', 'au', 'za', 'ng', 'bd', 'lk', 'np', 'ir', 'tr', 'hr', 'rs', 'it', 'es', 'nl'];
@@ -460,7 +475,7 @@
   const stage = lv => ({ level: lv, piece: { id: 'pawn', name: 'Pawn', from: 1, n: 15 }, k: 0, n: 15, name: 'Pawn', gear: 'new items in the shop', evolved: false });
   const PIECES = [{ id: 'pawn', name: 'Pawn', from: 1, n: 100 }];
 
-  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, FLAGS, FLAG_TOP, flagName, flagUrl, flagImg, flagOk, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
+  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, itemStat, stats, FLAGS, FLAG_TOP, flagName, flagUrl, flagImg, flagOk, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
 
   // an old cached buddy page: load the new one (a fresh address skips the browser's copy)
   try {

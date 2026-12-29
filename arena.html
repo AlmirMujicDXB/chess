@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Arena · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Battle Arena: buddies fight with Attack/Defence from their items; 2 dice each side, rolled on the server (supabase-update-45) */
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14211a;--mute:#566a5d;--line:#d3ded5;--green:#1f6b45;--gold:#e3a72f;--red:#e5484d;--blue:#3d7be0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,#7a1f2b,#c0392b 55%,#e3a72f);color:#fff;padding:18px max(4vw,16px)}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,sans-serif;text-decoration:none}
+header h1{margin:0;font-size:clamp(28px,4.4vw,40px);line-height:1.05;font-weight:900}
+header p{margin:6px 0 0;opacity:.95;font-size:15px;max-width:780px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(20,40,30,.08)}
+h2{margin:22px 0 10px;font-size:22px;font-weight:900}
+.small{font-size:14px;color:var(--mute)}
+.me{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border:3px solid var(--gold)}
+.me .pic{width:150px;height:150px;border-radius:20px;background:radial-gradient(circle at 50% 45%,#fff,#ffe9b8 85%);display:grid;place-items:center}
+.me .pic svg{width:96%;height:96%}
+.me h3{margin:0;font-size:26px;font-weight:900}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px;background:#f2f5f2}
+.st.a{background:#fde8e8;color:#b3261e}.st.d{background:#e3ecfb;color:#1f4e9e}.st.h{background:#e3f6ea;color:#16794a}.st.w{background:#fff3c4;color:#7a5200}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:inherit;min-height:44px}
+.btn.gold{background:var(--gold);color:#1b1300}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line)}.btn.green{background:var(--green);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.inv{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff3c4;border:3px solid #e3b500;border-radius:18px;padding:12px 14px;margin-top:14px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(227,167,47,.25)}}
+.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.op{background:#fff;border-radius:18px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border:2px solid var(--line)}
+.op.on{border-color:#2f9e63}
+.op .nm{font-weight:900;font-size:17px;display:flex;align-items:center;gap:6px}
+.op .row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op .row .btn{padding:9px 10px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:#2f9e63;display:inline-block}
+.champs{display:grid;gap:6px}
+.ch{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px}
+.ch b{flex:1}.ch .rk{width:30px;text-align:center;font-weight:900;font-size:20px}
+/* battle */
+#bt{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:radial-gradient(120% 90% at 50% 30%,#3b2a6b,#1a1233 70%);color:#fff;overflow:auto}
+#bt.on{display:flex}
+.btTop{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:12px max(3vw,10px)}
+.side{display:grid;gap:4px}.side.r{text-align:right}
+.side .nm{font-weight:900;font-size:clamp(16px,2.6vw,22px)}
+.bar{height:18px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#2fd17a,#a6f05a);transition:width .6s ease}
+.side.r .bar i{left:auto;right:0}
+.bar i.low{background:linear-gradient(90deg,#ff5d5d,#ffb347)}
+.side .hpT{font-size:13px;font-weight:800;opacity:.9}
+.side .sts{display:flex;gap:6px;flex-wrap:wrap}.side.r .sts{justify-content:flex-end}
+.side .sts span{background:rgba(255,255,255,.14);border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px}
+.vs{font:900 clamp(26px,5vw,44px) Archivo;color:#ffd451;text-shadow:0 4px 0 #b3261e}
+.floor{position:relative;flex:1;min-height:340px;margin:0 max(2vw,8px);border-radius:26px;overflow:hidden;background:linear-gradient(#2a1f4d 0 55%,#6b3d1f 55%,#8a5228);box-shadow:inset 0 -30px 60px rgba(0,0,0,.35)}
+.floor:before{content:"";position:absolute;left:-10%;right:-10%;top:55%;height:45%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 60px,transparent 60px 120px);transform:perspective(300px) rotateX(40deg);transform-origin:top}
+.lights{position:absolute;inset:0;background:radial-gradient(circle at 20% 0,rgba(255,212,81,.25),transparent 40%),radial-gradient(circle at 80% 0,rgba(255,79,163,.2),transparent 40%)}
+.fighter{position:absolute;bottom:10%;width:min(38%,300px);aspect-ratio:200/222;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.fighter svg{width:100%;height:100%;overflow:visible}
+#fA{left:6%}#fB{right:6%}
+#fB svg{transform:scaleX(-1)}
+.fighter.hit{animation:hit .5s}
+@keyframes hit{0%,100%{transform:none;filter:none}20%{transform:translateX(14px) rotate(6deg);filter:brightness(2) saturate(.2) drop-shadow(0 0 20px red)}40%{transform:translateX(-12px) rotate(-5deg)}60%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+.fighter.ko{transform:rotate(-80deg) translateY(30%)!important;transition:transform .8s ease-in;filter:grayscale(.6)}
+#fB.ko{transform:rotate(80deg) translateY(30%)!important}
+.fighter.win{animation:hop .6s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-18%)}}
+.slash{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;pointer-events:none;opacity:0;z-index:5}
+.slash.go{animation:slash .5s ease-out}
+@keyframes slash{0%{opacity:0;transform:scale(.3) rotate(-40deg)}30%{opacity:1}100%{opacity:0;transform:scale(1.3) rotate(20deg)}}
+.dmg{position:absolute;font:900 clamp(34px,6vw,60px) Archivo;color:#ff5d5d;text-shadow:0 4px 0 #5a0f0f,0 0 20px rgba(0,0,0,.4);pointer-events:none;z-index:6;animation:dmg 1.2s ease-out forwards}
+@keyframes dmg{0%{opacity:0;transform:translateY(20px) scale(.5)}20%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
+.dice{position:absolute;top:8%;display:flex;gap:10px;align-items:center;flex-direction:column;z-index:4}
+#dA{left:6%}#dB{right:6%}
+.dice .pair{display:flex;gap:8px}
+.die{width:clamp(44px,7vw,62px);aspect-ratio:1;border-radius:14px;background:#fff;box-shadow:0 6px 0 #c9c3d8,0 10px 20px rgba(0,0,0,.4);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:16%;gap:6%}
+.die i{border-radius:50%;background:#1a1233;visibility:hidden}
+.die.red i{background:#c0392b}.die.blue i{background:#1f4e9e}
+.die.spin{animation:spin .25s linear infinite}
+@keyframes spin{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg) translateY(0)}}
+.calc{background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;font-weight:900;font-size:clamp(14px,2.2vw,18px);white-space:nowrap;opacity:0;transition:opacity .3s}
+.calc.on{opacity:1}
+.btBot{padding:14px max(3vw,10px) 18px;display:grid;justify-items:center;gap:10px;text-align:center}
+#msg{font-weight:900;font-size:clamp(18px,3vw,24px);min-height:1.4em}
+#rollBtn{font-size:clamp(20px,3.4vw,28px);padding:16px 34px;background:linear-gradient(#ffd451,#e3a72f);color:#3b2400;box-shadow:0 6px 0 #a06b00;animation:pulse 1.2s ease-in-out infinite}
+#rollBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a06b00}
+.btRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btRow .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rules div{background:#fff;border-radius:16px;padding:12px 14px;font-size:15px}
+.rules b{display:block;font-size:17px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14211a;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;z-index:80;display:none}
+@media (max-width:560px){.me{grid-template-columns:1fr;justify-items:center;text-align:center}.me .stats{justify-content:center}.fighter{width:44%}.floor{min-height:300px}}
+</style>
+</head>
+<body>
+<header>
+ <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
+ <h1>⚔️ Battle Arena</h1>
+ <p>Challenge a friend to chess, or let your buddies fight! Every item you buy for your buddy makes it stronger: weapons give ⚔️ Attack, hats, glasses, necklaces and capes give 🛡️ Defence. Roll the dice and battle!</p>
+</header>
+<div class="wrap" id="app"><p class="small">Loading the arena…</p></div>
+
+<div id="bt" aria-live="polite">
+ <div class="btTop">
+  <div class="side" id="sA"></div><div class="vs">VS</div><div class="side r" id="sB"></div>
+ </div>
+ <div class="floor" id="floor">
+  <div class="lights"></div>
+  <div class="dice" id="dA"><div class="pair"></div><div class="calc"></div></div>
+  <div class="dice" id="dB"><div class="pair"></div><div class="calc"></div></div>
+  <div class="fighter" id="fA"></div><div class="fighter" id="fB"></div>
+  <svg class="slash" id="slash" viewBox="-100 -100 200 200"><path d="M-80 60 Q0 -40 80 -70" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M-70 75 Q10 -20 85 -50" stroke="#ffd451" stroke-width="6" fill="none" stroke-linecap="round"/><text x="0" y="20" font-size="70" text-anchor="middle">💥</text></svg>
+ </div>
+ <div class="btBot">
+  <div id="msg"></div>
+  <div class="btRow" id="acts"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="supabase-config.js?v=202612291447"></script>
+<script src="db.js?v=202612291447"></script>
+<script src="pet.js?v=202612291447"></script>
+<script>
+const P=window.CCPet,$=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
+const me=ls.get('cc_student')||'',myId=CC.idOf(me);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const ONLINE=150000;let players=[],results=[],invites=[],B=null,shown=0,busy=false,pollT=null,waitInv=null;
+const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE;
+const statsOf=p=>P.stats(p.pet_equip,P.level(p.points||0));
+const pic=(p,cls)=>P.svg({char:p.pet_char||p.char||'pawn',color:p.pet_color||p.color||'green',equip:Object.fromEntries(Object.entries(p.pet_equip||p.equip||{}).filter(([k])=>!['bg','ride','home'].includes(k))),mood:'happy',bg:false});
+
+// ---------- lobby ----------
+function record(id){let w=0,l=0;results.forEach(r=>{if(r.a!==id&&r.b!==id)return;if(r.winner===id)w++;else l++});return{w,l}}
+function renderLobby(){
+ if(!me){$('app').innerHTML='<div class="card"><h3>Log in first</h3><p>Go back to the homepage and log in, then come back to the arena.</p><a class="btn gold" href="index.html">Go to login</a></div>';return}
+ const mine=players.find(p=>CC.idOf(p.name)===myId)||{name:me,points:0};const s=statsOf(mine),rec=record(myId);
+ let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.pet_name||mine.name)+' <span class="small">('+esc(mine.name)+')</span></h3>'+
+  '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Health '+s.hp+'</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
+  '<p class="small" style="margin:4px 0 10px">Want a stronger buddy? Weapons add Attack, armour adds Defence.</p><a class="btn gold" href="pet.html">🛍️ Buddy shop</a></div></div>';
+ invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle!</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
+ h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no health left.</div></div>';
+ const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
+ h+='<h2>Choose your opponent</h2><div class="opps">'+others.map(p=>{const st=statsOf(p),on=online(p),id=CC.idOf(p.name);
+  return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ❤️ '+st.hp+'</div></div>'+
+   '<div class="row"><button class="btn red" data-fight="'+esc(id)+'" data-live="'+(on?1:0)+'">🐾 Battle</button><a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
+  '<p class="small">🟢 Online players get an invitation and you battle live. Everyone else: the computer controls their buddy.</p>';
+ const tally={};results.forEach(r=>{tally[r.winner]=(tally[r.winner]||0)+1});
+ const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ if(top.length)h+='<h2>🏆 Arena champions</h2><div class="champs">'+top.map(([id,n],i)=>{const p=players.find(x=>CC.idOf(x.name)===id);if(!p)return'';return '<div class="ch"><span class="rk">'+(['🥇','🥈','🥉'][i]||i+1)+'</span>'+P.avatar(p,{size:40})+'<b>'+esc(p.name)+'</b><span class="st w">'+n+' wins</span></div>'}).join('')+'</div>';
+ $('app').innerHTML=h;
+}
+async function loadLobby(){
+ try{players=await CC.listPlayers()}catch(e){}
+ try{results=await CC.arena.recent()}catch(e){results=[]}
+ try{invites=me?(await CC.arena.invites(me)).filter(v=>Date.now()-Date.parse(v.created)<170000):[]}catch(e){invites=[]}
+ if(!B)renderLobby();
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-fight],[data-acc],[data-dec],[data-act]');if(!t)return;
+ if(t.dataset.fight){t.disabled=true;const live=t.dataset.live==='1';const id=await CC.arena.start(t.dataset.fight,live).catch(()=>null);
+  if(!id){toast('Could not start the battle. Check your internet.');t.disabled=false;return}
+  if(live){waitInvite(id,t.dataset.fight)}else openBattle(id)}
+ else if(t.dataset.acc){if(await CC.arena.answer(+t.dataset.acc,true).catch(()=>false))openBattle(+t.dataset.acc);else{toast('This invitation has expired.');loadLobby()}}
+ else if(t.dataset.dec){await CC.arena.answer(+t.dataset.dec,false).catch(()=>0);loadLobby()}
+ else if(t.dataset.act)act(t.dataset.act);
+});
+async function waitInvite(id,opp){
+ const o=players.find(p=>CC.idOf(p.name)===opp)||{name:opp};
+ B={id,a:myId,b:opp,status:'invite',log:[],sa:null,sb:null};shown=0;
+ $('bt').classList.add('on');document.body.style.overflow='hidden';
+ $('sA').innerHTML='';$('sB').innerHTML='';$('fA').innerHTML=pic(players.find(p=>CC.idOf(p.name)===myId)||{});$('fB').innerHTML=pic(o);
+ $('dA').querySelector('.pair').innerHTML='';$('dB').querySelector('.pair').innerHTML='';
+ msg('⏳ Waiting for '+o.name+' to accept…');acts('<button class="btn ghost" data-act="ai">🤖 Fight their buddy now</button><button class="btn ghost" data-act="leave">Cancel</button>');
+ const t0=Date.now();clearInterval(waitInv);
+ waitInv=setInterval(async()=>{const r=await CC.arena.get(id).catch(()=>null);if(!r)return;
+  if(r.status==='active'){clearInterval(waitInv);openBattle(id)}
+  else if(r.status==='declined'||Date.now()-t0>60000){clearInterval(waitInv);msg(r.status==='declined'?'😕 '+o.name+' said no this time.':'⏰ '+o.name+' did not answer.');acts('<button class="btn gold" data-act="ai">🤖 Fight their buddy (computer)</button><button class="btn ghost" data-act="leave">Back</button>')}},1500);
+}
+
+// ---------- battle ----------
+const side=id=>B&&(id===B.a?'A':'B');
+const mySide=()=>myId===(B&&B.a)?'A':'B';
+const nameOf=s=>(s==='A'?B.sa:B.sb)||{};
+function msg(t){$('msg').innerHTML=t}
+function acts(h){$('acts').innerHTML=h}
+function die(n,col){const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];return '<div class="die '+col+'">'+Array.from({length:9},(_,i)=>'<i style="visibility:'+(pips.includes(i)?'visible':'hidden')+'"></i>').join('')+'</div>'}
+function sideHTML(s,hp){const st=nameOf(s),mx=+st.hp||1,pct=Math.max(0,hp/mx*100);
+ return '<div class="nm">'+esc(st.name||'')+'</div><div class="bar"><i class="'+(pct<30?'low':'')+'" style="width:'+pct+'%"></i></div><div class="hpT">❤️ '+hp+' / '+mx+'</div><div class="sts"><span>⚔️ '+st.atk+'</span><span>🛡️ '+st.def+'</span></div>'}
+function setHP(ha,hb){$('sA').innerHTML=sideHTML('A',ha);$('sB').innerHTML=sideHTML('B',hb)}
+function fighterSVG(st,mood){return P.svg({char:st.char||'pawn',color:st.color||'green',equip:Object.fromEntries(Object.entries(st.equip||{}).filter(([k])=>!['bg','ride','home'].includes(k))),mood:mood||'happy',bg:false})}
+async function openBattle(id){
+ clearInterval(waitInv);B=await CC.arena.get(id).catch(()=>null);if(!B){toast('Battle not found');return}
+ shown=0;$('bt').classList.add('on');document.body.style.overflow='hidden';
+ ['fA','fB'].forEach(f=>$(f).className='fighter');
+ $('fA').innerHTML=fighterSVG(B.sa);$('fB').innerHTML=fighterSVG(B.sb);
+ $('dA').querySelector('.pair').innerHTML=die(6,'red')+die(6,'red');$('dB').querySelector('.pair').innerHTML=die(6,'blue')+die(6,'blue');
+ $('dA').querySelector('.calc').className='calc';$('dB').querySelector('.calc').className='calc';
+ // replay without animation for battles already under way
+ const L=B.log||[];if(L.length){const last=L[L.length-1];setHP(last.ha,last.hb);shown=L.length}else setHP(B.hp_a,B.hp_b);
+ if(B.status==='done'){finish();return}
+ msg('⚔️ '+esc(B.sa.name)+' vs '+esc(B.sb.name)+'!');await wait(700);step();
+ clearInterval(pollT);pollT=setInterval(poll,1500);
+}
+async function poll(){if(!B||busy)return;const r=await CC.arena.get(B.id).catch(()=>null);if(!r)return;B=r;await playNew();step()}
+async function playNew(){
+ const L=B.log||[];while(shown<L.length){busy=true;await animate(L[shown]);shown++}busy=false;
+}
+function step(){
+ if(!B||busy)return;
+ if(B.status==='done'){finish();return}
+ if(B.status==='cancelled'){msg('This battle was stopped.');acts('<button class="btn gold" data-act="leave">Back to the arena</button>');return}
+ const myTurn=B.turn===myId,aiTurn=B.mode==='ai'&&!myTurn;
+ const stale=B.mode==='live'&&!myTurn&&Date.now()-Date.parse(B.updated)>40000;
+ if(myTurn){msg('🎲 Your turn! Roll to attack!');acts('<button class="btn" id="rollBtn" data-act="roll">🎲 Roll &amp; attack!</button><button class="btn ghost" data-act="quit">Give up</button>')}
+ else if(aiTurn){msg('🤖 '+esc(nameOf(side(B.turn)).name)+' is getting ready…');acts('');clearTimeout(step.t);step.t=setTimeout(()=>act('roll'),1100)}
+ else if(stale){msg('😴 '+esc(nameOf(side(B.turn)).name)+' seems to be away.');acts('<button class="btn gold" data-act="roll">🎲 Roll for them</button><button class="btn ghost" data-act="quit">Give up</button>')}
+ else {msg('⏳ '+esc(nameOf(side(B.turn)).name)+' is rolling…');acts('<button class="btn ghost" data-act="quit">Give up</button>')}
+}
+async function act(a){
+ if(a==='roll'){if(busy)return;busy=true;acts('');const e=await CC.arena.roll(B.id).catch(()=>null);
+  const r=await CC.arena.get(B.id).catch(()=>null);if(r)B=r;busy=false;
+  if(!e&&!r){toast('Could not roll. Check your internet.');step();return}
+  await playNew();step();return}
+ if(a==='quit'){if(!confirmQuit())return;await CC.arena.cancel(B.id).catch(()=>0);const r=await CC.arena.get(B.id).catch(()=>null);if(r)B=r;step();return}
+ if(a==='ai'){const opp=B.b;if(B.status==='invite')await CC.arena.cancel(B.id).catch(()=>0);const id=await CC.arena.start(opp,false).catch(()=>null);if(id)openBattle(id);return}
+ if(a==='again'){const opp=B.a===myId?B.b:B.a,o=players.find(p=>CC.idOf(p.name)===opp);const live=online(o)&&B.mode==='live';const id=await CC.arena.start(opp,live).catch(()=>null);if(!id)return;if(live)waitInvite(id,opp);else openBattle(id);return}
+ if(a==='leave'){if(B&&B.status==='invite')CC.arena.cancel(B.id).catch(()=>0);close()}
+}
+let quitAsk=0;function confirmQuit(){if(Date.now()-quitAsk<4000)return true;quitAsk=Date.now();toast('Tap "Give up" again to give up (it counts as a loss).');return false}
+function close(){clearInterval(pollT);clearInterval(waitInv);clearTimeout(step.t);B=null;$('bt').classList.remove('on');document.body.style.overflow='';loadLobby()}
+async function rollDice(box,vals,col,label){
+ const pair=box.querySelector('.pair'),calc=box.querySelector('.calc');calc.className='calc';
+ const t0=Date.now();pair.innerHTML=die(1,col)+die(1,col);pair.querySelectorAll('.die').forEach(d=>d.classList.add('spin'));
+ while(Date.now()-t0<900){pair.innerHTML=die(1+Math.floor(Math.random()*6),col+' spin')+die(1+Math.floor(Math.random()*6),col+' spin');await wait(90)}
+ pair.innerHTML=die(vals[0],col)+die(vals[1],col);calc.innerHTML=label;calc.className='calc on';
+}
+async function animate(e){
+ const atk=side(e.by),def=atk==='A'?'B':'A',sa=nameOf(atk),sd=nameOf(def);
+ const fa=$('f'+atk),fd=$('f'+def),dA=$('d'+atk),dD=$('d'+def);
+ msg('🎲 '+esc(sa.name)+' attacks! '+esc(sd.name)+' defends!');
+ const sumA=e.d[0]+e.d[1],sumD=e.e[0]+e.e[1];
+ await Promise.all([rollDice(dA,e.d,atk==='A'?'red':'blue','⚔️ '+sa.atk+' × '+sumA+' = <b>'+e.A+'</b>'),rollDice(dD,e.e,def==='A'?'red':'blue','🛡️ '+sd.def+' × '+sumD+' = <b>'+e.D+'</b>')]);
+ await wait(500);
+ // charge
+ const dir=atk==='A'?1:-1;fa.style.transform='translateX('+(dir*95)+'%) rotate('+(dir*8)+'deg)';await wait(320);
+ const fl=$('floor').getBoundingClientRect(),r=fd.getBoundingClientRect();const sl=$('slash');sl.style.left=(r.left-fl.left+r.width/2)+'px';sl.style.top=(r.top-fl.top+r.height*.4)+'px';sl.classList.remove('go');void sl.offsetWidth;sl.classList.add('go');
+ fd.classList.remove('hit');void fd.offsetWidth;fd.classList.add('hit');
+ const big=e.dmg>=40;const d=document.createElement('div');d.className='dmg';d.textContent='-'+e.dmg+(big?'!':'');d.style.left=(r.left-fl.left+r.width*.35)+'px';d.style.top=(r.top-fl.top)+'px';$('floor').appendChild(d);setTimeout(()=>d.remove(),1300);
+ setHP(e.ha,e.hb);
+ msg(big?'💥 BIG HIT! '+esc(sd.name)+' loses '+e.dmg+' health!':'💥 '+esc(sd.name)+' loses '+e.dmg+' health!');
+ await wait(250);fa.style.transform='';await wait(900);
+}
+function finish(){
+ clearInterval(pollT);const win=B.winner,ws=side(win),ls_=ws==='A'?'B':'A';
+ if(ws){$('f'+ls_).innerHTML=fighterSVG(nameOf(ls_),'ko');$('f'+ls_).classList.add('ko');$('f'+ws).classList.add('win')}
+ const iWon=win===myId;
+ msg(iWon?'🏆 YOU WIN! '+esc(nameOf(ws).name)+' is the champion!':ws?'💪 '+esc(nameOf(ws).name)+' wins this time. Buy armour and try again!':'Battle over');
+ acts('<button class="btn gold" data-act="again">⚔️ Rematch</button><button class="btn ghost" data-act="leave">Back to the arena</button>'+(iWon?'':'<a class="btn ghost" href="pet.html">🛍️ Make my buddy stronger</a>'));
+ if(iWon)confetti();
+}
+function confetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.textContent=['🎉','⭐','✨','🏆'][i%4];c.style.cssText='position:fixed;z-index:60;left:'+(Math.random()*100)+'vw;top:-40px;font-size:'+(20+Math.random()*24)+'px;transition:transform '+(1.6+Math.random()*1.4)+'s ease-in,opacity 3s;pointer-events:none';document.body.appendChild(c);requestAnimationFrame(()=>{c.style.transform='translateY('+(window.innerHeight+80)+'px) rotate('+(Math.random()*720-360)+'deg)'});setTimeout(()=>c.remove(),3400)}}
+
+loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5000);
+// open a battle from a link (arena.html?battle=12)
+const qb=+new URLSearchParams(location.search).get('battle');if(qb)openBattle(qb);
+</script>
+</body>
+</html>

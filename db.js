@@ -245,6 +245,17 @@
     if (!online || !pinH) return false;
     return api('rpc/cc_pet_flag', { p_name: name, p_pin: pinH, p_flag: flag || null });
   }
+  // Battle Arena (supabase-update-45): the server rolls all dice
+  const arenaCall = (fn, extra) => { const me = ls.get('cc_student'), pinH = me && ls.get('cc_pin_' + idOf(me)); if (!online || !pinH) return Promise.resolve(null); return api('rpc/' + fn, Object.assign({ p_name: me, p_pin: pinH }, extra)); };
+  const arena = {
+    start: (opp, live) => arenaCall('cc_arena_start', { p_opp: opp, p_live: !!live }),
+    answer: (id, yes) => arenaCall('cc_arena_answer', { p_id: id, p_accept: !!yes }),
+    cancel: id => arenaCall('cc_arena_cancel', { p_id: id }),
+    roll: id => arenaCall('cc_arena_roll', { p_id: id }),
+    get: id => api('cc_arena?id=eq.' + (+id) + '&select=*').then(r => r[0] || null),
+    invites: me => api('cc_arena?b=eq.' + encodeURIComponent(idOf(me)) + '&status=eq.invite&order=created.desc&limit=3&select=*'),
+    recent: () => api('cc_arena?status=eq.done&winner=not.is.null&order=updated.desc&limit=400&select=a,b,winner,updated')
+  };
   async function petLv(name, lv) { // keep the buddy level others see up to date
     const pinH = ls.get('cc_pin_' + idOf(name));
     if (!online || !pinH) return false;
@@ -331,5 +342,5 @@
   const rpc = (fn, body) => api('rpc/' + fn, body);
   const read = path => api(path);
 
-  window.CC = { realName, pet, petSave, petBuy, petLv, petFlag, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
+  window.CC = { arena, realName, pet, petSave, petBuy, petLv, petFlag, extra, myExtras, cap, busyMap, tourneyBonus, tourneyPlaces, tourneyWindow, isShortDraw, PTS, famousCount, visit, lessonCount, puzzlePoints, gameStats, homework, points, GAME_PTS, pinOf, rpc, read, puzzleTotal, online, register, login, logout, push, listPlayers, localStats, homework, points, idOf, cleanName };
 })();

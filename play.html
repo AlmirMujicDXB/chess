@@ -214,14 +214,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612291435"></script>
-<script src="db.js?v=202612291435"></script>
-<script src="pet.js?v=202612291435"></script>
-<script src="battle.js?v=202612291435"></script>
-<script src="promo.js?v=202612291435"></script>
-<script src="engine.js?v=202612291435"></script><script src="sf.js?v=202612291435"></script>
-<script src="bot.js?v=202612291435"></script>
-<script src="share.js?v=202612291435"></script>
+<script src="supabase-config.js?v=202612291447"></script>
+<script src="db.js?v=202612291447"></script>
+<script src="pet.js?v=202612291447"></script>
+<script src="battle.js?v=202612291447"></script>
+<script src="promo.js?v=202612291447"></script>
+<script src="engine.js?v=202612291447"></script><script src="sf.js?v=202612291447"></script>
+<script src="bot.js?v=202612291447"></script>
+<script src="share.js?v=202612291447"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -536,6 +536,8 @@ else{$('lobby').hidden=false;
  timers.push(setInterval(()=>{if(view==='game'){loadGame();if(Math.random()<.2)loadPlayers().then(()=>G&&G.data&&renderSides()).catch(()=>{})}},GAME_POLL));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){ping();if(view==='lobby')refresh();else loadGame()}});
  const gid=+new URLSearchParams(location.search).get('game');if(gid)openGame(gid);
+// from the Battle Arena: open the chess challenge for this player (play.html?vs=name)
+{const vs=new URLSearchParams(location.search).get('vs');if(vs&&!gid){picking=CC.idOf(vs);setTimeout(()=>{if(view==='lobby')renderLobby()},300)}}
 }
 }
 </script>
