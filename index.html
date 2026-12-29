@@ -442,7 +442,17 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .sta.buddy:hover{transform:translateY(-3px) rotate(-.4deg)}
 @keyframes budSpin{to{--budA:360deg}}
 @keyframes budGlow{0%,100%{box-shadow:0 0 0 0 var(--budS),0 4px 14px rgba(0,0,0,.06)}50%{box-shadow:0 0 0 6px var(--budS),0 0 26px 4px var(--budS)}}
-@media(prefers-reduced-motion:reduce){.sta.buddy,.sta.buddy::before{animation:none}}
+/* the same moving aura around all three homepage cards, each in its own colours */
+.sta.school{--bud:#2f9e63;--bud2:#3d7be0;--budS:#2f9e6355}
+.sta.play{--bud:#e5484d;--bud2:#e3a72f;--budS:#e5484d55}
+.sta.buddy{--bud2:#ffd451}
+.sta.school,.sta.play{position:relative;border-color:transparent;isolation:isolate;animation:budGlow 2.8s ease-in-out infinite}
+.sta.school::before,.sta.play::before{content:"";position:absolute;inset:-1px;border-radius:17px;padding:3px;pointer-events:none;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:budSpin 3.2s linear infinite}
+.sta.school::before,.sta.play::before,.sta.buddy::before{background:conic-gradient(from var(--budA),var(--bud) 0deg,var(--bud2) 120deg,var(--bud) 240deg,#fff 300deg,var(--bud) 340deg)}
+.sta.play{animation-delay:-.9s}.sta.play::before{animation-delay:-1s}.sta.school{animation-delay:-1.8s}.sta.school::before{animation-delay:-2.1s}
+@media(prefers-reduced-motion:reduce){.sta.buddy,.sta.buddy::before,.sta.school,.sta.school::before,.sta.play,.sta.play::before{animation:none}}
 .bud{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center}.budPet{display:block;border-radius:16px;background:radial-gradient(circle at 50% 45%,#fff,#e8f2ec 70%);padding:4px}.budPet svg{width:100%;height:auto;display:block}.budInfo{display:grid;gap:3px}.budNm{font-size:20px;font-weight:800;line-height:1.1}.budSt{color:var(--green);font-weight:700;font-size:14px}.budLv{font-weight:800;font-size:15px}.budCoin{font-weight:900;font-size:15px;color:#7a5a00;background:#fff3c4;border-radius:999px;padding:2px 10px;justify-self:start}.budNew{font-size:13px;font-weight:800;color:#c2185b;animation:budBlink 1.6s ease-in-out infinite}@keyframes budBlink{50%{opacity:.45}}.budLv small{color:var(--mute);font-weight:600}.budMood{font-size:13px;font-weight:700;border-radius:10px;padding:5px 8px;margin-top:2px}.budMood.happy{background:#e3f6ea;color:#16794a}.budMood.ok{background:#fff6dd;color:#8a5a00}.budMood.sleepy{background:#e9ecf7;color:#3b4a7a}
 .lcList{display:grid;gap:7px;margin-top:2px}.lc{display:grid;grid-template-columns:minmax(0,1fr) 70px 40px;align-items:center;gap:8px;font-size:14px}.lc b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc i{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.lc em{display:block;height:100%;background:var(--gold,#e3a72f)}.lc small{text-align:right;color:var(--mute)}.lc.now b{color:var(--green,#1f6b45)}
 .sta.bv{display:flex;flex-direction:column}.bvHead{display:flex;align-items:center;gap:16px}.bvHead .ico{margin:0}.bvHead h3{margin:0}.bvHead small{color:var(--mute);font-size:14px}
@@ -512,6 +522,28 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .sta.buddy .bud{grid-template-columns:96px minmax(0,1fr)}
 @media(max-width:900px){.scGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.stations{grid-auto-rows:auto}.scGrid{grid-auto-rows:auto}}
+.sta.buddy .sBody{gap:10px}
+.bHero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:center}
+.bStage{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#fff,var(--budS) 85%);box-shadow:inset 0 0 0 3px var(--bud)}
+.bStage svg{width:100%;height:100%;display:block}
+.bLv{position:absolute;left:8px;top:8px;background:#14211a;color:#ffd451;font-weight:900;font-size:13px;border-radius:999px;padding:2px 9px}
+.bFlag{position:absolute;right:8px;top:8px;line-height:0;background:#fff;border-radius:5px;padding:2px}
+.bInfo{display:grid;gap:4px;align-content:center}.bNm{font-size:22px;font-weight:900;line-height:1.05}.bCh{font-weight:800;color:var(--green);font-size:14px}
+.bCoin{justify-self:start;background:linear-gradient(135deg,#fff3c4,#ffd451);border:2px solid #e3b500;border-radius:999px;padding:3px 12px;font-weight:900;font-size:16px}
+.bMood{font-size:12px;font-weight:800;border-radius:10px;padding:5px 8px;line-height:1.25}.bMood.happy{background:#e3f6ea;color:#16794a}.bMood.ok{background:#fff6dd;color:#7a5200}.bMood.sleepy{background:#e8ecf8;color:#3b4a7a}
+.bPanel{display:grid;gap:5px;background:#14211a;color:#fff;border-radius:14px;padding:9px 12px}
+.bPow{font-weight:900;font-size:14px}.bPow b{color:#ffd451;font-size:20px;margin-left:4px}
+.bsR{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;gap:8px;font-size:14px}.bsR i{display:block;height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}.bsR em{display:block;height:100%;border-radius:999px}.bsR b{text-align:right;font-weight:900}.bsN{font-size:13px;font-weight:800;white-space:nowrap}
+.bTip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border-radius:14px;padding:8px 10px;background:linear-gradient(135deg,#fff6dd,#ffe8a3);border:2px solid #e3b500;cursor:pointer}
+.bTip.save{background:linear-gradient(135deg,#eef3ff,#dfe8ff);border-color:#9cb4f0}
+.bTip .tI{font-size:24px}.bTip small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.bTip b{display:block;font-size:15px;line-height:1.1}.bTip em{font-style:normal;font-size:12px;font-weight:800;color:#8a5a00}.bTip.save em{color:#1f4e9e}
+.tGo{font-weight:900;font-size:13px;color:#8a5a00;white-space:nowrap}.bTip.save .tGo{color:#1f4e9e}
+.bGym{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;cursor:pointer}
+.gL{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center;background:color-mix(in srgb,var(--gc) 9%,#fff);border:1px solid color-mix(in srgb,var(--gc) 30%,#fff);border-radius:10px;padding:4px 7px}
+.gL span{grid-row:1/3;font-size:18px}.gL i{height:5px;border-radius:99px;background:#e7ece8;overflow:hidden}.gL em{display:block;height:100%;background:var(--gc)}.gL b{font-size:11px;font-weight:900;color:var(--gc)}
+.bBtns{grid-template-columns:1fr 1fr 1fr!important}.bBtns .arB.alt{background:linear-gradient(#ff6b5d,#e5484d)}
+.sta.buddy .bEarn{margin-top:auto}
 </style>
 </head>
 <body>
@@ -635,18 +667,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291618"></script>
-<script src="puzzles-data.js?v=202612291618"></script><script src="puzzles-extra.js?v=202612291618"></script>
-<script src="famous-data.js?v=202612291618"></script>
-<script src="openings-data.js?v=202612291618"></script>
-<script src="pet.js?v=202612291618"></script>
-<script src="learn-data.js?v=202612291618"></script>
-<script src="tips-data.js?v=202612291618"></script>
-<script src="db.js?v=202612291618"></script>
-<script src="live.js?v=202612291618"></script>
-<script src="share.js?v=202612291618"></script>
-<script src="engine.js?v=202612291618"></script><script src="sf.js?v=202612291618"></script>
-<script src="bot.js?v=202612291618"></script>
+<script src="supabase-config.js?v=202612291622"></script>
+<script src="puzzles-data.js?v=202612291622"></script><script src="puzzles-extra.js?v=202612291622"></script>
+<script src="famous-data.js?v=202612291622"></script>
+<script src="openings-data.js?v=202612291622"></script>
+<script src="pet.js?v=202612291622"></script>
+<script src="learn-data.js?v=202612291622"></script>
+<script src="tips-data.js?v=202612291622"></script>
+<script src="db.js?v=202612291622"></script>
+<script src="live.js?v=202612291622"></script>
+<script src="share.js?v=202612291622"></script>
+<script src="engine.js?v=202612291622"></script><script src="sf.js?v=202612291622"></script>
+<script src="bot.js?v=202612291622"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -737,12 +769,25 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
   {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'♟ Chess or 🐾 Buddy battle: who\'s online?',extra:'<span class="arLink" data-link="arena.html" role="link" tabindex="0">🏟️ Battle Arena · champions &amp; rules →</span>',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
-  (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast),cheap=B.ITEMS.filter(i=>!i.only&&!(pl.pet_items||[]).includes(i.id)&&i.lvl<=lv&&i.price<=coins).length;if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,pl.pet_train);
+  (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},own=pl.pet_items||[],tr=pl.pet_train||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast);if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,tr);
+   const say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+esc(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+esc(nm||'it')+' up!'}[md];
+   // smart tip: the item (or gym level) that adds the most Power for the coins you have
+   const gain=e=>B.stats(e,lv,tr).power-S.power;
+   const opts=B.ITEMS.filter(i=>!i.only&&!own.includes(i.id)&&i.lvl<=lv).map(i=>({it:i,g:gain(Object.assign({},eq,{[i.slot]:i.id})),c:i.price})).filter(o=>o.g>0);
+   B.TRAIN.forEach(g=>{const l=+(tr[g.id]||0);if(l<B.TRAIN_MAX)opts.push({gym:g,g:g.id==='en'?Math.round(g.per/5):g.per*2,c:B.trainCost(l)})});
+   const can=opts.filter(o=>o.c<=coins).sort((a,b)=>b.g-a.g||a.c-b.c)[0],save=opts.filter(o=>o.c>coins).sort((a,b)=>a.c-b.c)[0];
+   const tipT=o=>o.gym?o.gym.gym+' '+o.gym.name:esc(o.it.name);
+   const tip=can?'<span class="bTip" data-link="'+(can.gym?'pet.html?tab=gym':'pet.html')+'"><span class="tI">💡</span><span><small>Best buy now</small><b>'+tipT(can)+'</b><em>💥 Power +'+can.g+' · 🪙 '+can.c.toLocaleString('en-US')+'</em></span><span class="tGo">Get it →</span></span>'
+     :save?'<span class="bTip save" data-link="learn.html"><span class="tI">🎯</span><span><small>Next goal</small><b>'+tipT(save)+'</b><em>Earn 🪙 '+(save.c-coins).toLocaleString('en-US')+' more · 💥 +'+save.g+'</em></span><span class="tGo">Earn →</span></span>':'';
+   const bar=(k,ico,name,c,cap)=>'<span class="bsR"><span class="bsN">'+ico+' '+name+'</span><i><em style="width:'+Math.min(100,S[k]/cap*100)+'%;background:'+c+'"></em></i><b>'+S[k]+'</b></span>';
+   const gymLv=B.TRAIN.map(g=>{const l=+(tr[g.id]||0);return '<span class="gL" style="--gc:'+g.col+'" title="'+g.name+'"><span>'+g.gym+'</span><i><em style="width:'+(l/B.TRAIN_MAX*100)+'%"></em></i><b>'+l+'/'+B.TRAIN_MAX+'</b></span>'}).join('');
    return {href:'pet.html',ico:'♙',t:'Chess Buddy',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
-    extra:'<span class="bud"><span class="budPet">'+B.svg({char:ch,color:col,equip:eq,mood:md,anim:true,bg:false,scene:true})+'</span><span class="budInfo"><b class="budNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="budSt">'+(pl.pet_flag?B.flagImg(pl.pet_flag,'budFlag')+' ':'')+esc(B.charOf(ch).name)+' · Level '+lv+'</span><span class="budCoin">🪙 '+coins.toLocaleString('en-US')+' coins</span>'+(cheap?'<span class="budNew">🛍️ '+cheap+' item'+(cheap>1?'s':'')+' you can buy</span>':'')+'</span></span>'+
-     '<span class="bStats"><span class="p">💥 '+S.power+'</span><span class="a">⚔️ '+S.atk+'</span><span class="d">🛡️ '+S.def+'</span><span class="e">❤️ '+S.en+'</span></span>'+
-     '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Training Gym</span></span>'+
-     '<span class="bEarn"><small>Earn coins:</small><span data-link="learn.html">🎓 Lessons</span><span data-link="puzzles.html">🧩 Puzzles</span><span data-link="play.html">♟ Play</span></span>',
+    extra:'<span class="bHero"><span class="bStage">'+B.svg({char:ch,color:col,equip:eq,mood:md,anim:true,bg:true,scene:true})+'<span class="bLv">Lv '+lv+'</span>'+(pl.pet_flag?'<span class="bFlag">'+B.flagImg(pl.pet_flag,'budFlag')+'</span>':'')+'</span>'+
+     '<span class="bInfo"><b class="bNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="bCh">'+esc(B.charOf(ch).name)+'</span><span class="bCoin">🪙 '+coins.toLocaleString('en-US')+'</span><span class="bMood '+md+'">'+say+'</span></span></span>'+
+     '<span class="bPanel"><span class="bPow">💥 Power <b>'+S.power+'</b></span>'+bar('atk','⚔️','Attack','#e5484d',160)+bar('def','🛡️','Defence','#3d7be0',220)+bar('en','❤️','Life','#e8436f',1400)+'</span>'+
+     tip+'<span class="bGym" data-link="pet.html?tab=gym">'+gymLv+'</span>'+
+     '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Gym</span><span class="arB alt" data-link="arena.html">⚔️ Arena</span></span>'+
+     '<span class="bEarn"><small>Earn 🪙:</small><span data-link="learn.html">🎓 Lessons</span><span data-link="puzzles.html">🧩 Puzzles</span><span data-link="play.html">♟ Play</span></span>',
     prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})()];
  $('stations').innerHTML=st.map(staHTML).join('');
 }
@@ -1044,6 +1089,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291618"></script>
+<script src="arena-invite.js?v=202612291622"></script>
 </body>
 </html>
