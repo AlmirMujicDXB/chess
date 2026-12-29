@@ -576,6 +576,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .olStar .pav{flex:none}
 .bWallet{display:flex;gap:6px;flex-wrap:wrap}.bWallet .bCoin{justify-self:auto}.bDia{background:linear-gradient(135deg,#e3f2fd,#bfe0ff);border:2px solid #6aaef0;border-radius:999px;padding:3px 12px;font-weight:900;font-size:16px;color:#0d4a8a}.bDia.zero{background:#f2f4f3;border-color:#c9d2cc;color:#7a867f}
 .olLast{display:block;text-align:center;font-size:13px;font-weight:800;color:#3b4a40;background:#fff;border:1px dashed #cfe0d4;border-radius:12px;padding:7px 10px}.olLast b{color:#1f6b45}
+.sta.school .sBody{display:flex;flex-direction:column;flex:1}
+.scBottom{display:grid;gap:8px;margin-top:auto;padding-top:10px}
+.scNext{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:16px;padding:10px 12px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2f9e63,#1f6b45);box-shadow:0 5px 0 #0f3d27;transition:transform .15s}
+.scNext:hover{transform:translateY(-2px)}
+.scNext .nI{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.2)}
+.scNext small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;opacity:.85}.scNext b{display:block;font-size:17px;line-height:1.1}.scNext em{font-style:normal;font-size:12px;font-weight:800;opacity:.9}
+.scNext .nGo{background:#ffd451;color:#3b2400;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #b88a12}
+.scTip{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#fff8e1;border:2px dashed #f0d58a;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.35;color:#4a3a10}
+.scTip>span:first-child{font-size:22px;line-height:1}.scTip small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#8a5a00;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -699,18 +708,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291736"></script>
-<script src="puzzles-data.js?v=202612291736"></script><script src="puzzles-extra.js?v=202612291736"></script>
-<script src="famous-data.js?v=202612291736"></script>
-<script src="openings-data.js?v=202612291736"></script>
-<script src="pet.js?v=202612291736"></script>
-<script src="learn-data.js?v=202612291736"></script>
-<script src="tips-data.js?v=202612291736"></script>
-<script src="db.js?v=202612291736"></script>
-<script src="live.js?v=202612291736"></script>
-<script src="share.js?v=202612291736"></script>
-<script src="engine.js?v=202612291736"></script><script src="sf.js?v=202612291736"></script>
-<script src="bot.js?v=202612291736"></script>
+<script src="supabase-config.js?v=202612291738"></script>
+<script src="puzzles-data.js?v=202612291738"></script><script src="puzzles-extra.js?v=202612291738"></script>
+<script src="famous-data.js?v=202612291738"></script>
+<script src="openings-data.js?v=202612291738"></script>
+<script src="pet.js?v=202612291738"></script>
+<script src="learn-data.js?v=202612291738"></script>
+<script src="tips-data.js?v=202612291738"></script>
+<script src="db.js?v=202612291738"></script>
+<script src="live.js?v=202612291738"></script>
+<script src="share.js?v=202612291738"></script>
+<script src="engine.js?v=202612291738"></script><script src="sf.js?v=202612291738"></script>
+<script src="bot.js?v=202612291738"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -797,7 +806,12 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
    const h=grp('📚 Learn',tile('learn.html?c=basics','♙','Meet the pieces',b1,b2,'','#2f9e63')+tile('learn.html?c=castle','♚','Learn the rules',c1,c2,'','#2f9e63')+tile('learn.html?c=tactics','♘','Learn tactics',t1,t2,'','#2f9e63')+tile('learn.html?c=mates','♛','Quick mates',m1,m2,'','#2f9e63')+tile('openings.html','📖','Openings',op,10,'','#16a89b')+tile('famous.html','👑','Famous games',fg,100,'','#8e5ad8'))+
     grp('🧩 Puzzles',tile('puzzles.html','🧩','Puzzles',t.solved.length,pzAll,t.solved.length+' solved','#e3a72f')+tile('train.html?tab=chal&go=daily','📅','Daily challenge',dy,1,dy?'✓ done':'Today','#e5484d'))+
     grp('🎯 Practice',tile('train.html?tab=end','♜','Endgame drills',dr,9,'','#3d7be0')+tile('train.html?tab=ladder','🪜','Bot ladder',ld,10,'','#3d7be0')+tile('train.html?tab=vision','👁','Board vision',Math.min(t.coord,25),25,'Best '+t.coord,'#3d7be0')+tile('train.html?tab=fun','🎲','Fun games',0,0,'5 games','#3d7be0'));
-   return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
+   const crs=[['basics','Meet the pieces',b1,b2],['castle','Learn the rules',c1,c2],['tactics','Learn tactics',t1,t2],['mates','Quick mates',m1,m2]],nx=crs.find(c=>c[2]<c[3]);
+   const cont=nx?'<span class="scNext" data-link="learn.html?c='+nx[0]+'" role="link" tabindex="0"><span class="nI">▶</span><span class="nT"><small>▶ Your next step</small><b>'+nx[1]+'</b><em>Lesson '+(nx[2]+1)+' of '+nx[3]+' · ⭐ +5</em></span><span class="nGo">Go →</span></span>'
+     :'<span class="scNext" data-link="puzzles.html" role="link" tabindex="0"><span class="nI">🧩</span><span class="nT"><small>All lessons done! 🎉</small><b>Keep solving puzzles</b><em>Harder levels give more ⭐ points</em></span><span class="nGo">Go →</span></span>';
+   const TIPS=['Before every move, ask: what is my opponent threatening?','Control the centre with your pawns and pieces early on.','Knights before bishops: bring your knights out first.','Castle early to keep your king safe.','Don\'t move the same piece twice in the opening without a reason.','Look for checks, captures and threats: for you and your opponent!','A piece that is not protected can be taken. Count attackers and defenders.','In the endgame, your king becomes a strong piece. Use it!','Rooks love open lines and the 7th row.','When you are ahead, trade pieces. When you are behind, keep them.','Pawns can\'t move back, so think before you push them.','Two rooks on the same line are very strong together.','Always check: can I give checkmate in one move?','If you see a good move, sit on your hands and look for a better one.'];
+   const tip=TIPS[Math.floor((Date.now()+4*36e5)/864e5)%TIPS.length];
+   return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span><span class="scBottom">'+cont+'<span class="scTip"><span>💡</span><span><small>Coach\'s tip of the day</small>'+tip+'</span></span></span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
   {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'Play ♟ chess or 🐾 buddy battles with your friends!',extra:(()=>{const pl=players.find(p=>p.name===me)||{},S=window.CCPet?CCPet.stats(pl.pet_equip,CCPet.level(pl.points||0),pl.pet_train):{power:0},bw=arenaRec?arenaRec.filter(x=>x.winner===CC.idOf(me)).length:'…',bl=arenaRec?arenaRec.filter(x=>x.winner!==CC.idOf(me)&&(x.a===CC.idOf(me)||x.b===CC.idOf(me))).length:'…';
    return '<span class="enter"><span class="enT chess" data-link="play.html" role="link" tabindex="0"><span class="eI">♟</span><span class="eTx"><b>Chess Arena</b><small>⚡ '+(pl.rating||1000)+' rating · 🏆 '+plu(pl.wins||0,'win')+'</small></span><span class="eGo" aria-label="Enter">➜</span></span>'+
@@ -1130,6 +1144,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291736"></script>
+<script src="arena-invite.js?v=202612291738"></script>
 </body>
 </html>
