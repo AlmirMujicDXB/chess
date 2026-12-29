@@ -89,9 +89,9 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612291738"></script>
-<script src="db.js?v=202612291738"></script>
-<script src="engine.js?v=202612291738"></script>
+<script src="supabase-config.js?v=202612291742"></script>
+<script src="db.js?v=202612291742"></script>
+<script src="engine.js?v=202612291742"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -176,6 +176,6 @@ $('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(c==='back'){if(thinking||!S.hist.length)return;let h=S.hist.pop();if(!friend()&&S.hist.length&&h.pos.turn!==myColor)h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.sans=h.sans;S.over=false;S.sel=-1;render();status(turnText())}});
 $('opps').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=OPPS.find(o=>o.id===b.dataset.o);store.set('cc_fun_opp',opp.id);newGame()});
 </script>
-<script src="arena-invite.js?v=202612291738"></script>
+<script src="arena-invite.js?v=202612291742"></script>
 </body>
 </html>
