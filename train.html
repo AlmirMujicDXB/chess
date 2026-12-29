@@ -100,11 +100,11 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612291745"></script>
-<script src="db.js?v=202612291745"></script>
-<script src="promo.js?v=202612291745"></script>
-<script src="engine.js?v=202612291745"></script><script src="openings-data.js?v=202612291745"></script><script src="sf.js?v=202612291745"></script>
-<script src="bot.js?v=202612291745"></script>
+<script src="supabase-config.js?v=202612291746"></script>
+<script src="db.js?v=202612291746"></script>
+<script src="promo.js?v=202612291746"></script>
+<script src="engine.js?v=202612291746"></script><script src="openings-data.js?v=202612291746"></script><script src="sf.js?v=202612291746"></script>
+<script src="bot.js?v=202612291746"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -261,8 +261,9 @@ CCSF.start();
  if(ok)newGame(fen,q.get('title')||'Play from here',{bot:'kevin'});else if(d)startDrill(d.id);else newGame(START,'Practice game',{bot:opp});tiles();
  if(me&&window.CC)CC.myExtras(me).then(x=>{EXT=x||{};tiles()});}
 </script>
-<script src="arena-invite.js?v=202612291745"></script>
+<script src="arena-invite.js?v=202612291746"></script>
 <script>// from the homepage: train.html?go=daily opens today's challenge
 {const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>{const b=document.querySelector('[data-k="'+g.replace(/[^a-z]/g,'')+'"]');if(b)b.click()},500)}</script>
+<script src="coin.js?v=202612291746"></script>
 </body>
 </html>
