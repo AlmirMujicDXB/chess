@@ -606,7 +606,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .earnbar .run{will-change:transform;backface-visibility:hidden;-webkit-font-smoothing:antialiased}
 @keyframes earnrun{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .sHead .ico.icoPic{background:radial-gradient(circle at 50% 45%,#fff,var(--budS,#e8f2ec) 90%)!important;box-shadow:inset 0 0 0 2px var(--bud,#1f6b45);padding:2px;overflow:hidden}.sHead .ico.icoPic svg{width:100%;height:100%}
-.bAka{font-size:13px;font-weight:700;color:var(--mute);font-style:italic}
 .olBat{display:grid;gap:6px;background:linear-gradient(160deg,#fff,#f6f0ff);border:2px solid #e3d6fb;border-radius:16px;padding:10px 12px}
 .obT{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#7a4fc0;text-align:center}.obT i{font-style:normal;color:var(--mute);text-transform:none;letter-spacing:0}
 .obRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
@@ -754,18 +753,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291948"></script>
-<script src="puzzles-data.js?v=202612291948"></script><script src="puzzles-extra.js?v=202612291948"></script>
-<script src="famous-data.js?v=202612291948"></script>
-<script src="openings-data.js?v=202612291948"></script>
-<script src="pet.js?v=202612291948"></script>
-<script src="learn-data.js?v=202612291948"></script>
-<script src="tips-data.js?v=202612291948"></script>
-<script src="db.js?v=202612291948"></script>
-<script src="live.js?v=202612291948"></script>
-<script src="share.js?v=202612291948"></script>
-<script src="engine.js?v=202612291948"></script><script src="sf.js?v=202612291948"></script>
-<script src="bot.js?v=202612291948"></script>
+<script src="supabase-config.js?v=202612291949"></script>
+<script src="puzzles-data.js?v=202612291949"></script><script src="puzzles-extra.js?v=202612291949"></script>
+<script src="famous-data.js?v=202612291949"></script>
+<script src="openings-data.js?v=202612291949"></script>
+<script src="pet.js?v=202612291949"></script>
+<script src="learn-data.js?v=202612291949"></script>
+<script src="tips-data.js?v=202612291949"></script>
+<script src="db.js?v=202612291949"></script>
+<script src="live.js?v=202612291949"></script>
+<script src="share.js?v=202612291949"></script>
+<script src="engine.js?v=202612291949"></script><script src="sf.js?v=202612291949"></script>
+<script src="bot.js?v=202612291949"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -864,7 +863,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
     '<span class="enT bat" data-link="arena.html" role="link" tabindex="0"><span class="eI">🐾</span><span class="eTx"><b>Battle Arena</b><small>💎 '+(typeof myDia==='number'?myDia:'…')+' · 🏆 '+plu(bw,'win')+' · 💥 '+S.power+'</small></span><span class="eGo" aria-label="Enter">➜</span></span></span>'})(),prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
   (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},own=pl.pet_items||[],tr=pl.pet_train||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast);if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,tr);
-   const say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+esc(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+esc(nm||'it')+' up!'}[md];
+   const say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to keep your character happy!',sleepy:'😴 Your character is sleeping… solve a puzzle to wake up!'}[md];
    // smart tip: the item (or gym level) that adds the most Power for the coins you have
    const gain=e=>B.stats(e,lv,tr).power-S.power;
    const opts=B.ITEMS.filter(i=>!i.only&&!own.includes(i.id)&&i.lvl<=lv).map(i=>({it:i,g:gain(Object.assign({},eq,{[i.slot]:i.id})),c:i.price})).filter(o=>o.g>0);
@@ -877,7 +876,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
    const gymLv=B.TRAIN.map(g=>{const l=+(tr[g.id]||0);return '<span class="gL" style="--gc:'+g.col+'" title="'+g.name+'"><span>'+g.gym+'</span><i><em style="width:'+(l/B.TRAIN_MAX*100)+'%"></em></i><b>'+l+'/'+B.TRAIN_MAX+'</b></span>'}).join('');
    return {href:'pet.html',ico:'♙',icoHTML:B.svg({char:ch,color:col,equip:{},mood:'happy',bg:false}),t:'My Character',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
     extra:'<span class="bHero"><span class="bStage">'+B.svg({char:ch,color:col,equip:eq,mood:md,anim:true,bg:true,scene:true})+'<span class="bLv">Lv '+lv+'</span>'+(pl.pet_flag?'<span class="bFlag">'+B.flagImg(pl.pet_flag,'budFlag')+'</span>':'')+'</span>'+
-     '<span class="bInfo"><b class="bNm">'+esc(me)+'</b><span class="bCh">'+esc(B.charOf(ch).name)+' · Lv '+lv+'</span>'+(nm&&nm!=='Buddy'?'<span class="bAka">aka “'+esc(nm)+'”</span>':'')+'</span></span>'+'<span class="bWal2"><span class="bwT coin"><span class="bwI">🪙</span><span><b>'+coins.toLocaleString('en-US')+'</b><small>Coins</small></span></span><span class="bwT dia'+(myDia===0?' zero':'')+'"><span class="bwI">💎</span><span><b>'+(typeof myDia==='number'?myDia:'…')+'</b><small>Diamonds</small></span></span></span>'+'<span class="bMood '+md+'">'+say+'</span>'+
+     '<span class="bInfo"><b class="bNm">'+esc(me)+'</b><span class="bCh">'+esc(B.charOf(ch).name)+' · Lv '+lv+'</span>'+'</span></span>'+'<span class="bWal2"><span class="bwT coin"><span class="bwI">🪙</span><span><b>'+coins.toLocaleString('en-US')+'</b><small>Coins</small></span></span><span class="bwT dia'+(myDia===0?' zero':'')+'"><span class="bwI">💎</span><span><b>'+(typeof myDia==='number'?myDia:'…')+'</b><small>Diamonds</small></span></span></span>'+'<span class="bMood '+md+'">'+say+'</span>'+
      '<span class="bPanel"><span class="bPow">💥 Power <b>'+S.power+'</b></span>'+bar('atk','⚔️','Attack','#e5484d',160)+bar('def','🛡️','Defence','#3d7be0',220)+bar('en','❤️','Life','#e8436f',1400)+'</span>'+
      tip+'<span class="bGym" data-link="pet.html?tab=gym">'+gymLv+'</span>'+
      '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Gym</span><span class="arB alt" data-link="arena.html">⚔️ Arena</span></span>'+
@@ -1204,7 +1203,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291948"></script>
-<script src="coin.js?v=202612291948"></script>
+<script src="arena-invite.js?v=202612291949"></script>
+<script src="coin.js?v=202612291949"></script>
 </body>
 </html>

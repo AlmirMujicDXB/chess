@@ -147,10 +147,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291948"></script>
-<script src="db.js?v=202612291948"></script>
-<script src="arena-sound.js?v=202612291948"></script>
-<script src="pet.js?v=202612291948"></script>
+<script src="supabase-config.js?v=202612291949"></script>
+<script src="db.js?v=202612291949"></script>
+<script src="arena-sound.js?v=202612291949"></script>
+<script src="pet.js?v=202612291949"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -168,7 +168,7 @@ function record(id){let w=0,l=0;results.forEach(r=>{if(r.a!==id&&r.b!==id)return
 function renderLobby(){
  if(!me){$('app').innerHTML='<div class="card"><h3>Log in first</h3><p>Go back to the homepage and log in, then come back to the arena.</p><a class="btn gold" href="index.html">Go to login</a></div>';return}
  const mine=players.find(p=>CC.idOf(p.name)===myId)||{name:me,points:0};const s=statsOf(mine),rec=record(myId);
- let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.pet_name||mine.name)+' <span class="small">('+esc(mine.name)+')</span></h3>'+
+ let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.name)+'</h3>'+
   '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Life '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st dia">💎 '+(dia===null?'…':dia)+' diamonds</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
   '<p class="small" style="margin:4px 0 10px">Want a stronger buddy? Buy items in the shop or train it in the Training Gym.</p><a class="btn gold" href="pet.html">🛍️ Shop &amp; 💪 Gym</a></div></div>';
  invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (💎 1 each)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
@@ -317,6 +317,6 @@ loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
 </script>
-<script src="coin.js?v=202612291948"></script>
+<script src="coin.js?v=202612291949"></script>
 </body>
 </html>

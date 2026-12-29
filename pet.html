@@ -134,15 +134,14 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 
 <dialog id="pick"><div class="dlg">
  <h3>Choose your character!</h3>
- <p class="small" style="margin:0">Pick the character that will be <b>you</b> on the whole site. A nickname is optional. You can change it any time.</p>
+ <p class="small" style="margin:0">Pick the character that will be <b>you</b> on the whole site. It has your name, and you can change it any time.</p>
  <div class="chars" id="pickChars"></div>
- <input id="pickName" maxlength="14" placeholder="Nickname (optional)" autocomplete="off">
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291948"></script>
-<script src="db.js?v=202612291948"></script>
-<script src="pet.js?v=202612291948"></script>
+<script src="supabase-config.js?v=202612291949"></script>
+<script src="db.js?v=202612291949"></script>
+<script src="pet.js?v=202612291949"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,7 +156,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function confetti(){const box=document.createElement('div');box.className='party';const cs=['#ffd451','#e0524a','#3d7be0','#2f9e63','#e45ca8','#8e5ad8'];
  for(let i=0;i<70;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cs[i%cs.length];c.style.animationDelay=(Math.random()*.6)+'s';box.appendChild(c)}
  document.body.appendChild(box);setTimeout(()=>box.remove(),3600)}
-const MOODS={happy:n=>'😄 '+n+' is super happy! You trained today.',ok:n=>'🙂 '+n+' misses you a little. Train today to make '+n+' happy!',sleepy:n=>'😴 '+n+' fell asleep waiting for you… Solve a puzzle to wake '+n+' up!'};
+const MOODS={happy:n=>'😄 You are super happy! You trained today.',ok:n=>'🙂 Train today to keep your character happy and strong!',sleepy:n=>'😴 Your character fell asleep… Solve a puzzle to wake up!'};
 
 const coinsLeft=()=>P.coins(S.pts,S.spent),lv=()=>P.level(S.pts);
 const outfit=extra=>Object.assign({},S.equip,extra||{});
@@ -182,7 +181,7 @@ function render(){
  const view=S.tryOn?outfit({[S.tryOn.slot]:S.tryOn.id}):S.equip,hasBg=!!view.bg;
  let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span>'+(S.flag?'<span class="flagTag">'+P.flagImg(S.flag,'flagTI')+'</span>':'')+'<span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
  if(S.tryOn){const it=S.tryOn,st=state(it),a=ST(),b=P.stats(outfit({[it.slot]:it.id}),L,S.train),dd=k=>b[k]-a[k],ch=[['atk','⚔️'],['def','🛡️'],['en','❤️']].filter(([k])=>dd(k)).map(([k,i])=>'<span class="'+(dd(k)>0?'up':'dn')+'">'+i+' '+(dd(k)>0?'+':'')+dd(k)+'</span>').join(' ');h+='<div class="try"><b>👀 '+esc(it.name)+(ch?'<small class="tryCh">'+ch+'</small>':'')+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
- h+='</div><div class="info"><h2>'+esc(me)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+(S.name&&S.name!=='Buddy'?' · <i style="font-weight:700;color:var(--mute)">aka “'+esc(S.name)+'”</i>':'')+'</div>'+statBars(ST())+
+ h+='</div><div class="info"><h2>'+esc(me)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+statBars(ST())+
   '<div class="wallet"><div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div><div class="dias'+(S.dia===0?' zero':'')+'" title="1 for every chess game · 1 to join a buddy battle"><span class="c">💎</span><span><b>'+(typeof S.dia==='number'?S.dia:'…')+'</b><small>'+(S.dia===0?'play chess to get one':'for buddy battles')+'</small></span></div></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
   '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
@@ -256,10 +255,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.flags .fl').forEach(b=>{b.hidden=!!q&&!b.dataset.n.includes(q)});document.querySelectorAll('.flH').forEach(h=>h.hidden=!!q);});
 // first visit / rename: choose a character and a name
 let pc='pawn';
-function openPick(){pc=S.char;$('pickName').value=S.name||'';
+function openPick(){pc=S.char;
  const draw=()=>{$('pickChars').innerHTML=P.CHARS.filter(c=>!c.only||c.only===String(me||'').toLowerCase()).map(c=>'<button type="button" class="ch'+(c.id===pc?' on':'')+'" data-pc="'+c.id+'">'+P.svg({char:c.id,color:S.color,mood:c.id===pc?'happy':'ok'})+'<span style="font-size:12px">'+c.name+'</span></button>').join('')};
  draw();$('pickChars').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){pc=b.dataset.pc;draw()}};$('pick').showModal()}
-$('pickGo').onclick=()=>{S.name=$('pickName').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14);S.char=pc;$('pick').close();render();save({char:S.char,name:S.name})};
+$('pickGo').onclick=()=>{S.name=me;S.char=pc;$('pick').close();render();save({char:S.char,name:S.name})};
 
 async function load(){
  if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your buddy is waiting!</h2><p>Log in on the homepage to meet your chess buddy.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
@@ -272,12 +271,12 @@ async function load(){
   S.last=[ev[0]&&ev[0].at,ex[0]&&ex[0].at,gm[0]&&gm[0].updated].filter(Boolean).sort().pop()||null}catch(e){}
  const q=new URLSearchParams(location.search).get('tab');if(q)S.tab=q;
  render();
- if(!S.name||!(mine&&mine.pet_char))openPick();
+ if(!(mine&&mine.pet_char))openPick();
 }
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612291948"></script>
-<script src="coin.js?v=202612291948"></script>
+<script src="arena-invite.js?v=202612291949"></script>
+<script src="coin.js?v=202612291949"></script>
 </body>
 </html>
