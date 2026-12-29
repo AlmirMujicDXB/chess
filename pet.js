@@ -353,7 +353,7 @@
     { id: 'skate', slot: 'ride', name: 'Skateboard', price: 500, lvl: 1, f: () => `<rect x="6" y="200" width="66" height="7" rx="3.5" fill="#e0524a" stroke="#8d1d1d" stroke-width="2"/><circle cx="18" cy="210" r="4.5" fill="#2b2b35"/><circle cx="60" cy="210" r="4.5" fill="#2b2b35"/>` },
     { id: 'scooter', slot: 'ride', name: 'Scooter', price: 1000, lvl: 1, f: () => `<rect x="10" y="198" width="48" height="6" rx="3" fill="#3d7be0"/><path d="M56 200 L64 150" stroke="#2b2b35" stroke-width="4"/><path d="M56 150 L72 150" stroke="#2b2b35" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="207" r="7" fill="#2b2b35"/><circle cx="58" cy="207" r="7" fill="#2b2b35"/><circle cx="14" cy="207" r="2.5" fill="#ccc"/><circle cx="58" cy="207" r="2.5" fill="#ccc"/>` },
     { id: 'bike', slot: 'ride', name: 'Bicycle', price: 3000, lvl: 1, f: () => `<g fill="none" stroke="#2b2b35" stroke-width="3.5"><circle cx="18" cy="196" r="14"/><circle cx="66" cy="196" r="14"/></g><path d="M18 196 L36 170 L58 170 L66 196 M36 170 L44 196 L18 196 M44 196 L58 170 M58 170 L60 160 M54 160 L66 160 M32 166 L42 166" stroke="#16a89b" stroke-width="3.5" fill="none" stroke-linecap="round"/>` },
-    { id: 'roadbike', slot: 'ride', name: 'Road racing bike', price: 0, lvl: 1, only: 'almir', f: () => `<g fill="none" stroke="#1d1d24" stroke-width="3"><circle cx="17" cy="196" r="15"/><circle cx="69" cy="196" r="15"/></g><g fill="none" stroke="#3a3a46" stroke-width="5"><circle cx="17" cy="196" r="10"/><circle cx="69" cy="196" r="10"/></g><circle cx="17" cy="196" r="2.5" fill="#c9ced6"/><circle cx="69" cy="196" r="2.5" fill="#c9ced6"/>` +
+    { id: 'roadbike', slot: 'ride', name: 'Road racing bike', price: 30000, lvl: 1, only: 'almir', f: () => `<g fill="none" stroke="#1d1d24" stroke-width="3"><circle cx="17" cy="196" r="15"/><circle cx="69" cy="196" r="15"/></g><g fill="none" stroke="#3a3a46" stroke-width="5"><circle cx="17" cy="196" r="10"/><circle cx="69" cy="196" r="10"/></g><circle cx="17" cy="196" r="2.5" fill="#c9ced6"/><circle cx="69" cy="196" r="2.5" fill="#c9ced6"/>` +
       `<circle cx="42" cy="196" r="6" fill="none" stroke="#9aa4ae" stroke-width="2.5"/><path d="M17 196 L42 196 L35 165 L61 163 L64 175 L42 196 M35 165 L17 196 M64 175 L69 196" stroke="#e5302b" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` +
       `<path d="M37 170 L58 169" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M35 165 L34 158 M27 157 C31 155 38 155 42 157" stroke="#1d1d24" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
       `<path d="M61 163 L68 160 C76 160 78 167 73 172 C71 175 67 174 67 171" stroke="#1d1d24" stroke-width="3" fill="none" stroke-linecap="round"/>` },
@@ -421,21 +421,36 @@
   }
 
 
-  // Battle Arena strength (same formula as cc_pet_stats on the server; supabase-update-45)
-  const ATK_SLOTS = ['hand'], DEF_SLOTS = ['head', 'eyes', 'neck', 'back'];
+  // Battle Arena strength (same formulas as cc_pet_stats / cc_train_cost on the server; supabase-update-46)
   const itemStat = it => {
-    if (!it) return { atk: 0, def: 0 };
-    const l = Math.log(it.price / 50 + 1), r = x => Math.round(x);
-    if (ATK_SLOTS.includes(it.slot)) return { atk: r(3 * l) + 2, def: 0 };
-    if (DEF_SLOTS.includes(it.slot)) return { atk: 0, def: r(2.4 * l) + 2 };
-    if (it.slot === 'aura') { const v = r(1.5 * l) + 1; return { atk: v, def: v }; }
-    return { atk: 0, def: 0 };
+    const z = { atk: 0, def: 0, en: 0 };
+    if (!it) return z;
+    const v = Math.log(it.price / 50 + 1), r = Math.round;
+    switch (it.slot) {
+      case 'hand': return { atk: r(4 * v) + 3, def: 0, en: 0 };
+      case 'head': case 'eyes': case 'neck': case 'back': return { atk: 0, def: r(3 * v) + 2, en: 0 };
+      case 'aura': return { atk: r(2 * v) + 2, def: r(2 * v) + 2, en: 0 };
+      case 'bg': return { atk: 0, def: 0, en: r(10 * v) + 10 };
+      case 'ride': return { atk: r(1.5 * v) + 1, def: 0, en: r(8 * v) + 8 };
+      case 'home': return { atk: 0, def: r(1.5 * v) + 1, en: r(14 * v) + 15 };
+    }
+    return z;
   };
-  const stats = (equip, lv) => {
-    let atk = 12, def = 8;
-    Object.entries(equip || {}).forEach(([slot, id]) => { const it = ITEMS.find(i => i.id === id && i.slot === slot); const s = itemStat(it); atk += s.atk; def += s.def; });
-    return { atk, def, hp: 200 + 3 * (lv || 1) };
+  // Training Gym: 20 levels each; Power +4 Attack, Armour +4 Defence, Stamina +25 Energy per level
+  const TRAIN = [
+    { id: 'atk', name: 'Power training', short: 'Attack', ico: '⚔️', gym: '🥊', per: 4, col: '#e5484d', tip: 'Hit harder in battles!' },
+    { id: 'def', name: 'Armour training', short: 'Defence', ico: '🛡️', gym: '🧱', per: 4, col: '#3d7be0', tip: 'Block more of every hit!' },
+    { id: 'en', name: 'Stamina training', short: 'Energy', ico: '⚡', gym: '🏃', per: 25, col: '#2f9e63', tip: 'Last longer in battles!' }
+  ], TRAIN_MAX = 20;
+  const trainCost = l => Math.round(150 * Math.pow(l + 1, 1.6) / 50) * 50;
+  const stats = (equip, lv, train) => {
+    const t = train || {}, s = { atk: 12 + 4 * (+t.atk || 0), def: 8 + 4 * (+t.def || 0), en: 200 + 3 * (lv || 1) + 25 * (+t.en || 0) };
+    Object.entries(equip || {}).forEach(([slot, id]) => { const it = ITEMS.find(i => i.id === id && i.slot === slot); const x = itemStat(it); s.atk += x.atk; s.def += x.def; s.en += x.en; });
+    s.hp = s.en; s.power = s.atk * 2 + s.def * 2 + Math.round(s.en / 5);
+    return s;
   };
+  // rarity by price: Common, Rare, Epic, Legendary, Mythic
+  const rarity = it => { const p = it.price; return p >= 100000 ? { id: 'myth', name: 'Mythic' } : p >= 10000 ? { id: 'leg', name: 'Legendary' } : p >= 2000 ? { id: 'epic', name: 'Epic' } : p >= 500 ? { id: 'rare', name: 'Rare' } : { id: 'com', name: 'Common' }; };
   // National flags (free to choose in the Buddy room; others see it on your buddy). Pictures from flagcdn.com.
   const FLAGS = 'ad ae af ag ai al am ao ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gt gu gw gy hk hn hr ht hu id ie il im in iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st sv sx sy sz tc td tg th tj tk tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
   const FLAG_TOP = ['ae', 'ba', 'in', 'pk', 'gb', 'us', 'ph', 'eg', 'sa', 'ru', 'ua', 'cn', 'de', 'fr', 'lb', 'jo', 'ca', 'au', 'za', 'ng', 'bd', 'lk', 'np', 'ir', 'tr', 'hr', 'rs', 'it', 'es', 'nl'];
@@ -475,7 +490,7 @@
   const stage = lv => ({ level: lv, piece: { id: 'pawn', name: 'Pawn', from: 1, n: 15 }, k: 0, n: 15, name: 'Pawn', gear: 'new items in the shop', evolved: false });
   const PIECES = [{ id: 'pawn', name: 'Pawn', from: 1, n: 100 }];
 
-  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, itemStat, stats, FLAGS, FLAG_TOP, flagName, flagUrl, flagImg, flagOk, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
+  window.CCPet = { PER, MAX, COLORS, CHARS, SLOTS, ITEMS, PIECES, itemStat, stats, TRAIN, TRAIN_MAX, trainCost, rarity, FLAGS, FLAG_TOP, flagName, flagUrl, flagImg, flagOk, avatar, level, toNext, coins, svg: svgAny, stage, mood, colorOf, charOf, charColor, itemOf };
 
   // an old cached buddy page: load the new one (a fresh address skips the browser's copy)
   try {
