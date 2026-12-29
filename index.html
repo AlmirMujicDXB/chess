@@ -616,6 +616,12 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .obC{height:18px;font-size:18px;line-height:1;margin-bottom:-4px}
 .obVs{font:900 15px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,#c0392b,#7a4fc0);border-radius:999px;padding:5px 9px;box-shadow:0 3px 0 #4a1f6b}
 .olBat.empty .obNone{text-align:center;font-weight:800;font-size:13px;color:#4b3a6b;padding:6px 0}
+.sta.buddy .bInfo{gap:6px}
+.sta.buddy .bNm{font-size:26px;line-height:1}
+.sta.buddy .bCh{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sta.buddy .bWallet{flex-wrap:nowrap;gap:6px;margin-top:2px}
+.sta.buddy .bWallet>span{font-size:15px;padding:3px 10px;white-space:nowrap}
+.sta.buddy .bMood{text-align:center;font-size:13px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -739,18 +745,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291804"></script>
-<script src="puzzles-data.js?v=202612291804"></script><script src="puzzles-extra.js?v=202612291804"></script>
-<script src="famous-data.js?v=202612291804"></script>
-<script src="openings-data.js?v=202612291804"></script>
-<script src="pet.js?v=202612291804"></script>
-<script src="learn-data.js?v=202612291804"></script>
-<script src="tips-data.js?v=202612291804"></script>
-<script src="db.js?v=202612291804"></script>
-<script src="live.js?v=202612291804"></script>
-<script src="share.js?v=202612291804"></script>
-<script src="engine.js?v=202612291804"></script><script src="sf.js?v=202612291804"></script>
-<script src="bot.js?v=202612291804"></script>
+<script src="supabase-config.js?v=202612291806"></script>
+<script src="puzzles-data.js?v=202612291806"></script><script src="puzzles-extra.js?v=202612291806"></script>
+<script src="famous-data.js?v=202612291806"></script>
+<script src="openings-data.js?v=202612291806"></script>
+<script src="pet.js?v=202612291806"></script>
+<script src="learn-data.js?v=202612291806"></script>
+<script src="tips-data.js?v=202612291806"></script>
+<script src="db.js?v=202612291806"></script>
+<script src="live.js?v=202612291806"></script>
+<script src="share.js?v=202612291806"></script>
+<script src="engine.js?v=202612291806"></script><script src="sf.js?v=202612291806"></script>
+<script src="bot.js?v=202612291806"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -860,9 +866,9 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
      :save?'<span class="bTip save" data-link="learn.html"><span class="tI">🎯</span><span><small>Next goal</small><b>'+tipT(save)+'</b><em>Earn 🪙 '+(save.c-coins).toLocaleString('en-US')+' more · 💥 +'+save.g+'</em></span><span class="tGo">Earn →</span></span>':'';
    const bar=(k,ico,name,c,cap)=>'<span class="bsR"><span class="bsN">'+ico+' '+name+'</span><i><em style="width:'+Math.min(100,S[k]/cap*100)+'%;background:'+c+'"></em></i><b>'+S[k]+'</b></span>';
    const gymLv=B.TRAIN.map(g=>{const l=+(tr[g.id]||0);return '<span class="gL" style="--gc:'+g.col+'" title="'+g.name+'"><span>'+g.gym+'</span><i><em style="width:'+(l/B.TRAIN_MAX*100)+'%"></em></i><b>'+l+'/'+B.TRAIN_MAX+'</b></span>'}).join('');
-   return {href:'pet.html',ico:'♙',icoHTML:B.svg({char:ch,color:col,equip:{},mood:'happy',bg:false}),t:esc(me),cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
+   return {href:'pet.html',ico:'♙',icoHTML:B.svg({char:ch,color:col,equip:{},mood:'happy',bg:false}),t:'My Character',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
     extra:'<span class="bHero"><span class="bStage">'+B.svg({char:ch,color:col,equip:eq,mood:md,anim:true,bg:true,scene:true})+'<span class="bLv">Lv '+lv+'</span>'+(pl.pet_flag?'<span class="bFlag">'+B.flagImg(pl.pet_flag,'budFlag')+'</span>':'')+'</span>'+
-     '<span class="bInfo"><b class="bNm">👋 Hi, '+esc(me)+'!</b><span class="bCh">'+esc(B.charOf(ch).name)+' · Level '+lv+'</span>'+(nm&&nm!=='Buddy'?'<span class="bAka">aka “'+esc(nm)+'”</span>':'')+'<span class="bWallet"><span class="bCoin" title="Coins: spend in the shop and gym">🪙 '+coins.toLocaleString('en-US')+'</span><span class="bDia'+(myDia===0?' zero':'')+'" title="Diamonds: 1 for every chess game, 1 to join a buddy battle">💎 '+(typeof myDia==='number'?myDia:'…')+'</span></span><span class="bMood '+md+'">'+say+'</span></span></span>'+
+     '<span class="bInfo"><b class="bNm">'+esc(me)+'</b><span class="bCh">'+esc(B.charOf(ch).name)+' · Lv '+lv+'</span>'+(nm&&nm!=='Buddy'?'<span class="bAka">aka “'+esc(nm)+'”</span>':'')+'<span class="bWallet"><span class="bCoin" title="Coins: spend in the shop and gym">🪙 '+coins.toLocaleString('en-US')+'</span><span class="bDia'+(myDia===0?' zero':'')+'" title="Diamonds: 1 for every chess game, 1 to join a buddy battle">💎 '+(typeof myDia==='number'?myDia:'…')+'</span></span></span></span>'+'<span class="bMood '+md+'">'+say+'</span>'+
      '<span class="bPanel"><span class="bPow">💥 Power <b>'+S.power+'</b></span>'+bar('atk','⚔️','Attack','#e5484d',160)+bar('def','🛡️','Defence','#3d7be0',220)+bar('en','❤️','Life','#e8436f',1400)+'</span>'+
      tip+'<span class="bGym" data-link="pet.html?tab=gym">'+gymLv+'</span>'+
      '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Gym</span><span class="arB alt" data-link="arena.html">⚔️ Arena</span></span>'+
@@ -1189,7 +1195,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291804"></script>
-<script src="coin.js?v=202612291804"></script>
+<script src="arena-invite.js?v=202612291806"></script>
+<script src="coin.js?v=202612291806"></script>
 </body>
 </html>
