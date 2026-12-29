@@ -4,7 +4,7 @@
 (function () {
   // Practice players: the database says who they are (players.is_bot). Mujo, Mak and Almir are the coach's own accounts:
   // they play as practice players until the real person logs in, then they stop.
-  const BOTS = ['mujo', 'almir', 'jenny'];
+  const BOTS = ['mujo', 'mak', 'almir', 'jenny'];
   async function loadBots() {
     try {
       if (!window.CC || !CC.online) return;
@@ -19,7 +19,7 @@
   // Each practice player has its own level against each child (table bot_elo, updated by the database after every game):
   // a child's win raises it, a loss lowers it (100 points in their first 10 games together, 50 after), never below the floor.
   const START = { eric: 900, ranjith: 1150, kevin: 1450, mujo: 400, mak: 500, almir: 500, jenny: 300 }, FLOOR = { eric: 800, ranjith: 1000, kevin: 1200, mujo: 400, mak: 500, almir: 500, jenny: 300 },
-    CEIL = { mujo: 400, mak: 500, almir: 500, jenny: 300 }; // fixed strengths: Mujo 400, Almir 500, Jenny 300 (28 Dec 2026; Mak removed from the club)
+    CEIL = { mujo: 400, mak: 500, almir: 500, jenny: 300 }; // fixed strengths: Mujo 400, Mak and Almir 500, Jenny 300 (Mak back 29 Dec 2026)
   const REL = {};
   const setElo = (bot, player, v) => { REL[String(bot).toLowerCase() + '|' + String(player).toLowerCase()] = +v; };
   function elo(id, opp) {

@@ -12,3 +12,7 @@ update players set pet_char = 'coach',
   pet_items = case when 'roadbike' = any (pet_items) then pet_items else array_append(pet_items, 'roadbike') end,
   pet_equip = jsonb_build_object('ride', 'roadbike')
 where id = 'almir';
+
+-- Mak is back in the club (29 Dec 2026): visible again, plays at 500 when away, joins every tournament.
+update players set retired = false, away_bot = true where id = 'mak';
+insert into tourney_players (tid, player) select id, 'mak' from tournaments where status = 'open' on conflict do nothing;

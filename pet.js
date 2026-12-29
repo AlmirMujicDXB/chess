@@ -189,29 +189,47 @@
         front = `<ellipse cx="93" cy="104" rx="2.6" ry="3.2" fill="#3a3a44"/><ellipse cx="107" cy="104" rx="2.6" ry="3.2" fill="#3a3a44"/>` +
           `<path d="M100 111 C94 108 86 108 80 112 C76 115 74 110 76 106 C74 114 84 118 92 114 C96 112 98 112 100 113 C102 112 104 112 108 114 C116 118 126 114 124 106 C126 110 124 115 120 112 C114 108 106 108 100 111 Z" fill="#2b2b33"/>`;
         face.my = 119; break;
-      case 'coach':
+      case 'coach': {
+        // Coach Almir: one big camel head (drawn at 0.6 scale from a 400-unit sketch), white bike helmet,
+        // sports glasses and a big handlebar moustache. No body.
+        const C = k.c, L = k.b, D = '#7a5220', S = `stroke="${D}" stroke-width="6" stroke-linejoin="round"`;
+        const T = '<g transform="translate(4 27) scale(.48)">', g = T +
+          `<path d="M150 210 C146 270 138 312 128 352 L272 352 C262 312 254 270 250 210 Z" fill="${C}" ${S}/>` +
+          `<path d="M160 300 C185 310 215 310 240 300 M152 330 C182 342 218 342 248 330" stroke="#b9853f" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>` +
+          `<ellipse cx="126" cy="112" rx="22" ry="13" transform="rotate(-28 126 112)" fill="${C}" ${S}/><ellipse cx="274" cy="112" rx="22" ry="13" transform="rotate(28 274 112)" fill="${C}" ${S}/>` +
+          `<path d="M200 46 C252 46 278 92 278 150 C278 196 268 214 262 226 L138 226 C132 214 122 196 122 150 C122 92 148 46 200 46 Z" fill="${C}" ${S}/>` +
+          `<ellipse cx="200" cy="238" rx="78" ry="56" fill="${L}" ${S}/>` +
+          `<path d="M172 266 Q200 290 228 266" stroke="${D}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M188 276 Q200 292 212 276" fill="#e5484d" stroke="${D}" stroke-width="4"/>` +
+          `<ellipse cx="146" cy="186" rx="15" ry="9" fill="#f08a8a" opacity=".55"/><ellipse cx="254" cy="186" rx="15" ry="9" fill="#f08a8a" opacity=".55"/>` +
+          // white bike helmet with vents, green club stripe and straps
+          `<path d="M124 112 L146 206 M276 112 L254 206" stroke="#2b2b35" stroke-width="5" stroke-linecap="round"/>` +
+          `<path d="M112 114 C100 42 148 14 200 14 C254 14 302 42 288 114 C262 98 232 92 200 92 C168 92 138 98 112 114 Z" fill="#ffffff" stroke="#5f6b79" stroke-width="6" stroke-linejoin="round"/>` +
+          `<path d="M124 76 C150 40 250 40 276 76" stroke="#2f9e63" stroke-width="10" fill="none" stroke-linecap="round"/>` +
+          `<path d="M152 38 L162 74 M182 28 L186 70 M218 28 L214 70 M248 38 L238 74" stroke="#5f6b79" stroke-width="7" stroke-linecap="round"/>` +
+          `<path d="M112 114 C138 100 168 96 200 96 C232 96 262 100 288 114" stroke="#2b2b35" stroke-width="6" fill="none"/>` +
+          '</g>';
+        const fr = T +
+          // sports glasses
+          `<path d="M124 138 C126 128 138 124 150 124 L250 124 C262 124 274 128 276 138" stroke="#1d1d24" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+          `<path d="M128 134 C150 128 250 128 272 134 C276 152 268 172 246 174 C226 176 212 166 206 154 C203 149 197 149 194 154 C188 166 174 176 154 174 C132 172 124 152 128 134 Z" fill="#4b5cff" stroke="#1d1d24" stroke-width="6" stroke-linejoin="round"/>` +
+          `<path d="M136 156 C142 168 152 171 162 170 M238 170 C248 171 258 168 264 156" stroke="#ff4fa3" stroke-width="8" fill="none" stroke-linecap="round" opacity=".85"/>` +
+          `<path d="M134 138 C146 135 160 135 172 137 M228 137 C240 135 254 135 266 138" stroke="#36d1ff" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+          `<path d="M148 164 L162 136 M160 166 L168 150 M232 164 L246 136 M244 166 L252 150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>` +
+          `<path d="M128 138 L110 130 M272 138 L290 130" stroke="#1d1d24" stroke-width="7" stroke-linecap="round"/>` +
+          // handlebar moustache
+          '<g transform="translate(200 238) scale(2.25) translate(-100 -112)"><path d="M100 109 C92 102 80 102 71 108 C63 114 56 111 55 102 C50 116 63 126 79 121 C89 118 95 116 100 117 C105 116 111 118 121 121 C137 126 150 116 145 102 C144 111 137 114 129 108 C120 102 108 102 100 109 Z" fill="#3a2414" stroke="#22150b" stroke-width="2" stroke-linejoin="round"/><path d="M84 108 C88 106 94 107 97 110 M103 110 C106 107 112 106 116 108" stroke="#7a5532" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+          '</g>';
+        body = '';
+        head = g; front = fr; face.my = 999;
+        A.top = 33; A.fx = 100; A.fy = 99; A.ny = 180; A.hx = 158; A.hy = 186; A.lx = 42; A.ly = 186;
+        break;
+      }
       case 'camel':
         back = `<path d="M108 140 C110 104 136 100 142 122 C148 98 176 104 170 142 Z" fill="${k.c}" ${o}/><path d="M118 112 C124 106 132 108 136 114 M150 108 C156 104 164 106 166 112" stroke="#c08a48" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M128 178 C146 180 150 168 150 156" stroke="${k.d}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
         head = `<ellipse cx="66" cy="74" rx="10" ry="7" transform="rotate(-30 66 74)" fill="${k.c}" ${o}/><ellipse cx="134" cy="74" rx="10" ry="7" transform="rotate(30 134 74)" fill="${k.c}" ${o}/>` + `<ellipse cx="100" cy="90" rx="34" ry="41" fill="${k.c}" ${o}/>` +
           `<path d="M86 54 C90 46 96 50 100 46 C104 50 110 46 114 54" stroke="${k.d}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="23" ry="17" fill="${k.b}" ${O(k.d, 2.5)}/>`;
         front = `<path d="M91 107 q3 3 6 0 M103 107 q3 3 6 0" stroke="${k.d}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M78 83 Q88 76 98 83 M102 83 Q112 76 122 83" stroke="${k.d}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
         face.my = 117; A.top = 50;
-        if (k.id === 'coach') {
-          // red road-cycling helmet with vents and chin straps
-          head += `<path d="M68 76 L86 116 M132 76 L114 116" stroke="#26262e" stroke-width="2.6" stroke-linecap="round"/>` +
-            `<path d="M63 78 C60 46 80 34 100 34 C124 34 142 48 137 78 C126 70 112 67 100 67 C88 67 74 70 63 78 Z" fill="#e5302b" ${O('#7a1010', 3)}/>` +
-            `<path d="M70 58 C84 42 116 42 130 58" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>` +
-            `<path d="M82 50 L86 64 M97 44 L98 64 M111 45 L110 64 M123 51 L118 65" stroke="#7a1010" stroke-width="3.2" stroke-linecap="round"/>` +
-            `<path d="M63 78 C74 72 88 70 100 70 C112 70 126 72 137 78" stroke="#26262e" stroke-width="3" fill="none"/>`;
-          // big handlebar moustache and wraparound sports glasses
-          front += `<path d="M100 109 C92 102 80 102 71 108 C63 114 56 111 55 102 C50 116 63 126 79 121 C89 118 95 116 100 117 C105 116 111 118 121 121 C137 126 150 116 145 102 C144 111 137 114 129 108 C120 102 108 102 100 109 Z" fill="#3a2414" stroke="#22150b" stroke-width="2" stroke-linejoin="round"/>` +
-            `<path d="M84 108 C88 106 94 107 97 110 M103 110 C106 107 112 106 116 108" stroke="#7a5532" stroke-width="2" fill="none" stroke-linecap="round"/>` +
-            `<path d="M70 86 C80 81 120 81 130 86" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
-            `<path d="M72 85 C86 81 114 81 128 85 C130 94 125 101 115 101 C108 101 104 97 102 93 C101 91 99 91 98 93 C96 97 92 101 85 101 C75 101 70 94 72 85 Z" fill="#4b5cff" stroke="#1d1d24" stroke-width="3" stroke-linejoin="round"/>` +
-            `<path d="M74 94 C78 99 84 100 88 99 M112 99 C118 100 124 98 127 93" stroke="#ff4fa3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` +
-            `<path d="M75 87 C80 85 86 85 92 86 M108 86 C114 85 120 85 125 87" stroke="#36d1ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
-            `<path d="M80 97 L86 87 M114 97 L120 87" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
-        }
         break;
       case 'ghost':
         body = `<path d="M62 92 C62 54 138 54 138 92 L138 186 L126 176 L114 190 L100 178 L86 190 L74 176 L62 186 Z" fill="#fff" ${o} opacity=".97"/><ellipse cx="58" cy="140" rx="9" ry="12" fill="#fff" ${o}/><ellipse cx="142" cy="140" rx="9" ry="12" fill="#fff" ${o}/>`;
