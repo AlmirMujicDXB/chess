@@ -603,6 +603,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .eTi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.2)}
 .eT b{font-size:17px;font-weight:900;line-height:1.1}.eT small{font-size:12px;font-weight:700;opacity:.9}
 .eT em{font-style:normal;font-size:13px;font-weight:900;background:#ffd451;color:#3b2400;border-radius:999px;padding:2px 10px;margin-top:3px}
+.earnbar .run{will-change:transform;backface-visibility:hidden;-webkit-font-smoothing:antialiased}
+@keyframes earnrun{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 </style>
 </head>
 <body>
@@ -726,18 +728,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291755"></script>
-<script src="puzzles-data.js?v=202612291755"></script><script src="puzzles-extra.js?v=202612291755"></script>
-<script src="famous-data.js?v=202612291755"></script>
-<script src="openings-data.js?v=202612291755"></script>
-<script src="pet.js?v=202612291755"></script>
-<script src="learn-data.js?v=202612291755"></script>
-<script src="tips-data.js?v=202612291755"></script>
-<script src="db.js?v=202612291755"></script>
-<script src="live.js?v=202612291755"></script>
-<script src="share.js?v=202612291755"></script>
-<script src="engine.js?v=202612291755"></script><script src="sf.js?v=202612291755"></script>
-<script src="bot.js?v=202612291755"></script>
+<script src="supabase-config.js?v=202612291756"></script>
+<script src="puzzles-data.js?v=202612291756"></script><script src="puzzles-extra.js?v=202612291756"></script>
+<script src="famous-data.js?v=202612291756"></script>
+<script src="openings-data.js?v=202612291756"></script>
+<script src="pet.js?v=202612291756"></script>
+<script src="learn-data.js?v=202612291756"></script>
+<script src="tips-data.js?v=202612291756"></script>
+<script src="db.js?v=202612291756"></script>
+<script src="live.js?v=202612291756"></script>
+<script src="share.js?v=202612291756"></script>
+<script src="engine.js?v=202612291756"></script><script src="sf.js?v=202612291756"></script>
+<script src="bot.js?v=202612291756"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -1165,10 +1167,11 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
 {const P=[['⭐ = 🪙','Every point is also a coin','Spend coins in the buddy shop and gym · your points never go down'],['+💎 1','Every chess game','Win, lose or draw · diamonds pay for buddy battles'],['−💎 1','Buddy battle','Both players pay 1 diamond · no prize, win for glory'],['💥','Make your buddy stronger','Items: ⚔️ Attack, 🛡️ Defence, ❤️ Life · 💪 Training Gym'],['+200','Win a game','Challenge a Friend · draw +100 · loss +50'],['+500','Win a tournament','Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Tournaments','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
- document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
+ document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>';
+ {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291755"></script>
-<script src="coin.js?v=202612291755"></script>
+<script src="arena-invite.js?v=202612291756"></script>
+<script src="coin.js?v=202612291756"></script>
 </body>
 </html>
