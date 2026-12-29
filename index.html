@@ -491,15 +491,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .arNote{display:block;font-size:13px;color:var(--mute)}
 .stations{grid-auto-rows:1fr}
 .sta.school .sHead .ico{background:linear-gradient(135deg,#2f9e63,#3d7be0)}
-.scGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;grid-auto-rows:minmax(64px,1fr)}
-.scT{display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center;border-radius:14px;padding:8px 10px;background:color-mix(in srgb,var(--sc) 8%,#fff);border:2px solid color-mix(in srgb,var(--sc) 28%,#fff);cursor:pointer;transition:transform .15s,border-color .15s}
+.scGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}.scGrp{grid-column:1/-1;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:6px 0 -1px}.scGrp:first-child{margin-top:0}
+.scT{display:grid;grid-template-columns:30px minmax(0,1fr);align-content:center;min-height:52px;padding:6px 8px!important;grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center;border-radius:14px;padding:8px 10px;background:color-mix(in srgb,var(--sc) 8%,#fff);border:2px solid color-mix(in srgb,var(--sc) 28%,#fff);cursor:pointer;transition:transform .15s,border-color .15s}
 .scT:hover{transform:translateY(-2px);border-color:var(--sc)}
-.scT .scI{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--sc)}
-.scT b{font-size:14px;font-weight:900;line-height:1.1}
+.scT .scI{grid-row:1/3;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:var(--sc);color:#fff}
+.scT b{font-size:13px;font-weight:900;line-height:1.1}
 .scT i{display:none}.scT small{font-size:12px;font-weight:800;color:color-mix(in srgb,var(--sc) 70%,#14211a)}
-.psList{display:grid;gap:6px}.psRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--soft,#f2f6f2);border-radius:12px;padding:6px 8px}
-.psRow .psNm{flex:1 1 90px;display:grid;line-height:1.15}.psRow .psNm small{font-size:12px;color:var(--mute)}
-.psBtns{display:flex;gap:5px}.psBtns button{border:0;border-radius:999px;padding:7px 10px;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
+.psList{display:grid;gap:6px;max-height:262px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}.psRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:6px 8px;flex-wrap:nowrap}
+.psRow .psNm{flex:1 1 60px;display:grid;line-height:1.15;min-width:0}.psRow .psNm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psRow .psNm small{font-size:12px;color:var(--mute)}
+.psBtns{display:flex;flex-direction:column;gap:4px;flex:none}.psBtns button{min-width:78px}.psBtns button{border:0;border-radius:999px;padding:7px 9px;font:inherit;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}
 .psBtns .psCh{background:var(--green);color:#fff}.psBtns .psBat{background:linear-gradient(#ff6b5d,#e5484d);color:#fff}
 .psRow .psT{flex-basis:100%;display:flex;gap:6px}.psMore,.psRule{display:block;font-size:12px;color:var(--mute);margin-top:6px}.psRule{font-weight:800;color:#b3261e}
 .arLink{display:block;margin-top:8px;font-weight:900;font-size:14px;color:#b3261e;cursor:pointer}
@@ -635,18 +635,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291613"></script>
-<script src="puzzles-data.js?v=202612291613"></script><script src="puzzles-extra.js?v=202612291613"></script>
-<script src="famous-data.js?v=202612291613"></script>
-<script src="openings-data.js?v=202612291613"></script>
-<script src="pet.js?v=202612291613"></script>
-<script src="learn-data.js?v=202612291613"></script>
-<script src="tips-data.js?v=202612291613"></script>
-<script src="db.js?v=202612291613"></script>
-<script src="live.js?v=202612291613"></script>
-<script src="share.js?v=202612291613"></script>
-<script src="engine.js?v=202612291613"></script><script src="sf.js?v=202612291613"></script>
-<script src="bot.js?v=202612291613"></script>
+<script src="supabase-config.js?v=202612291617"></script>
+<script src="puzzles-data.js?v=202612291617"></script><script src="puzzles-extra.js?v=202612291617"></script>
+<script src="famous-data.js?v=202612291617"></script>
+<script src="openings-data.js?v=202612291617"></script>
+<script src="pet.js?v=202612291617"></script>
+<script src="learn-data.js?v=202612291617"></script>
+<script src="tips-data.js?v=202612291617"></script>
+<script src="db.js?v=202612291617"></script>
+<script src="live.js?v=202612291617"></script>
+<script src="share.js?v=202612291617"></script>
+<script src="engine.js?v=202612291617"></script><script src="sf.js?v=202612291617"></script>
+<script src="bot.js?v=202612291617"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -723,16 +723,17 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
  const learnP=(()=>{try{return JSON.parse(store.get('cc_'+me+'_learn')||'{}')}catch(e){return {}}})(),pracP=(()=>{try{return JSON.parse(store.get('cc_'+me+'_prac')||'{}')}catch(e){return {}}})();
  const tile=(href,ico,tt,n,all,lab,col)=>'<span class="scT" data-link="'+href+'" role="link" tabindex="0" style="--sc:'+col+'"><span class="scI">'+ico+'</span><b>'+tt+'</b><i><em style="width:'+(all?Math.min(100,n/all*100):0)+'%"></em></i><small>'+(lab||n+'/'+all)+'</small></span>';
  const st=[
-  // 1) Chess School: every kind of lesson inside
-  (()=>{const ks=['basics','castle','tactics','mates'];
-   const cs=ks.map(k=>{const c=window.COURSES[k],n=c.lessons.filter(l=>learnP[l.id]).length;return {k,t:c.title,n,all:c.lessons.length}});
-   const done=cs.reduce((a,c)=>a+c.n,0),all=cs.reduce((a,c)=>a+c.all,0),next=cs.find(c=>c.n<c.all)||cs[0];
+  // 1) Chess School: every learning activity as its own tile (the card itself is not a link)
+  (()=>{const C=window.COURSES,cnt=k=>{const c=C[k];return [c.lessons.filter(l=>learnP[l.id]).length,c.lessons.length]};
    const ck=Object.keys(pracP),c=p=>ck.filter(k=>k.startsWith(p)).length,td=new Date(Date.now()+4*36e5).toISOString().slice(0,10),dr=Math.min(c('drill:'),9),ld=Math.min(c('ladder:'),10),dy=pracP['daily:'+td]?1:0,op=c('opening:');
    const fg=Object.keys(learnP).filter(k=>/^g\d+$/.test(k)).length,pzAll=CC.puzzleTotal();
-   const tiles=tile('learn.html?c='+next.k,'🎓','Lessons',done,all,'','#2f9e63')+tile('puzzles.html','🧩','Puzzles',t.solved.length,pzAll,t.solved.length+' solved','#e3a72f')+
-    tile('train.html','🎯','Practice',dr+ld,19,'','#3d7be0')+tile('openings.html','📖','Openings',op,10,'','#16a89b')+
-    tile('famous.html','👑','Famous games',fg,100,'','#8e5ad8')+tile('train.html?go=daily','📅','Daily challenge',dy,1,dy?'✓ done':'Today','#e5484d');
-   return {href:'learn.html?c='+next.k,ico:'♔',t:'Chess School',cls:'school',p:'',extra:'<span class="scGrid">'+tiles+'</span>',prog:'Next: '+esc(next.t),pc:done/all*100}})(),
+   const [b1,b2]=cnt('basics'),[c1,c2]=cnt('castle'),[t1,t2]=cnt('tactics'),[m1,m2]=cnt('mates');
+   const done=b1+c1+t1+m1,all=b2+c2+t2+m2;
+   const grp=(name,tiles)=>'<span class="scGrp">'+name+'</span>'+tiles;
+   const h=grp('📚 Learn',tile('learn.html?c=basics','♙','Meet the pieces',b1,b2,'','#2f9e63')+tile('learn.html?c=castle','♚','Learn the rules',c1,c2,'','#2f9e63')+tile('learn.html?c=tactics','♘','Learn tactics',t1,t2,'','#2f9e63')+tile('learn.html?c=mates','♛','Quick mates',m1,m2,'','#2f9e63')+tile('openings.html','📖','Openings',op,10,'','#16a89b')+tile('famous.html','👑','Famous games',fg,100,'','#8e5ad8'))+
+    grp('🧩 Puzzles',tile('puzzles.html','🧩','Puzzles',t.solved.length,pzAll,t.solved.length+' solved','#e3a72f')+tile('train.html?tab=chal&go=daily','📅','Daily challenge',dy,1,dy?'✓ done':'Today','#e5484d'))+
+    grp('🎯 Practice',tile('train.html?tab=end','♜','Endgame drills',dr,9,'','#3d7be0')+tile('train.html?tab=ladder','🪜','Bot ladder',ld,10,'','#3d7be0')+tile('train.html?tab=vision','👁','Board vision',Math.min(t.coord,25),25,'Best '+t.coord,'#3d7be0')+tile('train.html?tab=fun','🎲','Fun games',0,0,'5 games','#3d7be0'));
+   return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
   {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'♟ Chess or 🐾 Buddy battle: who\'s online?',extra:'<span class="arLink" data-link="arena.html" role="link" tabindex="0">🏟️ Battle Arena · champions &amp; rules →</span>',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
@@ -798,6 +799,7 @@ $('lbMore').onclick=()=>{lbAll=!lbAll;lbFold()};
 function staHTML(s){if(s.html)return '<div class="sta bv">'+s.html+'</div>';
  const cls=s.cls?' '+s.cls:'',play=s.href==='play.html';
  const sty=s.style?' style="'+s.style+'"':'';
+ if(s.box)return '<div class="sta'+cls+'"'+sty+'><div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div><div class="sBody">'+(s.extra||'')+'</div>'+(s.prog?'<div class="sFoot"><span class="bar"><i style="width:'+s.pc+'%"></i></span><span class="prog">'+s.prog+'</span></div>':'')+'</div>';
  return (play?'<div class="sta'+cls+'" data-href="play.html"'+sty+'>':'<a class="sta'+cls+'" href="'+s.href+'"'+sty+'>')+
   '<div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div>'+
   '<div class="sBody">'+(s.p?'<p>'+s.p+'</p>':'')+(play?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+(s.extra||'')+'</div>'+
@@ -833,10 +835,10 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  let h='';
  if(liveGames.length){const g=liveGames[0];h+='<span class="psItem game"><span class="lv">● LIVE</span>'+av(g.w,'sm')+'<b>'+esc(g.w.name)+'</b><i>vs</i>'+av(g.b,'sm')+'<b>'+esc(g.b.name)+'</b></span>'}
  if(!on.length){box.innerHTML=h+'<span class="psEmpty">Nobody online right now. When a friend comes online you can challenge them to ♟ chess or a 🐾 buddy battle here.</span>';return}
- h+='<span class="psList">'+on.slice(0,4).map(p=>{const bot=arenaBots.has(CC.idOf(p.name));return '<span class="psRow"><span class="dot"></span>'+av(p,'sm')+'<span class="psNm"><b>'+esc(p.name)+'</b><small>⭐ '+p.points+' · ⚡'+rt(p)+'</small></span>'+
-   (meBusy?'<small class="psBusy">'+(meBusy==='tournament'?'🏆 Tournament on':'Finish your game first')+'</small>':'<span class="psBtns"><button type="button" class="psCh" data-ch2="'+esc(p.name)+'" aria-expanded="'+(plPick===p.name)+'">♟ Chess</button>'+(bot?'':'<button type="button" class="psBat" data-bat="'+esc(p.name)+'" title="Costs 🪙 50 each · winner gets 🪙 100">🐾 Buddy battle</button>')+'</span>')+'</span>'+
+ h+='<span class="psList">'+on.map(p=>{const bot=arenaBots.has(CC.idOf(p.name));return '<span class="psRow"><span class="dot"></span>'+av(p,'sm')+'<span class="psNm"><b>'+esc(p.name)+'</b><small>⭐ '+p.points+' · ⚡'+rt(p)+'</small></span>'+
+   (meBusy?'<small class="psBusy">'+(meBusy==='tournament'?'🏆 Tournament on':'Finish your game first')+'</small>':'<span class="psBtns"><button type="button" class="psCh" data-ch2="'+esc(p.name)+'" aria-expanded="'+(plPick===p.name)+'">♟ Chess</button>'+(bot?'':'<button type="button" class="psBat" data-bat="'+esc(p.name)+'" title="Costs 🪙 50 each · winner gets 🪙 100">🐾 Battle</button>')+'</span>')+'</span>'+
    (plPick===p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':'')}).join('')+'</span>'+
-  (on.length>4?'<span class="psMore">+'+(on.length-4)+' more online in the game room</span>':'')+'<span class="psRule">🐾 Buddy battle: 🪙 50 each · winner takes 🪙 100</span>';
+  (on.length>3?'<span class="psMore">↕ Scroll to see all '+on.length+' players online</span>':'')+'<span class="psRule">🐾 Buddy battle: 🪙 50 each · winner takes 🪙 100</span>';
  box.innerHTML=h}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick)renderPlaySlide()},5000);
 // ---- Tournament card: the next 2 tournaments as cards, later ones in one line ----
@@ -1042,6 +1044,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291613"></script>
+<script src="arena-invite.js?v=202612291617"></script>
 </body>
 </html>

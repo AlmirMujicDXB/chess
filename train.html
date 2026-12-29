@@ -100,11 +100,11 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px;max-width:720px}
   </div>
  </div>
 </div>
-<script src="supabase-config.js?v=202612291613"></script>
-<script src="db.js?v=202612291613"></script>
-<script src="promo.js?v=202612291613"></script>
-<script src="engine.js?v=202612291613"></script><script src="openings-data.js?v=202612291613"></script><script src="sf.js?v=202612291613"></script>
-<script src="bot.js?v=202612291613"></script>
+<script src="supabase-config.js?v=202612291617"></script>
+<script src="db.js?v=202612291617"></script>
+<script src="promo.js?v=202612291617"></script>
+<script src="engine.js?v=202612291617"></script><script src="openings-data.js?v=202612291617"></script><script src="sf.js?v=202612291617"></script>
+<script src="bot.js?v=202612291617"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -135,7 +135,7 @@ async function reward(key,pts,why){const had=EXT[key]||0;if(!me||!window.CC){ret
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 const ladderTop=()=>{let n=0;for(let i=0;i<LADDER.length;i++)if(doneKey('ladder:'+(i+1)))n=i+1;return n};
 // ---------- tabs and tiles ----------
-let TAB=store.get('cc_prac_tab')||'end';if(TAB==='open')TAB='end'; // Openings now have their own station
+let TAB=(new URLSearchParams(location.search).get('tab')||'').replace(/[^a-z]/g,'')||store.get('cc_prac_tab')||'end';if(TAB==='open')TAB='end'; // Openings now have their own station
 const NOTES={end:'Stockfish defends perfectly. Finish with fewer moves for more stars ⭐⭐⭐. First time: +20 points.',vision:'See the board in your head: name squares fast and remember positions.',
  ladder:'Beat each level to unlock the next one and win its sticker. Each new level: +30 points.',chal:'A new challenge every day, play with your eyes closed, guess a champion\'s moves, or fix your own mistakes.',fun:'New ways to play with the pieces. Just for fun.'};
 function tiles(){const st=k=>{const p=PROG[k];return p&&p.stars?' '+'⭐'.repeat(p.stars):''},ck=k=>doneKey(k)?' done':'';let t='';
@@ -261,7 +261,7 @@ CCSF.start();
  if(ok)newGame(fen,q.get('title')||'Play from here',{bot:'kevin'});else if(d)startDrill(d.id);else newGame(START,'Practice game',{bot:opp});tiles();
  if(me&&window.CC)CC.myExtras(me).then(x=>{EXT=x||{};tiles()});}
 </script>
-<script src="arena-invite.js?v=202612291613"></script>
+<script src="arena-invite.js?v=202612291617"></script>
 <script>// from the homepage: train.html?go=daily opens today's challenge
 {const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>{const b=document.querySelector('[data-k="'+g.replace(/[^a-z]/g,'')+'"]');if(b)b.click()},500)}</script>
 </body>
