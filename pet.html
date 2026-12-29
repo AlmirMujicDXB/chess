@@ -139,9 +139,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291949"></script>
-<script src="db.js?v=202612291949"></script>
-<script src="pet.js?v=202612291949"></script>
+<script src="supabase-config.js?v=202612292009"></script>
+<script src="db.js?v=202612292009"></script>
+<script src="pet.js?v=202612292009"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -182,7 +182,7 @@ function render(){
  let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span>'+(S.flag?'<span class="flagTag">'+P.flagImg(S.flag,'flagTI')+'</span>':'')+'<span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
  if(S.tryOn){const it=S.tryOn,st=state(it),a=ST(),b=P.stats(outfit({[it.slot]:it.id}),L,S.train),dd=k=>b[k]-a[k],ch=[['atk','⚔️'],['def','🛡️'],['en','❤️']].filter(([k])=>dd(k)).map(([k,i])=>'<span class="'+(dd(k)>0?'up':'dn')+'">'+i+' '+(dd(k)>0?'+':'')+dd(k)+'</span>').join(' ');h+='<div class="try"><b>👀 '+esc(it.name)+(ch?'<small class="tryCh">'+ch+'</small>':'')+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
  h+='</div><div class="info"><h2>'+esc(me)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+statBars(ST())+
-  '<div class="wallet"><div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div><div class="dias'+(S.dia===0?' zero':'')+'" title="1 for every chess game · 1 to join a buddy battle"><span class="c">💎</span><span><b>'+(typeof S.dia==='number'?S.dia:'…')+'</b><small>'+(S.dia===0?'play chess to get one':'for buddy battles')+'</small></span></div></div>'+
+  '<div class="wallet"><div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div><div class="dias'+(S.dia===0?' zero':'')+'" title="1 for every chess game · 1 to join a character battle"><span class="c">💎</span><span><b>'+(typeof S.dia==='number'?S.dia:'…')+'</b><small>'+(S.dia===0?'play chess to get one':'for character battles')+'</small></span></div></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
   '<div class="mood '+mood+'">'+MOODS[mood](esc(nm))+'</div>'+
   '<div class="small">Earn more coins:</div><div class="earn">'+[['puzzles.html','🧩 Puzzles'],['learn.html','📚 Lessons'],['openings.html','📖 Openings'],['play.html','⚔️ Play'],['train.html','🎯 Practice'],['famous.html','👑 Famous games']].map(([u,t])=>'<a href="'+u+'">'+t+'</a>').join('')+'</div></div></div>';
@@ -194,7 +194,7 @@ function render(){
     buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="rar">'+P.rarity(it).name+'</span><span class="nm">'+esc(it.name)+'</span>'+statChips(it)+'<span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
  }else if(S.tab==='gym'){
   const x=ST();
-  h+='<div class="gymTop"><b>💪 Training Gym</b><span>Spend coins to train your buddy. Training lasts forever and works with every character. Items add even more!</span></div><div class="gym">'+P.TRAIN.map(g=>{const l=+(S.train[g.id]||0),max=l>=P.TRAIN_MAX,c=max?0:P.trainCost(l),can=!max&&coinsLeft()>=c;
+  h+='<div class="gymTop"><b>💪 Training Gym</b><span>Spend coins to train your character. Training lasts forever and works with every character. Items add even more!</span></div><div class="gym">'+P.TRAIN.map(g=>{const l=+(S.train[g.id]||0),max=l>=P.TRAIN_MAX,c=max?0:P.trainCost(l),can=!max&&coinsLeft()>=c;
    return '<div class="gCard" style="--gc:'+g.col+'"><div class="gIco">'+g.gym+'</div><h3>'+g.name+'</h3><div class="gNow">'+g.ico+' '+g.short+' <b>'+x[g.id]+'</b></div>'+
     '<div class="gLv">'+Array.from({length:P.TRAIN_MAX},(_,i)=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</div><div class="gLvT">Level '+l+' / '+P.TRAIN_MAX+'</div>'+
     '<div class="gTip">'+g.tip+' Each level: <b>'+g.ico+' +'+g.per+'</b></div>'+
@@ -207,7 +207,7 @@ function render(){
  }else if(S.tab==='flag'){
   const fb=c=>'<button type="button" class="fl'+(c===S.flag?' on':'')+'" data-flag="'+c+'" data-n="'+esc(P.flagName(c).toLowerCase())+'">'+P.flagImg(c,'flI')+'<span>'+esc(P.flagName(c))+'</span></button>';
   const rest=P.FLAGS.filter(c=>!P.FLAG_TOP.includes(c)).sort((a,b)=>P.flagName(a).localeCompare(P.flagName(b)));
-  h+='<p class="small" style="margin:0 0 10px">Pick the flag of your country. It\'s free! Everyone will see it next to your buddy.</p>'+
+  h+='<p class="small" style="margin:0 0 10px">Pick the flag of your country. It\'s free! Everyone will see it next to your character.</p>'+
    '<div class="flTop">'+(S.flag?'<span class="flNow">'+P.flagImg(S.flag,'flI')+' <b>'+esc(P.flagName(S.flag))+'</b></span><button type="button" class="flOff" data-flag="-">Remove flag</button>':'<span class="flNow">No flag yet</span>')+'<input id="flQ" type="search" placeholder="🔎 Search country…" autocomplete="off"></div>'+
    '<h3 class="flH">Popular in our club</h3><div class="flags">'+P.FLAG_TOP.filter(P.flagOk).map(fb).join('')+'</div><h3 class="flH">All countries</h3><div class="flags" id="flAll">'+rest.map(fb).join('')+'</div>';
  }else{
@@ -261,7 +261,7 @@ function openPick(){pc=S.char;
 $('pickGo').onclick=()=>{S.name=me;S.char=pc;$('pick').close();render();save({char:S.char,name:S.name})};
 
 async function load(){
- if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your buddy is waiting!</h2><p>Log in on the homepage to meet your chess buddy.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
+ if(!me){$('app').innerHTML='<div class="out"><div style="font-size:60px">🥚</div><h2>Your character is waiting!</h2><p>Log in on the homepage to meet your character.</p><a class="go" style="display:inline-block;text-decoration:none" href="index.html">Go to the homepage</a></div>';return}
  let mine=null;try{const list=await CC.listPlayers();mine=list.find(p=>p.name===me)}catch(e){}
  if(mine){S.pts=mine.points||0;S.spent=mine.pet_spent||0;S.items=mine.pet_items||[];S.equip=mine.pet_equip||{};S.char=mine.pet_char||'pawn';S.name=mine.pet_name||'';S.color=mine.pet_color||'green';S.flag=mine.pet_flag||null;S.train=mine.pet_train||{};CC.arena.diamonds(me).then(d=>{S.dia=d;render()}).catch(()=>{})}
  try{const id=encodeURIComponent(CC.idOf(me));const [ev,ex,gm]=await Promise.all([
@@ -276,7 +276,7 @@ async function load(){
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612291949"></script>
-<script src="coin.js?v=202612291949"></script>
+<script src="arena-invite.js?v=202612292009"></script>
+<script src="coin.js?v=202612292009"></script>
 </body>
 </html>

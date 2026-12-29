@@ -124,7 +124,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
  <h1>⚔️ Battle Arena</h1>
- <p>Challenge a friend who is online to chess, or let your buddies fight! Every item you buy for your buddy makes it stronger: weapons give ⚔️ Attack, hats, glasses, necklaces and capes give 🛡️ Defence. Roll the dice and battle!</p>
+ <p>Your character is <b>you</b>! Battle friends who are online: roll the dice, hit hard and block with your shield. Weapons give ⚔️ Attack, hats, glasses, necklaces and capes give 🛡️ Defence, and the Training Gym makes you stronger forever.</p>
 </header>
 <div class="wrap" id="app"><p class="small">Loading the arena…</p></div>
 
@@ -147,10 +147,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291949"></script>
-<script src="db.js?v=202612291949"></script>
-<script src="arena-sound.js?v=202612291949"></script>
-<script src="pet.js?v=202612291949"></script>
+<script src="supabase-config.js?v=202612292009"></script>
+<script src="db.js?v=202612292009"></script>
+<script src="arena-sound.js?v=202612292009"></script>
+<script src="pet.js?v=202612292009"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -170,9 +170,9 @@ function renderLobby(){
  const mine=players.find(p=>CC.idOf(p.name)===myId)||{name:me,points:0};const s=statsOf(mine),rec=record(myId);
  let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.name)+'</h3>'+
   '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Life '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st dia">💎 '+(dia===null?'…':dia)+' diamonds</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
-  '<p class="small" style="margin:4px 0 10px">Want a stronger buddy? Buy items in the shop or train it in the Training Gym.</p><a class="btn gold" href="pet.html">🛍️ Shop &amp; 💪 Gym</a></div></div>';
- invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (💎 1 each)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
- h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>💎 Diamonds</b>Each battle costs 💎 1 from each player. Earn 💎 1 for every ♟ chess game you play!</div></div>';
+  '<p class="small" style="margin:4px 0 10px">Want to be stronger? Buy items in the shop or train in the Training Gym.</p><a class="btn gold" href="pet.html">🛍️ Shop &amp; 💪 Gym</a></div></div>';
+ invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a character battle! (💎 1 each)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
+ h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one character has no ❤️ life left.</div><div><b>💎 Diamonds</b>Each battle costs 💎 1 from each player. Earn 💎 1 for every ♟ chess game you play!</div></div>';
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
  if(dia===0)h+='<div class="inv" style="animation:none;background:#e3f2fd;border-color:#6aaef0"><b style="flex:1">💎 You have no diamonds yet. Every chess game you play gives you 💎 1, then you can battle!</b><a class="btn green" href="play.html">♟ Play chess</a></div>';
  const ago=t=>{if(!t)return 'a while ago';const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'};
@@ -206,9 +206,9 @@ async function loadLobby(){
 document.addEventListener('click',async e=>{
  if(e.target.closest('#sndBtn')){const m=SND.toggle();$('sndBtn').textContent=m?'🔇':'🔊';return}
  const t=e.target.closest('[data-fight],[data-acc],[data-dec],[data-act]');if(!t)return;
- if(t.dataset.fight){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};if(dia!==null&&dia<1){toast('A buddy battle costs 💎 1. Play a chess game to earn a diamond!');return}
+ if(t.dataset.fight){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};if(dia!==null&&dia<1){toast('A character battle costs 💎 1. Play a chess game to earn a diamond!');return}
   t.disabled=true;const id=await CC.arena.start(t.dataset.fight,true,mine.points||0).catch(()=>null);
-  if(id===-3||id===-2){toast('A buddy battle costs 💎 1. Play a chess game to earn a diamond!');t.disabled=false;return}
+  if(id===-3||id===-2){toast('A character battle costs 💎 1. Play a chess game to earn a diamond!');t.disabled=false;return}
   if(!id){toast('This player is not online any more. Try someone else!');t.disabled=false;loadLobby();return}
   waitInvite(id,t.dataset.fight)}
  else if(t.dataset.acc){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};const r=await CC.arena.answer(+t.dataset.acc,true,mine.points||0).catch(()=>null);if(r==='ok')openBattle(+t.dataset.acc);else{toast(r==='diamonds'?'You need 💎 1 to battle. Play a chess game to earn one!':'This invitation has expired.');loadLobby()}}
@@ -307,7 +307,7 @@ function finish(){
  if(ws){$('f'+ls_).innerHTML=fighterSVG(nameOf(ls_),'ko');$('f'+ls_).classList.add('ko');$('f'+ws).classList.add('win')}
  const iWon=win===myId;SND.music(false);if(!finish.done||finish.done!==B.id){finish.done=B.id;setTimeout(()=>iWon?SND.win():SND.lose(),250)}
  msg(iWon?'🏆 YOU WIN! '+esc(nameOf(ws).name)+' is the champion!':ws?'💪 '+esc(nameOf(ws).name)+' wins this time. Buy armour and try again!':'Battle over');
- acts('<button class="btn gold" data-act="again">⚔️ Rematch</button><button class="btn ghost" data-act="leave">Back to the arena</button>'+(iWon?'':'<a class="btn ghost" href="pet.html">🛍️ Make my buddy stronger</a>'));
+ acts('<button class="btn gold" data-act="again">⚔️ Rematch</button><button class="btn ghost" data-act="leave">Back to the arena</button>'+(iWon?'':'<a class="btn ghost" href="pet.html">🛍️ Make my character stronger</a>'));
  if(iWon)confetti();
 }
 function confetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.textContent=['🎉','⭐','✨','🏆'][i%4];c.style.cssText='position:fixed;z-index:60;left:'+(Math.random()*100)+'vw;top:-40px;font-size:'+(20+Math.random()*24)+'px;transition:transform '+(1.6+Math.random()*1.4)+'s ease-in,opacity 3s;pointer-events:none';document.body.appendChild(c);requestAnimationFrame(()=>{c.style.transform='translateY('+(window.innerHeight+80)+'px) rotate('+(Math.random()*720-360)+'deg)'});setTimeout(()=>c.remove(),3400)}}
@@ -317,6 +317,6 @@ loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
 </script>
-<script src="coin.js?v=202612291949"></script>
+<script src="coin.js?v=202612292009"></script>
 </body>
 </html>
