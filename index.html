@@ -437,7 +437,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
  animation:budSpin 3.2s linear infinite}
 .sta.buddy .ico{background:var(--bud)}
-.sta.buddy .sFoot i,.sta.buddy .bar i{background:var(--bud)}
+.sta.buddy .budBar i{background:var(--bud)}
 .sta.buddy .budPet{background:radial-gradient(circle at 50% 45%,#fff,var(--budS) 85%)}
 .sta.buddy:hover{transform:translateY(-3px)}
 @keyframes budSpin{to{--budA:360deg}}
@@ -728,18 +728,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291756"></script>
-<script src="puzzles-data.js?v=202612291756"></script><script src="puzzles-extra.js?v=202612291756"></script>
-<script src="famous-data.js?v=202612291756"></script>
-<script src="openings-data.js?v=202612291756"></script>
-<script src="pet.js?v=202612291756"></script>
-<script src="learn-data.js?v=202612291756"></script>
-<script src="tips-data.js?v=202612291756"></script>
-<script src="db.js?v=202612291756"></script>
-<script src="live.js?v=202612291756"></script>
-<script src="share.js?v=202612291756"></script>
-<script src="engine.js?v=202612291756"></script><script src="sf.js?v=202612291756"></script>
-<script src="bot.js?v=202612291756"></script>
+<script src="supabase-config.js?v=202612291758"></script>
+<script src="puzzles-data.js?v=202612291758"></script><script src="puzzles-extra.js?v=202612291758"></script>
+<script src="famous-data.js?v=202612291758"></script>
+<script src="openings-data.js?v=202612291758"></script>
+<script src="pet.js?v=202612291758"></script>
+<script src="learn-data.js?v=202612291758"></script>
+<script src="tips-data.js?v=202612291758"></script>
+<script src="db.js?v=202612291758"></script>
+<script src="live.js?v=202612291758"></script>
+<script src="share.js?v=202612291758"></script>
+<script src="engine.js?v=202612291758"></script><script src="sf.js?v=202612291758"></script>
+<script src="bot.js?v=202612291758"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -916,7 +916,7 @@ function staHTML(s){if(s.html)return '<div class="sta bv">'+s.html+'</div>';
  return (play?'<div class="sta'+cls+'" data-href="play.html"'+sty+'>':'<a class="sta'+cls+'" href="'+s.href+'"'+sty+'>')+
   '<div class="sHead"><span class="ico">'+s.ico+'&#xFE0E;</span><h3>'+s.t+'</h3></div>'+
   '<div class="sBody">'+(s.p?'<p>'+s.p+'</p>':'')+(play?'<span class="plSlide" id="plSlide" aria-live="polite"></span>':'')+(s.extra||'')+'</div>'+
-  '<div class="sFoot">'+(s.pc<0?'':'<span class="bar"><i style="width:'+s.pc+'%"></i></span>')+'<span class="prog">'+s.prog+'</span>'+(play?'<a class="go" href="play.html">Start →</a>':'<span class="go">Start →</span>')+'</div>'+
+  '<div class="sFoot">'+(s.pc<0?'':'<span class="bar"><i style="width:'+s.pc+'%"></i></span>')+'<span class="prog">'+s.prog+'</span></div>'+
   (play?'</div>':'</a>')}
 function renderAll(){renderHero();renderDash();renderBoard();renderOnline();renderPlaySlide();renderTour()}
 // ---- "Online now" panel: everyone seen in the last 60 seconds; tap a name to challenge ----
@@ -1171,7 +1171,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291756"></script>
-<script src="coin.js?v=202612291756"></script>
+<script src="arena-invite.js?v=202612291758"></script>
+<script src="coin.js?v=202612291758"></script>
 </body>
 </html>
