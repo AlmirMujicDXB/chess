@@ -128,20 +128,20 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
  <h1 id="ttl">🐾 My character</h1>
  <script>try{var _n=localStorage.getItem("cc_student");if(_n)document.getElementById("ttl").textContent="🐾 "+_n+"\u2019s character"}catch(e){}</script>
- <p>Your character is <b>you</b> on the whole site! Earn 🪙 coins with lessons and puzzles, then dress up, train in the gym and get stronger for ⚔️ battles. Spending coins never lowers your leaderboard points.</p>
+ <p>Dress up your character, train in the gym and get ready for ⚔️ battles! Earn 🪙 coins with lessons and puzzles. Spending coins never lowers your leaderboard points.</p>
 </header>
 <div class="wrap" id="app"><div class="ldCard"><div class="ldPic"></div><div class="ldTx"><i style="width:55%"></i><i style="width:35%"></i><i style="width:80%"></i><i style="width:70%"></i><i style="width:75%"></i></div></div><p class="ldMsg">🎨 Getting your character ready…</p></div>
 
 <dialog id="pick"><div class="dlg">
  <h3>Choose your character!</h3>
- <p class="small" style="margin:0">Pick the character that will be <b>you</b> on the whole site. It has your name, and you can change it any time.</p>
+ <p class="small" style="margin:0">Pick your favourite! It shows up next to your name all over the club, and you can change it any time.</p>
  <div class="chars" id="pickChars"></div>
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612292009"></script>
-<script src="db.js?v=202612292009"></script>
-<script src="pet.js?v=202612292009"></script>
+<script src="supabase-config.js?v=202612292016"></script>
+<script src="db.js?v=202612292016"></script>
+<script src="pet.js?v=202612292016"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -276,7 +276,7 @@ async function load(){
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612292009"></script>
-<script src="coin.js?v=202612292009"></script>
+<script src="arena-invite.js?v=202612292016"></script>
+<script src="coin.js?v=202612292016"></script>
 </body>
 </html>

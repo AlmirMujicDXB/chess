@@ -124,7 +124,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 <header>
  <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
  <h1>⚔️ Battle Arena</h1>
- <p>Your character is <b>you</b>! Battle friends who are online: roll the dice, hit hard and block with your shield. Weapons give ⚔️ Attack, hats, glasses, necklaces and capes give 🛡️ Defence, and the Training Gym makes you stronger forever.</p>
+ <p>Who is the strongest in the club? Challenge a friend who is online, roll the dice and battle! Weapons give ⚔️ Attack, hats, glasses, necklaces and capes give 🛡️ Defence, and the Training Gym makes your character stronger forever.</p>
 </header>
 <div class="wrap" id="app"><p class="small">Loading the arena…</p></div>
 
@@ -147,10 +147,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612292009"></script>
-<script src="db.js?v=202612292009"></script>
-<script src="arena-sound.js?v=202612292009"></script>
-<script src="pet.js?v=202612292009"></script>
+<script src="supabase-config.js?v=202612292016"></script>
+<script src="db.js?v=202612292016"></script>
+<script src="arena-sound.js?v=202612292016"></script>
+<script src="pet.js?v=202612292016"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -317,6 +317,6 @@ loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
 </script>
-<script src="coin.js?v=202612292009"></script>
+<script src="coin.js?v=202612292016"></script>
 </body>
 </html>
