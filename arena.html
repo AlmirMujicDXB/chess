@@ -25,7 +25,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 .me h3{margin:0;font-size:26px;font-weight:900}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px;background:#f2f5f2}
-.st.a{background:#fde8e8;color:#b3261e}.st.d{background:#e3ecfb;color:#1f4e9e}.st.h{background:#e3f6ea;color:#16794a}.st.w{background:#fff3c4;color:#7a5200}
+.st.a{background:#fde8e8;color:#b3261e}.st.d{background:#e3ecfb;color:#1f4e9e}.st.h{background:#fde4ec;color:#c2185b}.st.w{background:#fff3c4;color:#7a5200}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:inherit;min-height:44px}
 .btn.gold{background:var(--gold);color:#1b1300}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line)}.btn.green{background:var(--green);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
@@ -48,9 +48,9 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 .side{display:grid;gap:4px}.side.r{text-align:right}
 .side .nm{font-weight:900;font-size:clamp(16px,2.6vw,22px)}
 .bar{height:18px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#2fd17a,#a6f05a);transition:width .6s ease}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#ff5d8f,#ff9eb8);transition:width .6s ease}
 .side.r .bar i{left:auto;right:0}
-.bar i.low{background:linear-gradient(90deg,#ff5d5d,#ffb347)}
+.bar i.low{background:linear-gradient(90deg,#c0392b,#ff6b5d);animation:lowP .8s ease-in-out infinite}@keyframes lowP{50%{opacity:.55}}
 .side .hpT{font-size:13px;font-weight:800;opacity:.9}
 .side .sts{display:flex;gap:6px;flex-wrap:wrap}.side.r .sts{justify-content:flex-end}
 .side .sts span{background:rgba(255,255,255,.14);border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px}
@@ -124,10 +124,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291617"></script>
-<script src="db.js?v=202612291617"></script>
-<script src="arena-sound.js?v=202612291617"></script>
-<script src="pet.js?v=202612291617"></script>
+<script src="supabase-config.js?v=202612291618"></script>
+<script src="db.js?v=202612291618"></script>
+<script src="arena-sound.js?v=202612291618"></script>
+<script src="pet.js?v=202612291618"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -146,13 +146,13 @@ function renderLobby(){
  if(!me){$('app').innerHTML='<div class="card"><h3>Log in first</h3><p>Go back to the homepage and log in, then come back to the arena.</p><a class="btn gold" href="index.html">Go to login</a></div>';return}
  const mine=players.find(p=>CC.idOf(p.name)===myId)||{name:me,points:0};const s=statsOf(mine),rec=record(myId);
  let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.pet_name||mine.name)+' <span class="small">('+esc(mine.name)+')</span></h3>'+
-  '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">⚡ Energy '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
+  '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Life '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
   '<p class="small" style="margin:4px 0 10px">Want a stronger buddy? Buy items in the shop or train it in the Training Gym.</p><a class="btn gold" href="pet.html">🛍️ Shop &amp; 💪 Gym</a></div></div>';
  invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (🪙 50 each · winner takes 🪙 100)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
- h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy runs out of ⚡ energy.</div><div><b>🪙 Coins</b>A battle costs 🪙 50 from each player. The winner takes all 🪙 100!</div></div>';
+ h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>🪙 Coins</b>A battle costs 🪙 50 from each player. The winner takes all 🪙 100!</div></div>';
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
  h+='<h2>Choose your opponent</h2><div class="opps">'+others.map(p=>{const st=statsOf(p),on=online(p),id=CC.idOf(p.name);
-  return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ⚡ '+st.en+'</div></div>'+
+  return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ❤️ '+st.en+'</div></div>'+
    '<div class="row">'+(on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 🪙50</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
   '<p class="small">🟢 You can battle only players who are online right now. They get your challenge on whatever page they are on, and the battle starts when they tap Fight! ♟ Chess works with anyone.</p>';
  const tally={};results.forEach(r=>{tally[r.winner]=(tally[r.winner]||0)+1});
@@ -200,7 +200,7 @@ function msg(t){$('msg').innerHTML=t}
 function acts(h){$('acts').innerHTML=h}
 function die(n,col){const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];return '<div class="die '+col+'">'+Array.from({length:9},(_,i)=>'<i style="visibility:'+(pips.includes(i)?'visible':'hidden')+'"></i>').join('')+'</div>'}
 function sideHTML(s,hp){const st=nameOf(s),mx=+st.hp||1,pct=Math.max(0,hp/mx*100);
- return '<div class="nm">'+esc(st.name||'')+'</div><div class="bar"><i class="'+(pct<30?'low':'')+'" style="width:'+pct+'%"></i></div><div class="hpT">⚡ '+hp+' / '+mx+' energy</div><div class="sts"><span>⚔️ '+st.atk+'</span><span>🛡️ '+st.def+'</span></div>'}
+ return '<div class="nm">'+esc(st.name||'')+'</div><div class="bar"><i class="'+(pct<30?'low':'')+'" style="width:'+pct+'%"></i></div><div class="hpT">❤️ '+hp+' / '+mx+' life</div><div class="sts"><span>⚔️ '+st.atk+'</span><span>🛡️ '+st.def+'</span></div>'}
 function setHP(ha,hb){$('sA').innerHTML=sideHTML('A',ha);$('sB').innerHTML=sideHTML('B',hb)}
 function fighterSVG(st,mood){return P.svg({char:st.char||'pawn',color:st.color||'green',equip:Object.fromEntries(Object.entries(st.equip||{}).filter(([k])=>!['bg','ride','home'].includes(k))),mood:mood||'happy',bg:false})}
 async function openBattle(id){
@@ -263,7 +263,7 @@ async function animate(e){
  fd.classList.remove('hit');void fd.offsetWidth;fd.classList.add('hit');
  const big=e.dmg>=40;const d=document.createElement('div');d.className='dmg';d.textContent='-'+e.dmg+(big?'!':'');d.style.left=(r.left-fl.left+r.width*.35)+'px';d.style.top=(r.top-fl.top)+'px';$('floor').appendChild(d);setTimeout(()=>d.remove(),1300);
  setHP(e.ha,e.hb);
- msg(big?'💥 BIG HIT! '+esc(sd.name)+' loses '+e.dmg+' energy!':'💥 '+esc(sd.name)+' loses '+e.dmg+' energy!');
+ msg(big?'💥 BIG HIT! '+esc(sd.name)+' loses '+e.dmg+' ❤️ life!':'💥 '+esc(sd.name)+' loses '+e.dmg+' ❤️ life!');
  await wait(250);fa.style.transform='';await wait(900);
 }
 function finish(){

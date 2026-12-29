@@ -436,11 +436,11 @@
     }
     return z;
   };
-  // Training Gym: 20 levels each; Power +4 Attack, Armour +4 Defence, Stamina +25 Energy per level
+  // Training Gym: 20 levels each; Power +4 Attack, Armour +4 Defence, Heart training +25 Life per level
   const TRAIN = [
     { id: 'atk', name: 'Power training', short: 'Attack', ico: '⚔️', gym: '🥊', per: 4, col: '#e5484d', tip: 'Hit harder in battles!' },
     { id: 'def', name: 'Armour training', short: 'Defence', ico: '🛡️', gym: '🧱', per: 4, col: '#3d7be0', tip: 'Block more of every hit!' },
-    { id: 'en', name: 'Stamina training', short: 'Energy', ico: '⚡', gym: '🏃', per: 25, col: '#2f9e63', tip: 'Last longer in battles!' }
+    { id: 'en', name: 'Heart training', short: 'Life', ico: '❤️', gym: '💖', per: 25, col: '#e8436f', tip: 'More hearts: last longer in battles!' }
   ], TRAIN_MAX = 20;
   const trainCost = l => Math.round(150 * Math.pow(l + 1, 1.6) / 50) * 50;
   const stats = (equip, lv, train) => {

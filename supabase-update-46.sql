@@ -2,7 +2,7 @@
 -- Every item gives power (v = ln(price/50 + 1)):
 --   hand: Attack 4v+3 | head, eyes, neck, back: Defence 3v+2 | magic (aura): Attack 2v+2 and Defence 2v+2
 --   places (bg): Energy 10v+10 | rides: Attack 1.5v+1 and Energy 8v+8 | homes: Defence 1.5v+1 and Energy 14v+15
--- Training Gym: buy levels 0-20 of Power (+4 Attack), Armour (+4 Defence) and Stamina (+25 Energy) with coins.
+-- Training Gym: buy levels 0-20 of Power (+4 Attack), Armour (+4 Defence) and Heart (+25 Life; shown as Life since 29 Dec) with coins.
 --   Cost of the next level = 150 x (level+1)^1.6, rounded to 50. Coins spent go into pet_spent (points never go down).
 -- Base: Attack 12, Defence 8, Energy 200 + 3 x buddy level.
 alter table players add column if not exists pet_train jsonb not null default '{}'::jsonb;

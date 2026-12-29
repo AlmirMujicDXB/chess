@@ -94,7 +94,7 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
 .sRow{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:8px;font-weight:800;font-size:14px}
 .sBar{height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}.sBar i{display:block;height:100%;border-radius:999px;transition:width .6s}
 .sV{text-align:right;font-size:16px}
-.pw .e{background:#e3f6ea;color:#16794a}
+.pw .e{background:#fde4ec;color:#c2185b}
 .tryCh{display:inline-flex;gap:6px;margin-left:8px;font-size:13px}.tryCh span{border-radius:999px;padding:1px 8px}
 .gives{margin:0 0 10px;font-weight:800;color:var(--green)}
 .it{position:relative}.rar{align-self:center;display:inline-block;font-size:11px;font-weight:900;border-radius:999px;padding:1px 9px;color:#fff;letter-spacing:.03em;margin-top:-2px}
@@ -131,9 +131,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612291617"></script>
-<script src="db.js?v=202612291617"></script>
-<script src="pet.js?v=202612291617"></script>
+<script src="supabase-config.js?v=202612291618"></script>
+<script src="db.js?v=202612291618"></script>
+<script src="pet.js?v=202612291618"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,8 +157,8 @@ const buddy=(o={})=>P.svg(Object.assign({char:S.char,color:S.color,equip:S.equip
 const ST=()=>P.stats(S.equip,lv(),S.train);
 const CAP={atk:160,def:220,en:1400};
 function statBars(x){const row=(k,ico,name,col)=>'<div class="sRow"><span class="sNm">'+ico+' '+name+'</span><span class="sBar"><i style="width:'+Math.min(100,x[k]/CAP[k]*100)+'%;background:'+col+'"></i></span><b class="sV">'+x[k]+'</b></div>';
- return '<div class="sBox"><div class="sPow">💥 Power <b>'+x.power+'</b><a href="arena.html">⚔️ Battle Arena →</a></div>'+row('atk','⚔️','Attack','#e5484d')+row('def','🛡️','Defence','#3d7be0')+row('en','⚡','Energy','#2f9e63')+'</div>'}
-function statChips(it){const x=P.itemStat(it);return '<span class="pw">'+(x.atk?'<b class="a">⚔️ +'+x.atk+'</b>':'')+(x.def?'<b class="d">🛡️ +'+x.def+'</b>':'')+(x.en?'<b class="e">⚡ +'+x.en+'</b>':'')+'</span>'}
+ return '<div class="sBox"><div class="sPow">💥 Power <b>'+x.power+'</b><a href="arena.html">⚔️ Battle Arena →</a></div>'+row('atk','⚔️','Attack','#e5484d')+row('def','🛡️','Defence','#3d7be0')+row('en','❤️','Life','#e8436f')+'</div>'}
+function statChips(it){const x=P.itemStat(it);return '<span class="pw">'+(x.atk?'<b class="a">⚔️ +'+x.atk+'</b>':'')+(x.def?'<b class="d">🛡️ +'+x.def+'</b>':'')+(x.en?'<b class="e">❤️ +'+x.en+'</b>':'')+'</span>'}
 function pop(t,col){const big=$('big');if(!big)return;const r=big.getBoundingClientRect(),d=document.createElement('div');d.className='statPop';d.innerHTML=t;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+window.scrollY+r.height*.35)+'px';d.style.color=col||'#ffd451';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
 function state(it){const own=S.items.includes(it.id),wear=S.equip[it.slot]===it.id;
  if(own)return {own,wear,label:wear?'Wearing':'Owned ✓'};
@@ -172,7 +172,7 @@ function render(){
  $('ttl').textContent='🐾 '+me+'\u2019s Chess Buddy';
  const view=S.tryOn?outfit({[S.tryOn.slot]:S.tryOn.id}):S.equip,hasBg=!!view.bg;
  let h='<div class="hero"><div class="stage'+(hasBg?' bgon':'')+'"><span class="lvlTag">Level '+L+'</span>'+(S.flag?'<span class="flagTag">'+P.flagImg(S.flag,'flagTI')+'</span>':'')+'<span id="big">'+buddy({equip:view,mood:S.tryOn?'happy':mood,anim:true,scene:true})+'</span>';
- if(S.tryOn){const it=S.tryOn,st=state(it),a=ST(),b=P.stats(outfit({[it.slot]:it.id}),L,S.train),dd=k=>b[k]-a[k],ch=[['atk','⚔️'],['def','🛡️'],['en','⚡']].filter(([k])=>dd(k)).map(([k,i])=>'<span class="'+(dd(k)>0?'up':'dn')+'">'+i+' '+(dd(k)>0?'+':'')+dd(k)+'</span>').join(' ');h+='<div class="try"><b>👀 '+esc(it.name)+(ch?'<small class="tryCh">'+ch+'</small>':'')+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
+ if(S.tryOn){const it=S.tryOn,st=state(it),a=ST(),b=P.stats(outfit({[it.slot]:it.id}),L,S.train),dd=k=>b[k]-a[k],ch=[['atk','⚔️'],['def','🛡️'],['en','❤️']].filter(([k])=>dd(k)).map(([k,i])=>'<span class="'+(dd(k)>0?'up':'dn')+'">'+i+' '+(dd(k)>0?'+':'')+dd(k)+'</span>').join(' ');h+='<div class="try"><b>👀 '+esc(it.name)+(ch?'<small class="tryCh">'+ch+'</small>':'')+'</b>'+(st.buy?'<button class="buy" id="tBuy" type="button">Buy for 🪙 '+fmtP(it.price)+'</button>':st.own?'<button class="buy" id="tWear" type="button">Wear it</button>':'<span class="small" style="color:#ffd451">'+(st.lock?'Unlocks at level '+it.lvl:'You need 🪙 '+fmtP(it.price-coinsLeft())+' more')+'</span>')+'<button class="stop" id="tStop" type="button" aria-label="Stop trying on">✕</button></div>'}
  h+='</div><div class="info"><h2>'+esc(nm)+' <button class="edit" type="button" id="editB">✏️ Edit character</button></h2><div class="sub">'+esc(ch.name)+' · Level '+L+' of '+P.MAX+'</div>'+statBars(ST())+
   '<div class="coins"><span class="c">🪙</span><span><b>'+fmt(coinsLeft())+'</b><small>coins to spend · '+fmt(S.pts)+' earned in total</small></span></div>'+
   '<div class="xpbar"><i style="width:'+(L>=P.MAX?100:nx.have/nx.need*100)+'%"></i><b>'+(L>=P.MAX?'MAX LEVEL 🏆':nx.left+' points to level '+(L+1)+' (unlocks new items!)')+'</b></div>'+
@@ -180,7 +180,7 @@ function render(){
   '<div class="small">Earn more coins:</div><div class="earn">'+[['puzzles.html','🧩 Puzzles'],['learn.html','📚 Lessons'],['openings.html','📖 Openings'],['play.html','⚔️ Play'],['train.html','🎯 Practice'],['famous.html','👑 Famous games']].map(([u,t])=>'<a href="'+u+'">'+t+'</a>').join('')+'</div></div></div>';
  h+='<div class="tabs">'+[['shop','🛍️ Shop'],['gym','💪 Training Gym'],['ward','👕 My wardrobe ('+S.items.length+')'],['char','🐾 Characters'],['flag','🏳️ Flag']].map(([k,t])=>'<button type="button" data-tab="'+k+'" class="'+(S.tab===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
  if(S.tab==='shop'){
-  const GIVES={hand:'🗡️ Hand items give ⚔️ Attack',head:'🎩 Hats give 🛡️ Defence',eyes:'🕶️ Glasses give 🛡️ Defence',neck:'🎀 Neck items give 🛡️ Defence',back:'🪽 Back items give 🛡️ Defence',aura:'✨ Magic gives ⚔️ Attack and 🛡️ Defence',bg:'🏝️ Places give ⚡ Energy',ride:'🛴 Rides give ⚔️ Attack and ⚡ Energy',home:'🏠 Homes give 🛡️ Defence and lots of ⚡ Energy'};
+  const GIVES={hand:'🗡️ Hand items give ⚔️ Attack',head:'🎩 Hats give 🛡️ Defence',eyes:'🕶️ Glasses give 🛡️ Defence',neck:'🎀 Neck items give 🛡️ Defence',back:'🪽 Back items give 🛡️ Defence',aura:'✨ Magic gives ⚔️ Attack and 🛡️ Defence',bg:'🏝️ Places give ❤️ Life',ride:'🛴 Rides give ⚔️ Attack and ❤️ Life',home:'🏠 Homes give 🛡️ Defence and lots of ❤️ Life'};
   h+='<div class="cats">'+P.SLOTS.map(s=>'<button type="button" data-cat="'+s.id+'" class="'+(S.cat===s.id?'on':'')+'">'+s.ico+' '+s.name+'</button>').join('')+'</div><p class="gives">'+(GIVES[S.cat]||'')+'. The rarer the item, the stronger it is!</p><div class="grid">'+
    P.ITEMS.filter(i=>i.slot===S.cat&&(!i.only||S.items.includes(i.id))).map(it=>{const st=state(it);return '<button type="button" class="it rar-'+P.rarity(it).id+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
     buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="rar">'+P.rarity(it).name+'</span><span class="nm">'+esc(it.name)+'</span>'+statChips(it)+'<span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
@@ -224,7 +224,7 @@ async function buy(it){
  let r;try{r=await CC.petBuy(me,it.id,S.pts)}catch(e){r={error:'net'}}
  if(!r||r.error){toast(r&&r.error==='coins'?'Not enough coins yet.':r&&r.error==='level'?'Reach level '+it.lvl+' first!':'Could not buy right now. Try again.');return}
  S.spent=r.spent;S.items=r.items;S.equip[it.slot]=it.id;S.tryOn=null;render();confetti();toast('🎉 You bought '+it.name+'!');save({equip:S.equip});
- {const x=P.itemStat(it);[['atk','⚔️','#e5484d'],['def','🛡️','#3d7be0'],['en','⚡','#2f9e63']].filter(([k])=>x[k]).forEach(([k,i,c],n)=>setTimeout(()=>pop(i+' +'+x[k],c),300+n*450))}
+ {const x=P.itemStat(it);[['atk','⚔️','#e5484d'],['def','🛡️','#3d7be0'],['en','❤️','#e8436f']].filter(([k])=>x[k]).forEach(([k,i,c],n)=>setTimeout(()=>pop(i+' +'+x[k],c),300+n*450))}
 }
 
 document.addEventListener('click',e=>{
@@ -268,6 +268,6 @@ async function load(){
 load();
 }
 </script>
-<script src="arena-invite.js?v=202612291617"></script>
+<script src="arena-invite.js?v=202612291618"></script>
 </body>
 </html>

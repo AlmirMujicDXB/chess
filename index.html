@@ -504,7 +504,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .psRow .psT{flex-basis:100%;display:flex;gap:6px}.psMore,.psRule{display:block;font-size:12px;color:var(--mute);margin-top:6px}.psRule{font-weight:800;color:#b3261e}
 .arLink{display:block;margin-top:8px;font-weight:900;font-size:14px;color:#b3261e;cursor:pointer}
 .bStats{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.bStats span{border-radius:999px;padding:3px 9px;font-weight:900;font-size:13px}
-.bStats .p{background:#14211a;color:#ffd451}.bStats .a{background:#fde8e8;color:#b3261e}.bStats .d{background:#e3ecfb;color:#1f4e9e}.bStats .e{background:#e3f6ea;color:#16794a}
+.bStats .p{background:#14211a;color:#ffd451}.bStats .a{background:#fde8e8;color:#b3261e}.bStats .d{background:#e3ecfb;color:#1f4e9e}.bStats .e{background:#fde4ec;color:#c2185b}
 .bBtns{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin-top:6px}
 .bBtns .arB{display:grid;place-items:center;border-radius:999px;padding:8px;font-weight:900;font-size:14px;background:var(--bud);color:#fff;cursor:pointer}
 .bEarn{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px}.bEarn small{font-weight:800;color:var(--mute)}
@@ -635,18 +635,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291617"></script>
-<script src="puzzles-data.js?v=202612291617"></script><script src="puzzles-extra.js?v=202612291617"></script>
-<script src="famous-data.js?v=202612291617"></script>
-<script src="openings-data.js?v=202612291617"></script>
-<script src="pet.js?v=202612291617"></script>
-<script src="learn-data.js?v=202612291617"></script>
-<script src="tips-data.js?v=202612291617"></script>
-<script src="db.js?v=202612291617"></script>
-<script src="live.js?v=202612291617"></script>
-<script src="share.js?v=202612291617"></script>
-<script src="engine.js?v=202612291617"></script><script src="sf.js?v=202612291617"></script>
-<script src="bot.js?v=202612291617"></script>
+<script src="supabase-config.js?v=202612291618"></script>
+<script src="puzzles-data.js?v=202612291618"></script><script src="puzzles-extra.js?v=202612291618"></script>
+<script src="famous-data.js?v=202612291618"></script>
+<script src="openings-data.js?v=202612291618"></script>
+<script src="pet.js?v=202612291618"></script>
+<script src="learn-data.js?v=202612291618"></script>
+<script src="tips-data.js?v=202612291618"></script>
+<script src="db.js?v=202612291618"></script>
+<script src="live.js?v=202612291618"></script>
+<script src="share.js?v=202612291618"></script>
+<script src="engine.js?v=202612291618"></script><script src="sf.js?v=202612291618"></script>
+<script src="bot.js?v=202612291618"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -740,7 +740,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
   (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast),cheap=B.ITEMS.filter(i=>!i.only&&!(pl.pet_items||[]).includes(i.id)&&i.lvl<=lv&&i.price<=coins).length;if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,pl.pet_train);
    return {href:'pet.html',ico:'♙',t:'Chess Buddy',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
     extra:'<span class="bud"><span class="budPet">'+B.svg({char:ch,color:col,equip:eq,mood:md,anim:true,bg:false,scene:true})+'</span><span class="budInfo"><b class="budNm">'+(nm?esc(nm):'🥚 Name your buddy!')+'</b><span class="budSt">'+(pl.pet_flag?B.flagImg(pl.pet_flag,'budFlag')+' ':'')+esc(B.charOf(ch).name)+' · Level '+lv+'</span><span class="budCoin">🪙 '+coins.toLocaleString('en-US')+' coins</span>'+(cheap?'<span class="budNew">🛍️ '+cheap+' item'+(cheap>1?'s':'')+' you can buy</span>':'')+'</span></span>'+
-     '<span class="bStats"><span class="p">💥 '+S.power+'</span><span class="a">⚔️ '+S.atk+'</span><span class="d">🛡️ '+S.def+'</span><span class="e">⚡ '+S.en+'</span></span>'+
+     '<span class="bStats"><span class="p">💥 '+S.power+'</span><span class="a">⚔️ '+S.atk+'</span><span class="d">🛡️ '+S.def+'</span><span class="e">❤️ '+S.en+'</span></span>'+
      '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Training Gym</span></span>'+
      '<span class="bEarn"><small>Earn coins:</small><span data-link="learn.html">🎓 Lessons</span><span data-link="puzzles.html">🧩 Puzzles</span><span data-link="play.html">♟ Play</span></span>',
     prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})()];
@@ -1044,6 +1044,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291617"></script>
+<script src="arena-invite.js?v=202612291618"></script>
 </body>
 </html>
