@@ -594,6 +594,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .fT em{display:block;font-style:normal;font-size:12px;font-weight:700;opacity:.92;line-height:1.25;margin-top:2px}
 .fDots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px;z-index:2}
 .fDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:width .3s}.fDots i.on{width:16px;border-radius:99px;background:#fff}
+.bEarnH{margin-top:auto;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:center}
+.bEarn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eT{display:grid;justify-items:center;text-align:center;gap:2px;border-radius:16px;padding:10px 8px;color:#fff;cursor:pointer;transition:transform .15s}
+.eT:hover{transform:translateY(-2px)}
+.eT.learn{background:linear-gradient(135deg,#2f9e63,#1f6b45);box-shadow:0 5px 0 #0f3d27}
+.eT.play{background:linear-gradient(135deg,#3d7be0,#244c9e);box-shadow:0 5px 0 #17316a}
+.eTi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.2)}
+.eT b{font-size:17px;font-weight:900;line-height:1.1}.eT small{font-size:12px;font-weight:700;opacity:.9}
+.eT em{font-style:normal;font-size:13px;font-weight:900;background:#ffd451;color:#3b2400;border-radius:999px;padding:2px 10px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -717,18 +726,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291742"></script>
-<script src="puzzles-data.js?v=202612291742"></script><script src="puzzles-extra.js?v=202612291742"></script>
-<script src="famous-data.js?v=202612291742"></script>
-<script src="openings-data.js?v=202612291742"></script>
-<script src="pet.js?v=202612291742"></script>
-<script src="learn-data.js?v=202612291742"></script>
-<script src="tips-data.js?v=202612291742"></script>
-<script src="db.js?v=202612291742"></script>
-<script src="live.js?v=202612291742"></script>
-<script src="share.js?v=202612291742"></script>
-<script src="engine.js?v=202612291742"></script><script src="sf.js?v=202612291742"></script>
-<script src="bot.js?v=202612291742"></script>
+<script src="supabase-config.js?v=202612291743"></script>
+<script src="puzzles-data.js?v=202612291743"></script><script src="puzzles-extra.js?v=202612291743"></script>
+<script src="famous-data.js?v=202612291743"></script>
+<script src="openings-data.js?v=202612291743"></script>
+<script src="pet.js?v=202612291743"></script>
+<script src="learn-data.js?v=202612291743"></script>
+<script src="tips-data.js?v=202612291743"></script>
+<script src="db.js?v=202612291743"></script>
+<script src="live.js?v=202612291743"></script>
+<script src="share.js?v=202612291743"></script>
+<script src="engine.js?v=202612291743"></script><script src="sf.js?v=202612291743"></script>
+<script src="bot.js?v=202612291743"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -844,7 +853,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
      '<span class="bPanel"><span class="bPow">💥 Power <b>'+S.power+'</b></span>'+bar('atk','⚔️','Attack','#e5484d',160)+bar('def','🛡️','Defence','#3d7be0',220)+bar('en','❤️','Life','#e8436f',1400)+'</span>'+
      tip+'<span class="bGym" data-link="pet.html?tab=gym">'+gymLv+'</span>'+
      '<span class="bBtns"><span class="arB" data-link="pet.html">🛍️ Shop</span><span class="arB" data-link="pet.html?tab=gym">💪 Gym</span><span class="arB alt" data-link="arena.html">⚔️ Arena</span></span>'+
-     '<span class="bEarn"><small>Earn 🪙:</small><span data-link="learn.html">🎓 Lessons</span><span data-link="puzzles.html">🧩 Puzzles</span><span data-link="play.html">♟ Play</span></span>',
+     '<span class="bEarnH">Get more 🪙 coins and 💎 diamonds</span><span class="bEarn2"><span class="eT learn" data-link="learn.html" role="link" tabindex="0"><span class="eTi">🎓</span><b>Learn</b><small>Lessons &amp; puzzles</small><em>🪙 coins</em></span><span class="eT play" data-link="play.html" role="link" tabindex="0"><span class="eTi">♟</span><b>Play</b><small>Chess games</small><em>💎 + 🪙</em></span></span>',
     prog:lv>=B.MAX?'MAX LEVEL! 🏆':nx.left+' points to level '+(lv+1),pc:lv>=B.MAX?100:nx.have/nx.need*100}})()];
  $('stations').innerHTML=st.map(staHTML).join('');
 }
@@ -1159,6 +1168,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291742"></script>
+<script src="arena-invite.js?v=202612291743"></script>
 </body>
 </html>
