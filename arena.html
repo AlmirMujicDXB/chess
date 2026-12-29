@@ -95,6 +95,29 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 .sndBtn{position:absolute;right:12px;top:12px;z-index:8;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14211a;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;z-index:80;display:none}
 @media (max-width:560px){.me{grid-template-columns:1fr;justify-items:center;text-align:center}.me .stats{justify-content:center}.fighter{width:44%}.floor{min-height:300px}}
+.oH{display:flex;align-items:center;gap:10px}
+.oCnt{font:900 14px Inter,sans-serif;background:#1f9e55;color:#fff;border-radius:999px;padding:3px 10px}.oCnt.g{background:#9aa8a0}
+.op.on{border:2px solid #7fd6a2;background:linear-gradient(170deg,#fff 55%,#eafaf0);box-shadow:0 0 0 4px rgba(46,190,110,.12),0 8px 22px rgba(20,60,40,.10);animation:opGlow 2.4s ease-in-out infinite}
+@keyframes opGlow{50%{box-shadow:0 0 0 7px rgba(46,190,110,.07),0 10px 26px rgba(20,60,40,.14)}}
+.oInfo{min-width:0}.oInfo .nm{font-size:19px}
+.oLive{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#1f9e55;margin:2px 0 6px}.oLive.r{color:#7a4fc0}
+.oLive .dot{width:9px;height:9px;border-radius:50%;background:#2ebe6e;box-shadow:0 0 0 0 rgba(46,190,110,.6);animation:dotP 1.6s infinite}
+@keyframes dotP{70%{box-shadow:0 0 0 8px rgba(46,190,110,0)}100%{box-shadow:0 0 0 0 rgba(46,190,110,0)}}
+.oChips{display:flex;flex-wrap:wrap;gap:4px}.oc{font-size:12px;font-weight:900;border-radius:999px;padding:2px 8px}
+.oc.a{background:#fdecec;color:#c0392b}.oc.d{background:#e8f0fd;color:#2a5bb0}.oc.h{background:#fde9ef;color:#c42d5a}
+.oMatch{grid-column:1/-1;background:#f6f8f7;border-radius:12px;padding:8px 10px}
+.omT{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center}.omT span{font-size:12px;font-weight:800;color:var(--mute,#667);white-space:nowrap}
+.omBar{height:8px;border-radius:9px;background:#e1e6e3;margin-top:6px;overflow:hidden}.omBar span{display:block;height:100%;border-radius:9px}
+.op.ready{border:2px solid #e3d6fb;background:linear-gradient(170deg,#fff 55%,#f6f0ff)}
+.op .row.one{grid-template-columns:1fr}
+.oEmpty{display:flex;gap:14px;align-items:center;background:#fff;border:2px dashed #cfe3d7;border-radius:18px;padding:16px 18px}.oEmpty>span{font-size:40px}.oEmpty b{display:block;font-size:16px;margin-bottom:2px}.oEmpty div{font-size:14px;color:var(--mute,#667)}
+.offs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.of{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;opacity:.72;filter:saturate(.6);border:1px solid #e3e9e5}
+.of b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.of span{font-size:11.5px;font-weight:700;color:var(--mute,#667)}.of>div{min-width:0}
+.opps.o2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.o2 .row .btn{white-space:nowrap;padding:11px 10px}
+.of span{display:block}
+.of{padding:9px 12px}
 </style>
 </head>
 <body>
@@ -124,10 +147,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291938"></script>
-<script src="db.js?v=202612291938"></script>
-<script src="arena-sound.js?v=202612291938"></script>
-<script src="pet.js?v=202612291938"></script>
+<script src="supabase-config.js?v=202612291943"></script>
+<script src="db.js?v=202612291943"></script>
+<script src="arena-sound.js?v=202612291943"></script>
+<script src="pet.js?v=202612291943"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -152,10 +175,21 @@ function renderLobby(){
  h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>💎 Diamonds</b>Each battle costs 💎 1 from each player. Earn 💎 1 for every ♟ chess game you play!</div></div>';
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
  if(dia===0)h+='<div class="inv" style="animation:none;background:#e3f2fd;border-color:#6aaef0"><b style="flex:1">💎 You have no diamonds yet. Every chess game you play gives you 💎 1, then you can battle!</b><a class="btn green" href="play.html">♟ Play chess</a></div>';
- h+='<h2>Choose your opponent</h2><div class="opps">'+others.map(p=>{const st=statsOf(p),on=online(p),id=CC.idOf(p.name);
-  return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ❤️ '+st.en+'</div></div>'+
-   '<div class="row">'+(on&&dia===0?'<button class="btn ghost" disabled title="You need 1 diamond">💎 Need 1</button>':on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 💎1</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
-  '<p class="small">🟢 You can battle only players who are online right now. They get your challenge on whatever page they are on, and the battle starts when they tap Fight! ♟ Chess works with anyone.</p>';
+ const ago=t=>{if(!t)return 'a while ago';const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'};
+ const onl=others.filter(p=>online(p)),ready=others.filter(p=>!online(p)&&bots.has(CC.idOf(p.name))),off=others.filter(p=>!online(p)&&!bots.has(CC.idOf(p.name))).sort((a,b)=>Date.parse(b.last_seen||0)-Date.parse(a.last_seen||0));
+ const chips=st=>'<div class="oChips"><span class="oc a">⚔️ '+st.atk+'</span><span class="oc d">🛡️ '+st.def+'</span><span class="oc h">❤️ '+st.en+'</span></div>';
+ const match=st=>{const r=s.power/Math.max(1,st.power),pc=Math.round(100*r/(1+r));const [t,c]=r>1.25?['💪 You are stronger!','#1f9e55']:r>0.8?['⚖️ Fair fight!','#e3a72f']:['🔥 Tough one. Can you win?','#e5484d'];
+   return '<div class="oMatch"><div class="omT"><b style="color:'+c+'">'+t+'</b><span>💥 '+s.power+' vs '+st.power+'</span></div><div class="omBar"><span style="width:'+pc+'%;background:'+c+'"></span></div></div>'};
+ h+='<h2 class="oH">🟢 Online now <span class="oCnt">'+onl.length+'</span></h2>';
+ if(onl.length)h+='<div class="opps o2">'+onl.map(p=>{const st=statsOf(p),id=CC.idOf(p.name);
+   return '<div class="op on">'+P.avatar(p,{size:72})+'<div class="oInfo"><div class="nm">'+esc(p.name)+'</div><div class="oLive"><span class="dot"></span>Online now</div>'+chips(st)+'</div>'+match(st)+
+    '<div class="row">'+(dia===0?'<button class="btn ghost" disabled>💎 Need 1 diamond</button>':'<button class="btn red" data-fight="'+esc(id)+'">⚔️ Battle · 💎1</button>')+'<a class="btn green" href="play.html?vs='+encodeURIComponent(id)+'">♟ Play chess</a></div></div>'}).join('')+'</div>';
+ else h+='<div class="oEmpty"><span>🦉</span><div><b>Nobody is online right now</b>Ask a friend to open the club. When they come online, they pop up here with a ⚔️ Battle button!</div></div>';
+ if(ready.length)h+='<h2 class="oH">♟ Ready for chess any time</h2><div class="opps o2">'+ready.map(p=>{const st=statsOf(p),id=CC.idOf(p.name);
+   return '<div class="op ready">'+P.avatar(p,{size:56})+'<div class="oInfo"><div class="nm">'+esc(p.name)+'</div><div class="oLive r">♟ Always up for a game</div>'+chips(st)+'</div><div class="row one"><a class="btn green" href="play.html?vs='+encodeURIComponent(id)+'">♟ Play chess</a></div></div>'}).join('')+'</div>';
+ if(off.length)h+='<h2 class="oH">😴 Offline <span class="oCnt g">'+off.length+'</span></h2><p class="small" style="margin:-4px 0 10px">They jump up to “Online now” as soon as they open the club.</p><div class="offs">'+off.map(p=>{const st=statsOf(p);
+   return '<div class="of">'+P.avatar(p,{size:44})+'<div><b>'+esc(p.name)+'</b><span>💥 Power '+st.power+'</span><span>🕒 '+ago(p.last_seen)+'</span></div></div>'}).join('')+'</div>';
+ h+='<p class="small" style="margin-top:14px">💡 Battles need both players online: your friend gets the challenge on any page and taps Fight! to start.</p>';
  const tally={};results.forEach(r=>{tally[r.winner]=(tally[r.winner]||0)+1});
  const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,10);
  if(top.length)h+='<h2>🏆 Arena champions</h2><div class="champs">'+top.map(([id,n],i)=>{const p=players.find(x=>CC.idOf(x.name)===id);if(!p)return'';return '<div class="ch"><span class="rk">'+(['🥇','🥈','🥉'][i]||i+1)+'</span>'+P.avatar(p,{size:40})+'<b>'+esc(p.name)+'</b><span class="st w">'+n+' wins</span></div>'}).join('')+'</div>';
@@ -283,6 +317,6 @@ loadLobby();setInterval(()=>{if(!B)loadLobby();else if(B.status==='invite'){}},5
 // open a battle from a link (arena.html?battle=12)
 const qs=new URLSearchParams(location.search),qb=+qs.get('battle'),qi=+qs.get('invite');if(qb)openBattle(qb);else if(qi)CC.listPlayers().then(ps=>{players=ps;waitInvite(qi,qs.get('opp')||'')}).catch(()=>waitInvite(qi,qs.get('opp')||''));
 </script>
-<script src="coin.js?v=202612291938"></script>
+<script src="coin.js?v=202612291943"></script>
 </body>
 </html>
