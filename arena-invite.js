@@ -18,9 +18,15 @@
     seen.add(v.id);
     const who = (v.sa && v.sa.name) || v.a;
     const d = document.createElement('div'); d.className = 'arInv';
-    d.innerHTML = '<b>⚔️ ' + esc(who) + ' challenges you to a buddy battle!</b><button class="y">Fight!</button><button class="n">No thanks</button>';
-    d.querySelector('.y').onclick = async () => { d.remove(); const ok = await CC.arena.answer(v.id, true).catch(() => false); if (ok) location.href = 'arena.html?battle=' + v.id; };
-    d.querySelector('.n').onclick = () => { d.remove(); CC.arena.answer(v.id, false).catch(() => 0); };
+    d.innerHTML = '<b>⚔️ ' + esc(who) + ' challenges you to a buddy battle! <small style="display:block;font-size:13px;opacity:.9">🪙 50 each · winner takes 🪙 100</small></b><button class="y">Fight!</button><button class="n">No thanks</button>';
+    d.querySelector('.y').onclick = async () => {
+      let pts = 0; try { const ps = await CC.listPlayers(); const m = ps.find(p => CC.idOf(p.name) === CC.idOf(me)); pts = m ? m.points : 0; } catch (e) {}
+      const r = await CC.arena.answer(v.id, true, pts).catch(() => null);
+      if (r === 'ok') { location.href = 'arena.html?battle=' + v.id; return; }
+      d.querySelector('b').textContent = r === 'coins' ? '🪙 You need 50 coins to battle. Solve puzzles to earn more!' : '⏰ This challenge has expired.';
+      d.querySelector('.y').remove(); d.querySelector('.n').textContent = 'OK'; d.querySelector('.n').onclick = () => d.remove();
+    };
+    d.querySelector('.n').onclick = () => { d.remove(); CC.arena.answer(v.id, false, 0).catch(() => 0); };
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 60000);
   }

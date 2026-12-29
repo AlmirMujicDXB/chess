@@ -248,8 +248,8 @@
   // Battle Arena (supabase-update-45): the server rolls all dice
   const arenaCall = (fn, extra) => { const me = ls.get('cc_student'), pinH = me && ls.get('cc_pin_' + idOf(me)); if (!online || !pinH) return Promise.resolve(null); return api('rpc/' + fn, Object.assign({ p_name: me, p_pin: pinH }, extra)); };
   const arena = {
-    start: (opp, live) => arenaCall('cc_arena_start', { p_opp: opp, p_live: !!live }),
-    answer: (id, yes) => arenaCall('cc_arena_answer', { p_id: id, p_accept: !!yes }),
+    start: (opp, live, pts) => arenaCall('cc_arena_start', { p_opp: opp, p_live: !!live, p_points: Math.floor(pts || 0) }),
+    answer: (id, yes, pts) => arenaCall('cc_arena_answer', { p_id: id, p_accept: !!yes, p_points: Math.floor(pts || 0) }),
     cancel: id => arenaCall('cc_arena_cancel', { p_id: id }),
     roll: id => arenaCall('cc_arena_roll', { p_id: id }),
     get: id => api('cc_arena?id=eq.' + (+id) + '&select=*').then(r => r[0] || null),
