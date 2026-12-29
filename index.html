@@ -585,14 +585,14 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .scNext .nGo{background:#ffd451;color:#3b2400;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #b88a12}
 .scTip{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#fff8e1;border:2px dashed #f0d58a;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.35;color:#4a3a10}
 .scTip>span:first-child{font-size:22px;line-height:1}.scTip small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#8a5a00;margin-bottom:2px}
-.flash{position:relative;display:block;height:112px;border-radius:16px;overflow:hidden;cursor:pointer;user-select:none}
-.fc{position:absolute;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px 22px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--fc),color-mix(in srgb,var(--fc) 65%,#000));opacity:0;transform:translateX(40px) scale(.96);transition:opacity .45s,transform .45s}
+.flash{position:relative;display:block;height:176px;border-radius:16px;overflow:hidden;cursor:pointer;user-select:none}
+.fc{position:absolute;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:16px 16px 28px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--fc),color-mix(in srgb,var(--fc) 65%,#000));opacity:0;transform:translateX(40px) scale(.96);transition:opacity .45s,transform .45s}
 .fc.on{opacity:1;transform:none}
-.fE{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.fT small{display:block;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;opacity:.85}
-.fT b{display:block;font-size:16px;font-weight:900;line-height:1.15}
-.fT em{display:block;font-style:normal;font-size:12px;font-weight:700;opacity:.92;line-height:1.25;margin-top:2px}
-.fDots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px;z-index:2}
+.fE{width:66px;height:66px;border-radius:18px;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.fT small{display:block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;opacity:.85}
+.fT b{display:block;font-size:21px;font-weight:900;line-height:1.15}
+.fT em{display:block;font-style:normal;font-size:14px;font-weight:700;opacity:.92;line-height:1.25;margin-top:2px}
+.fDots{position:absolute;left:0;right:0;bottom:11px;display:flex;justify-content:center;gap:4px;z-index:2}
 .fDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:width .3s}.fDots i.on{width:16px;border-radius:99px;background:#fff}
 .bEarnH{margin-top:auto;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:center}
 .bEarn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -726,18 +726,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291744"></script>
-<script src="puzzles-data.js?v=202612291744"></script><script src="puzzles-extra.js?v=202612291744"></script>
-<script src="famous-data.js?v=202612291744"></script>
-<script src="openings-data.js?v=202612291744"></script>
-<script src="pet.js?v=202612291744"></script>
-<script src="learn-data.js?v=202612291744"></script>
-<script src="tips-data.js?v=202612291744"></script>
-<script src="db.js?v=202612291744"></script>
-<script src="live.js?v=202612291744"></script>
-<script src="share.js?v=202612291744"></script>
-<script src="engine.js?v=202612291744"></script><script src="sf.js?v=202612291744"></script>
-<script src="bot.js?v=202612291744"></script>
+<script src="supabase-config.js?v=202612291745"></script>
+<script src="puzzles-data.js?v=202612291745"></script><script src="puzzles-extra.js?v=202612291745"></script>
+<script src="famous-data.js?v=202612291745"></script>
+<script src="openings-data.js?v=202612291745"></script>
+<script src="pet.js?v=202612291745"></script>
+<script src="learn-data.js?v=202612291745"></script>
+<script src="tips-data.js?v=202612291745"></script>
+<script src="db.js?v=202612291745"></script>
+<script src="live.js?v=202612291745"></script>
+<script src="share.js?v=202612291745"></script>
+<script src="engine.js?v=202612291745"></script><script src="sf.js?v=202612291745"></script>
+<script src="bot.js?v=202612291745"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -829,7 +829,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
      :'<span class="scNext" data-link="puzzles.html" role="link" tabindex="0"><span class="nI">🧩</span><span class="nT"><small>All lessons done! 🎉</small><b>Keep solving puzzles</b><em>Harder levels give more ⭐ points</em></span><span class="nGo">Go →</span></span>';
    const TIPS=['Before every move, ask: what is my opponent threatening?','Control the centre with your pawns and pieces early on.','Knights before bishops: bring your knights out first.','Castle early to keep your king safe.','Don\'t move the same piece twice in the opening without a reason.','Look for checks, captures and threats: for you and your opponent!','A piece that is not protected can be taken. Count attackers and defenders.','In the endgame, your king becomes a strong piece. Use it!','Rooks love open lines and the 7th row.','When you are ahead, trade pieces. When you are behind, keep them.','Pawns can\'t move back, so think before you push them.','Two rooks on the same line are very strong together.','Always check: can I give checkmate in one move?','If you see a good move, sit on your hands and look for a better one.'];
    const tip=TIPS[Math.floor((Date.now()+4*36e5)/864e5)%TIPS.length];
-   return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span><span class="scBottom">'+cont+flashHTML(tip)+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
+   return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span><span class="scBottom">'+flashHTML(tip)+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
   {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'Play ♟ chess or 🐾 buddy battles with your friends!',extra:(()=>{const pl=players.find(p=>p.name===me)||{},S=window.CCPet?CCPet.stats(pl.pet_equip,CCPet.level(pl.points||0),pl.pet_train):{power:0},bw=arenaRec?arenaRec.filter(x=>x.winner===CC.idOf(me)).length:'…',bl=arenaRec?arenaRec.filter(x=>x.winner!==CC.idOf(me)&&(x.a===CC.idOf(me)||x.b===CC.idOf(me))).length:'…';
    return '<span class="enter"><span class="enT chess" data-link="play.html" role="link" tabindex="0"><span class="eI">♟</span><span class="eTx"><b>Chess Arena</b><small>⚡ '+(pl.rating||1000)+' rating · 🏆 '+plu(pl.wins||0,'win')+'</small></span><span class="eGo" aria-label="Enter">➜</span></span>'+
@@ -1168,6 +1168,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291744"></script>
+<script src="arena-invite.js?v=202612291745"></script>
 </body>
 </html>
