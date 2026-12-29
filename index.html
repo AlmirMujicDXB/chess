@@ -635,18 +635,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291604"></script>
-<script src="puzzles-data.js?v=202612291604"></script><script src="puzzles-extra.js?v=202612291604"></script>
-<script src="famous-data.js?v=202612291604"></script>
-<script src="openings-data.js?v=202612291604"></script>
-<script src="pet.js?v=202612291604"></script>
-<script src="learn-data.js?v=202612291604"></script>
-<script src="tips-data.js?v=202612291604"></script>
-<script src="db.js?v=202612291604"></script>
-<script src="live.js?v=202612291604"></script>
-<script src="share.js?v=202612291604"></script>
-<script src="engine.js?v=202612291604"></script><script src="sf.js?v=202612291604"></script>
-<script src="bot.js?v=202612291604"></script>
+<script src="supabase-config.js?v=202612291609"></script>
+<script src="puzzles-data.js?v=202612291609"></script><script src="puzzles-extra.js?v=202612291609"></script>
+<script src="famous-data.js?v=202612291609"></script>
+<script src="openings-data.js?v=202612291609"></script>
+<script src="pet.js?v=202612291609"></script>
+<script src="learn-data.js?v=202612291609"></script>
+<script src="tips-data.js?v=202612291609"></script>
+<script src="db.js?v=202612291609"></script>
+<script src="live.js?v=202612291609"></script>
+<script src="share.js?v=202612291609"></script>
+<script src="engine.js?v=202612291609"></script><script src="sf.js?v=202612291609"></script>
+<script src="bot.js?v=202612291609"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -733,8 +733,8 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
     tile('train.html','🎯','Practice',dr+ld,19,'','#3d7be0')+tile('openings.html','📖','Openings',op,10,'','#16a89b')+
     tile('famous.html','👑','Famous games',fg,100,'','#8e5ad8')+tile('train.html?go=daily','📅','Daily challenge',dy,1,dy?'✓ done':'Today','#e5484d');
    return {href:'learn.html?c='+next.k,ico:'♔',t:'Chess School',cls:'school',p:'',extra:'<span class="scGrid">'+tiles+'</span>',prog:'Next: '+esc(next.t),pc:done/all*100}})(),
-  // 2) Play a friend: chess or a buddy battle with anyone online
-  {href:'play.html',ico:'♚',t:'Play a friend',p:'Challenge a friend who is online to ♟ chess or a 🐾 buddy battle!',extra:'<span class="arLink" data-link="arena.html" role="link" tabindex="0">🏟️ Battle Arena · champions &amp; rules →</span>',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
+  // 2) Challenge a Friend: chess or a buddy battle with anyone online
+  {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'♟ Chess or 🐾 Buddy battle: who\'s online?',extra:'<span class="arLink" data-link="arena.html" role="link" tabindex="0">🏟️ Battle Arena · champions &amp; rules →</span>',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
   (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast),cheap=B.ITEMS.filter(i=>!i.only&&!(pl.pet_items||[]).includes(i.id)&&i.lvl<=lv&&i.price<=coins).length;if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,pl.pet_train);
    return {href:'pet.html',ico:'♙',t:'Chess Buddy',cls:'buddy',style:'--bud:'+bc+';--budS:'+bc+'55',p:'',
@@ -826,7 +826,7 @@ function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now
   nav(items)}
 function nav(items){const n=items.length;return (n>1?'<div class="onlNav"><button type="button" data-nav="-1" aria-label="Previous player">‹</button><span>'+items.map((x,i)=>'<i class="'+(i===onlIdx?'on':'')+(x.live?' live':'')+(x.g?' game':'')+'"></i>').join('')+'</span><button type="button" data-nav="1" aria-label="Next player">›</button></div>':'')}
 function gameSide(p){return '<span class="sd">'+av(p)+'<b>'+esc(p.name)+'</b><small>#'+rankOf(p)+' · ⭐ '+p.points+'</small></span>'}
-// Play a friend card: who is online and who is playing, swaps every 3 seconds
+// Challenge a Friend card: who is online and who is playing, swaps every 3 seconds
 var arenaBots=new Set();if(window.CC&&CC.arena)CC.arena.bots().then(b=>{arenaBots=new Set(b);renderPlaySlide()}).catch(()=>{});
 function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.now();const meBusy=me&&BUSY[CC.idOf(me)];
  const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]);
@@ -834,7 +834,7 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  if(liveGames.length){const g=liveGames[0];h+='<span class="psItem game"><span class="lv">● LIVE</span>'+av(g.w,'sm')+'<b>'+esc(g.w.name)+'</b><i>vs</i>'+av(g.b,'sm')+'<b>'+esc(g.b.name)+'</b></span>'}
  if(!on.length){box.innerHTML=h+'<span class="psEmpty">Nobody online right now. When a friend comes online you can challenge them to ♟ chess or a 🐾 buddy battle here.</span>';return}
  h+='<span class="psList">'+on.slice(0,4).map(p=>{const bot=arenaBots.has(CC.idOf(p.name));return '<span class="psRow"><span class="dot"></span>'+av(p,'sm')+'<span class="psNm"><b>'+esc(p.name)+'</b><small>⭐ '+p.points+' · ⚡'+rt(p)+'</small></span>'+
-   (meBusy?'<small class="psBusy">'+(meBusy==='tournament'?'🏆 Tournament on':'Finish your game first')+'</small>':'<span class="psBtns"><button type="button" class="psCh" data-ch2="'+esc(p.name)+'" aria-expanded="'+(plPick===p.name)+'">♟ Chess</button>'+(bot?'':'<button type="button" class="psBat" data-bat="'+esc(p.name)+'" title="Costs 🪙 50 each · winner gets 🪙 100">🐾 Battle</button>')+'</span>')+'</span>'+
+   (meBusy?'<small class="psBusy">'+(meBusy==='tournament'?'🏆 Tournament on':'Finish your game first')+'</small>':'<span class="psBtns"><button type="button" class="psCh" data-ch2="'+esc(p.name)+'" aria-expanded="'+(plPick===p.name)+'">♟ Chess</button>'+(bot?'':'<button type="button" class="psBat" data-bat="'+esc(p.name)+'" title="Costs 🪙 50 each · winner gets 🪙 100">🐾 Buddy battle</button>')+'</span>')+'</span>'+
    (plPick===p.name?'<span class="psT">'+[5,10,30].map(m=>'<button type="button" data-pn="'+esc(p.name)+'" data-pm="'+m+'">'+m+' min</button>').join('')+'</span>':'')}).join('')+'</span>'+
   (on.length>4?'<span class="psMore">+'+(on.length-4)+' more online in the game room</span>':'')+'<span class="psRule">🐾 Buddy battle: 🪙 50 each · winner takes 🪙 100</span>';
  box.innerHTML=h}
@@ -1037,11 +1037,11 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
 }
 
 // ---- strip under the header: how to earn points (scrolls slowly, pauses on hover) ----
-{const P=[['+200','Win a game','Play a friend · draw +100 · loss +50'],['+500','Win a tournament','Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Tournaments','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
+{const P=[['+200','Win a game','Challenge a Friend · draw +100 · loss +50'],['+500','Win a tournament','Wed 7 pm · Fri 5 pm · Sat 10 am · Sun 10 am · tap Join on the Tournament card · 2nd +300 · 3rd +200'],['🏆','Tournaments','Swiss system · 4 rounds · 15 min per player · up to 20 players · games pop up by themselves'],['+2','Level 1 puzzle','First steps · wrong moves and hints are free'],['+5','Level 2 puzzle','Two-move puzzles · −1 per wrong move or hint'],['+10','Level 3 puzzle','Tactics · −2 per wrong move or hint'],['+20','Level 4 puzzle','Sharp tactics · −5 per wrong move or hint'],['+50','Level 5 puzzle','Harder puzzles · −10 per wrong move or hint'],['+100','Level 6 puzzle','100 points each · −20 per wrong move or hint'],['+10','Watch a famous game','Watch it all the way, no skipping'],['+10','Memory game level','For every level you pass'],['+5','Finish a lesson','Beginners\' School · 127 lessons'],['+2','Coordinates race','For every square in your best race']];
  const items=P.map(x=>'<span class="it"><b>'+x[0]+'</b>'+x[1]+' <i>'+x[2]+'</i></span>').join('');
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291604"></script>
+<script src="arena-invite.js?v=202612291609"></script>
 </body>
 </html>
