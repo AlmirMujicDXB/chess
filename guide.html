@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Kids Chess Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Guide: how points, coins, diamonds, the Chess Buddy and battles work */
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14211a;--mute:#566a5d;--line:#d3ded5;--green:#1f6b45;--gold:#e3a72f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,#0f3d27,#1f6b45 60%,#2f9e63);color:#fff;padding:18px max(4vw,16px) 26px}
+.homebtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:999px;background:#e3a72f;color:#1b1300!important;font:800 18px Archivo,sans-serif;text-decoration:none}
+header h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:900}
+header p{margin:8px 0 0;opacity:.92;font-size:17px;max-width:760px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px max(4vw,14px) 70px}
+nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 20px}
+nav.toc a{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;color:var(--ink);text-decoration:none;font-size:15px}
+nav.toc a:hover{border-color:var(--green)}
+/* the big picture: a loop */
+.loop{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:stretch;background:#fff;border-radius:24px;padding:18px 14px;box-shadow:0 10px 30px rgba(20,40,30,.08)}
+.step{display:grid;justify-items:center;text-align:center;gap:6px;padding:6px 4px;position:relative}
+.step .b{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:var(--c);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.step b{font-size:15px;font-weight:900;line-height:1.15}.step small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.step:not(:last-child):after{content:"➜";position:absolute;right:-9px;top:24px;font-size:20px;color:#b8c4bc;font-weight:900}
+@media(max-width:820px){.loop{grid-template-columns:1fr 1fr 1fr}.step:not(:last-child):after{display:none}}
+@media(max-width:480px){.loop{grid-template-columns:1fr 1fr}}
+h2{margin:34px 0 12px;font-size:clamp(24px,3.4vw,32px);font-weight:900;display:flex;align-items:center;gap:10px;scroll-margin-top:16px}
+h2 .i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--c)}
+.lead{font-size:17px;margin:0 0 12px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 18px rgba(20,40,30,.06);border:2px solid transparent}
+.card h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.card p{margin:0;font-size:15px}
+.big{font:900 30px Archivo;color:var(--c,#8a5a00);line-height:1.1}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(20,40,30,.06)}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #eef2ef;font-size:15px}
+th{background:#14211a;color:#ffd451;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+td.n{font:900 18px Archivo;color:#8a5a00;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.note{background:#fff6dd;border:2px solid #f0d58a;border-radius:16px;padding:12px 16px;margin:12px 0;font-weight:700}
+.note.blue{background:#e3f2fd;border-color:#a9cdf3}.note.red{background:#fde8e8;border-color:#f3b1b1}.note.green{background:#e3f6ea;border-color:#a7dcbd}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.stat .b{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:var(--c)}
+.dice{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:900;font-size:18px}
+.dice span{background:#fff;border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 #c9c3d8}
+.rar{display:inline-block;border-radius:999px;padding:1px 10px;color:#fff;font-weight:900;font-size:13px;margin:2px}
+a.go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--green);color:#fff;border-radius:999px;padding:8px 14px;font-weight:900;text-decoration:none;font-size:14px}
+.faq details{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:0 4px 12px rgba(20,40,30,.05)}
+.faq summary{font-weight:900;cursor:pointer}
+.faq p{margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+ <a class="homebtn" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor"><path d="M15.5 19.5 8 12l7.5-7.5-1.5-1.5L5 12l9 9z"/></svg><span>Home</span></a>
+ <h1>📖 How it works</h1>
+ <p>Everything about ⭐ points, 🪙 coins, 💎 diamonds, your 🐾 Chess Buddy and ⚔️ battles, in one place.</p>
+</header>
+<div class="wrap">
+ <nav class="toc"><a href="#loop">🔄 The big picture</a><a href="#points">⭐ Points</a><a href="#coins">🪙 Coins</a><a href="#diamonds">💎 Diamonds</a><a href="#buddy">🐾 Chess Buddy</a><a href="#battle">⚔️ Battles</a><a href="#chess">♟ Chess &amp; rating</a><a href="#tour">🏆 Tournaments</a><a href="#faq">❓ Questions</a></nav>
+
+ <h2 id="loop" style="margin-top:4px"><span class="i" style="--c:#e3f6ea">🔄</span>The big picture</h2>
+ <div class="loop">
+  <div class="step" style="--c:#2f9e63"><span class="b">🎓</span><b>Learn &amp; play</b><small>Lessons, puzzles, practice, chess games</small></div>
+  <div class="step" style="--c:#ffd451"><span class="b">⭐</span><b>Get points</b><small>Climb the leaderboard and level up</small></div>
+  <div class="step" style="--c:#f6c453"><span class="b">🪙</span><b>Get coins</b><small>Every point is also a coin</small></div>
+  <div class="step" style="--c:#e45ca8"><span class="b">🐾</span><b>Upgrade your buddy</b><small>Shop items and Training Gym</small></div>
+  <div class="step" style="--c:#1f6b45"><span class="b">♟</span><b>Play chess</b><small>Every game gives 💎 1</small></div>
+  <div class="step" style="--c:#3d7be0"><span class="b">💎</span><b>Get diamonds</b><small>You need them for battles</small></div>
+  <div class="step" style="--c:#e5484d"><span class="b">⚔️</span><b>Buddy battle</b><small>Costs 💎 1 · win with a strong buddy</small></div>
+ </div>
+
+ <h2 id="points"><span class="i" style="--c:#fff3c4">⭐</span>Points</h2>
+ <p class="lead">Points show how hard you train. They put you on the <b>leaderboard</b>, and every <b>1,000 points</b> your Chess Buddy goes up one <b>level</b> (up to level 100), which unlocks new items in the shop. <b>Points never go down</b>, even when you spend coins.</p>
+ <table>
+  <tr><th>Do this</th><th>Points</th><th>Good to know</th></tr>
+  <tr><td>🎓 Finish a lesson</td><td class="n">+5</td><td>Meet the pieces, rules, tactics, quick mates (127 lessons)</td></tr>
+  <tr><td>🧩 Puzzle level 1</td><td class="n">+2</td><td>First steps · wrong moves and hints are free</td></tr>
+  <tr><td>🧩 Puzzle level 2</td><td class="n">+5</td><td>−1 for each wrong move or hint</td></tr>
+  <tr><td>🧩 Puzzle level 3</td><td class="n">+10</td><td>−2 for each wrong move or hint</td></tr>
+  <tr><td>🧩 Puzzle level 4</td><td class="n">+20</td><td>−5 for each wrong move or hint</td></tr>
+  <tr><td>🧩 Puzzle level 5</td><td class="n">+50</td><td>−10 for each wrong move or hint</td></tr>
+  <tr><td>🧩 Puzzle level 6</td><td class="n">+100</td><td>−20 for each wrong move or hint</td></tr>
+  <tr><td>👑 Watch a famous game</td><td class="n">+10</td><td>Watch it all the way to the end</td></tr>
+  <tr><td>🧠 Memory game level</td><td class="n">+10</td><td>For every level you pass</td></tr>
+  <tr><td>👁 Coordinates race</td><td class="n">+2</td><td>For every square in your best race</td></tr>
+  <tr><td>♟ Chess game with a friend</td><td class="n">+200</td><td>Win +200 · draw +100 · loss +50 (you still learn!)</td></tr>
+  <tr><td>🏆 Tournament</td><td class="n">+500</td><td>1st +500 · 2nd +300 · 3rd +200</td></tr>
+ </table>
+ <a class="go" href="index.html">♔ Go to Chess School →</a>
+
+ <h2 id="coins"><span class="i" style="--c:#fff3c4">🪙</span>Coins</h2>
+ <p class="lead"><b>Every point you earn is also a coin.</b> Earn 10 points, get 10 coins. You spend coins on your Chess Buddy.</p>
+ <div class="grid">
+  <div class="card"><h3>🛍️ Shop</h3><p>Hats, glasses, wings, swords, magic, places, rides and homes. Items make your buddy look cool <b>and</b> stronger.</p></div>
+  <div class="card"><h3>💪 Training Gym</h3><p>Train Power, Armour and Heart. Every level makes your buddy stronger forever.</p></div>
+  <div class="card"><h3>📈 Points stay</h3><p>Spending coins <b>never</b> lowers your points or your place on the leaderboard.</p></div>
+ </div>
+ <div class="note">Example: you have 3,000 points and spent 1,000 coins → you still have <b>3,000 points</b> on the leaderboard and <b>2,000 coins</b> to spend.</div>
+
+ <h2 id="diamonds"><span class="i" style="--c:#e3f2fd">💎</span>Diamonds</h2>
+ <p class="lead">Diamonds are only for <b>buddy battles</b>.</p>
+ <div class="grid">
+  <div class="card" style="border-color:#a9cdf3"><div class="big" style="--c:#0d5aa7">+💎 1</div><h3>for every chess game</h3><p>Win, lose or draw: every finished chess game in the game room or a tournament gives you 1 diamond. <b>Chess is the only way to get diamonds.</b></p></div>
+  <div class="card" style="border-color:#f3b1b1"><div class="big" style="--c:#c0392b">−💎 1</div><h3>for every buddy battle</h3><p>Both players pay 1 diamond to battle. Battles <b>never</b> give diamonds back, even when you win. Win for the glory 🏆!</p></div>
+  <div class="card"><div class="big" style="--c:#1f6b45">↩️</div><h3>Diamond back</h3><p>If your friend says no, or does not answer, you get your diamond back.</p></div>
+ </div>
+ <div class="note blue">So: <b>play more chess → get more diamonds → have more battles!</b></div>
+
+ <h2 id="buddy"><span class="i" style="--c:#fde4ec">🐾</span>Your Chess Buddy</h2>
+ <p class="lead">Your buddy is your picture on the whole site. Choose a character, give it a name and a flag, then make it stronger.</p>
+ <div class="grid">
+  <div class="card stat" style="--c:#fde8e8"><span class="b">⚔️</span><div><h3>Attack</h3><p>How hard your buddy hits. From 🗡️ <b>hand</b> items (swords, wands…), ✨ magic, 🛴 rides and 🥊 Power training (+4 a level).</p></div></div>
+  <div class="card stat" style="--c:#e3ecfb"><span class="b">🛡️</span><div><h3>Defence</h3><p>How well it blocks. From 🎩 hats, 🕶️ glasses, 🎀 neck, 🪽 back items, ✨ magic, 🏠 homes and 🧱 Armour training (+4 a level).</p></div></div>
+  <div class="card stat" style="--c:#fde4ec"><span class="b">❤️</span><div><h3>Life</h3><p>How long it lasts in a battle. From your buddy level, 🏝️ places, 🛴 rides, 🏠 homes and 💖 Heart training (+25 a level).</p></div></div>
+  <div class="card stat" style="--c:#14211a"><span class="b">💥</span><div><h3>Power</h3><p>One number for how strong your buddy is: Attack and Defence count double, Life a little. Bigger is better!</p></div></div>
+ </div>
+ <h3 style="margin:18px 0 8px">Two ways to get stronger</h3>
+ <div class="grid">
+  <div class="card"><h3>🛍️ 1. Buy items</h3><p>Every item shows what it gives, like ⚔️ +12 or ❤️ +40. Items only count while your buddy <b>wears</b> them (one per slot). Rarer items are stronger:<br>
+   <span class="rar" style="background:#8a9790">Common</span><span class="rar" style="background:#3d7be0">Rare</span><span class="rar" style="background:#8e5ad8">Epic</span><span class="rar" style="background:#e3a72f;color:#3b2400">Legendary</span><span class="rar" style="background:linear-gradient(90deg,#e45ca8,#8e5ad8)">Mythic</span><br>Some items unlock at higher buddy levels.</p></div>
+  <div class="card"><h3>💪 2. Train in the Gym</h3><p>🥊 Power, 🧱 Armour and 💖 Heart training. 20 levels each. The first level costs 🪙 150 and each next level costs a bit more. Training lasts <b>forever</b> and works with every character.</p></div>
+  <div class="card"><h3>💡 Smart tip</h3><p>The Chess Buddy card on the homepage shows the <b>best buy right now</b>: the item or training level that adds the most Power for your coins.</p></div>
+ </div>
+ <a class="go" href="pet.html">🐾 Open my buddy →</a>
+
+ <h2 id="battle"><span class="i" style="--c:#fde8e8">⚔️</span>Buddy battles</h2>
+ <p class="lead">Challenge a friend who is <b>online</b> on the ⚔️ Challenge a Friend card. They see a pop-up and tap <b>Fight!</b> Each player pays 💎 1.</p>
+ <div class="grid">
+  <div class="card"><h3>🎲 1. Attack</h3><p>The attacker rolls 2 dice.</p><div class="dice">⚔️ 25 × <span>4</span><span>3</span> = 175</div><p>Attack × dice = <b>power</b></p></div>
+  <div class="card"><h3>🛡️ 2. Defend</h3><p>The defender rolls 2 dice too.</p><div class="dice">🛡️ 30 × <span>2</span><span>3</span> = 150</div><p>Defence × dice = <b>shield</b></p></div>
+  <div class="card"><h3>💥 3. Hit!</h3><p>The more the power beats the shield, the bigger the hit. Every hit takes some ❤️ life away. Then the other buddy attacks.</p></div>
+  <div class="card"><h3>🏆 4. Win</h3><p>Take turns until one buddy has no ❤️ life left. Lucky dice can help a weaker buddy win!</p></div>
+ </div>
+ <div class="note red">You can only battle players who are online and say yes. Giving up counts as a loss. The best fighters are on the 🏆 Arena champions list.</div>
+ <a class="go" href="arena.html">🏟️ Battle Arena →</a>
+
+ <h2 id="chess"><span class="i" style="--c:#e3f6ea">♟</span>Chess games &amp; rating</h2>
+ <div class="grid">
+  <div class="card"><h3>⚡ Rating</h3><p>Your chess rating works like real chess ratings: beat a stronger player and it goes up a lot, lose to a weaker one and it goes down. Everyone starts at 1,000.</p></div>
+  <div class="card"><h3>⏱️ Game time</h3><p>Choose 5, 10 or 30 minutes when you challenge a friend.</p></div>
+  <div class="card"><h3>🎁 Every game counts</h3><p>⭐ +200 for a win, +100 for a draw, +50 for a loss, and 💎 1 every time.</p></div>
+ </div>
+
+ <h2 id="tour"><span class="i" style="--c:#fff3c4">🏆</span>Tournaments</h2>
+ <div class="grid">
+  <div class="card"><h3>📅 Every week</h3><p>Wednesday 7 pm · Friday 5 pm · Saturday 10 am · Sunday 10 am (Dubai time). Tap <b>Join</b> on the tournament card.</p></div>
+  <div class="card"><h3>♟ How it works</h3><p>4 rounds. You never play the same person twice. Games start by themselves when a round begins.</p></div>
+  <div class="card"><h3>🥇 Prizes</h3><p>1st ⭐ +500 · 2nd +300 · 3rd +200 · and 💎 1 for every game.</p></div>
+ </div>
+
+ <h2 id="faq"><span class="i" style="--c:#eef3ff">❓</span>Questions</h2>
+ <div class="faq">
+  <details><summary>Do I lose points when I buy something?</summary><p>No. You spend coins, not points. Your points and leaderboard place stay the same.</p></details>
+  <details><summary>How do I get diamonds?</summary><p>Play chess games: every finished game gives 💎 1. Puzzles and lessons give points and coins, but not diamonds.</p></details>
+  <details><summary>Why can't I battle someone?</summary><p>They must be online right now, and you need at least 💎 1. Play a chess game to get one.</p></details>
+  <details><summary>My buddy keeps losing. What should I do?</summary><p>Look at the 💡 Best buy tip on your Chess Buddy card. Armour (🛡️ Defence) and Heart (❤️ Life) training help a lot. Wear an item in every slot!</p></details>
+  <details><summary>What happens to my items if I change character?</summary><p>Nothing: your items and your training go with you to every character. Changing character is free.</p></details>
+  <details><summary>What is the buddy level?</summary><p>Every 1,000 points your buddy goes up a level. Higher levels unlock new items and give a little more ❤️ Life.</p></details>
+ </div>
+</div>
+</body>
+</html>

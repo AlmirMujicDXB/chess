@@ -162,6 +162,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .mshow{padding:4px 0 10px}.mshow p{font-size:13px;margin:6px 0 0}.lg{font-weight:800}.lg.r{color:#c0392b}.lg.g{color:#1f6b45}
 .mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:260px;aspect-ratio:1;border-radius:6px;overflow:hidden}.msq{position:relative}.msq.l{background:#f0d9b5}.msq.d{background:#b58863}.msq img{width:100%;height:100%;display:block}.msq.bad{box-shadow:inset 0 0 0 3px #c0392b}.msq.good{box-shadow:inset 0 0 0 3px #1f9d55}
 .sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #e3a72f;z-index:2;pointer-events:none}
+.resStats .st.diaBox{background:#e3f2fd}.resStats .st.diaBox b{color:#0d5aa7}
 </style>
 </head>
 <body>
@@ -214,14 +215,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
  </section>
 </div>
 
-<script src="supabase-config.js?v=202612291623"></script>
-<script src="db.js?v=202612291623"></script>
-<script src="pet.js?v=202612291623"></script>
-<script src="battle.js?v=202612291623"></script>
-<script src="promo.js?v=202612291623"></script>
-<script src="engine.js?v=202612291623"></script><script src="sf.js?v=202612291623"></script>
-<script src="bot.js?v=202612291623"></script>
-<script src="share.js?v=202612291623"></script>
+<script src="supabase-config.js?v=202612291628"></script>
+<script src="db.js?v=202612291628"></script>
+<script src="pet.js?v=202612291628"></script>
+<script src="battle.js?v=202612291628"></script>
+<script src="promo.js?v=202612291628"></script>
+<script src="engine.js?v=202612291628"></script><script src="sf.js?v=202612291628"></script>
+<script src="bot.js?v=202612291628"></script>
+<script src="share.js?v=202612291628"></script>
 <script>
 {
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -511,7 +512,7 @@ function showEnd(g){const r=outcome(g),o=P(opp(g));
  const mine=P(myId),pic=(p,won)=>'<span class="who">'+(won?'<i class="crown">👑</i>':'')+(window.CCPet?CCPet.avatar(p,{size:64}):'<b class="big">'+esc(p.icon||'♟')+'</b>')+'<span>'+esc(p.name)+'</span></span>';
  const showElo=G.r0!=null&&(g.moves||[]).length>=2;
  const d=document.createElement('div');d.className='over';d.innerHTML='<div class="endCard r-'+r+'"><div class="resTop"><div class="resVs">'+pic(mine,r==='win')+'<span class="vs">VS</span>'+pic(o,r==='loss')+'</div><h3>'+icon+' '+esc(title)+'</h3><p>'+esc(why)+'</p></div>'+
-  '<div class="resBody">'+(pts||showElo?'<div class="resStats">'+(pts?'<div class="st ptsBox"><small>⭐ Points</small><b>+'+pts+'</b><em>added to your total</em></div>':'')+(showElo?'<div class="st" id="eloChg"><small>⚡ Rating</small><b>…</b><em>updating</em></div>':'')+'</div>':'')+
+  '<div class="resBody">'+(pts||showElo?'<div class="resStats">'+(pts?'<div class="st ptsBox"><small>⭐ Points</small><b>+'+pts+'</b><em>added to your total</em></div>'+((g.moves||[]).length>=2?'<div class="st diaBox"><small>💎 Diamond</small><b>+1</b><em>for a buddy battle</em></div>':''):'')+(showElo?'<div class="st" id="eloChg"><small>⚡ Rating</small><b>…</b><em>updating</em></div>':'')+'</div>':'')+
   '<button class="btn gold" id="rematch">⚔️ Play '+esc(o.name)+' again</button><div class="resRow"><a class="btn wa" href="'+gameShare(g)+'" target="_blank" rel="noopener">📤 Share</a><button class="btn ghost" id="toLobby">🏠 Game room</button></div></div></div>';
  document.body.appendChild(d);
  // rating change (the server updates the rating the moment the game finishes)
@@ -541,6 +542,6 @@ else{$('lobby').hidden=false;
 }
 }
 </script>
-<script src="arena-invite.js?v=202612291623"></script>
+<script src="arena-invite.js?v=202612291628"></script>
 </body>
 </html>

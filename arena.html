@@ -25,7 +25,7 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 .me h3{margin:0;font-size:26px;font-weight:900}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px;background:#f2f5f2}
-.st.a{background:#fde8e8;color:#b3261e}.st.d{background:#e3ecfb;color:#1f4e9e}.st.h{background:#fde4ec;color:#c2185b}.st.w{background:#fff3c4;color:#7a5200}
+.st.a{background:#fde8e8;color:#b3261e}.st.d{background:#e3ecfb;color:#1f4e9e}.st.dia{background:#e3f2fd;color:#0d5aa7}.st.h{background:#fde4ec;color:#c2185b}.st.w{background:#fff3c4;color:#7a5200}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:inherit;min-height:44px}
 .btn.gold{background:var(--gold);color:#1b1300}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line)}.btn.green{background:var(--green);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
@@ -124,10 +124,10 @@ h2{margin:22px 0 10px;font-size:22px;font-weight:900}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=202612291623"></script>
-<script src="db.js?v=202612291623"></script>
-<script src="arena-sound.js?v=202612291623"></script>
-<script src="pet.js?v=202612291623"></script>
+<script src="supabase-config.js?v=202612291628"></script>
+<script src="db.js?v=202612291628"></script>
+<script src="arena-sound.js?v=202612291628"></script>
+<script src="pet.js?v=202612291628"></script>
 <script>
 const P=window.CCPet,$=id=>document.getElementById(id),SND=window.CCArenaSound||{music(){},dice(){},land(){},whoosh(){},slash(){},hit(){},block(){},win(){},lose(){},toggle(){return true},muted:true};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
@@ -135,7 +135,7 @@ const me=ls.get('cc_student')||'',myId=CC.idOf(me);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
-const ONLINE=150000;let players=[],results=[],invites=[],bots=new Set(),B=null,shown=0,busy=false,pollT=null,waitInv=null;
+const ONLINE=150000;let players=[],results=[],invites=[],bots=new Set(),dia=null,B=null,shown=0,busy=false,pollT=null,waitInv=null;
 const online=p=>p&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<ONLINE&&!bots.has(CC.idOf(p.name));
 const statsOf=p=>P.stats(p.pet_equip,P.level(p.points||0),p.pet_train);
 const pic=(p,cls)=>P.svg({char:p.pet_char||p.char||'pawn',color:p.pet_color||p.color||'green',equip:Object.fromEntries(Object.entries(p.pet_equip||p.equip||{}).filter(([k])=>!['bg','ride','home'].includes(k))),mood:'happy',bg:false});
@@ -146,14 +146,14 @@ function renderLobby(){
  if(!me){$('app').innerHTML='<div class="card"><h3>Log in first</h3><p>Go back to the homepage and log in, then come back to the arena.</p><a class="btn gold" href="index.html">Go to login</a></div>';return}
  const mine=players.find(p=>CC.idOf(p.name)===myId)||{name:me,points:0};const s=statsOf(mine),rec=record(myId);
  let h='<div class="card me"><div class="pic">'+pic(mine)+'</div><div><h3>'+esc(mine.pet_name||mine.name)+' <span class="small">('+esc(mine.name)+')</span></h3>'+
-  '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Life '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
+  '<div class="stats"><span class="st a">⚔️ Attack '+s.atk+'</span><span class="st d">🛡️ Defence '+s.def+'</span><span class="st h">❤️ Life '+s.en+'</span><span class="st w">💥 Power '+s.power+'</span><span class="st dia">💎 '+(dia===null?'…':dia)+' diamonds</span><span class="st w">🏆 '+rec.w+' wins · '+rec.l+' losses</span></div>'+
   '<p class="small" style="margin:4px 0 10px">Want a stronger buddy? Buy items in the shop or train it in the Training Gym.</p><a class="btn gold" href="pet.html">🛍️ Shop &amp; 💪 Gym</a></div></div>';
- invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (🪙 50 each · winner takes 🪙 100)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
- h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>🪙 Coins</b>A battle costs 🪙 50 from each player. The winner takes all 🪙 100!</div></div>';
+ invites.forEach(v=>{const o=players.find(p=>CC.idOf(p.name)===v.a);h+='<div class="inv"><b style="flex:1">⚔️ '+esc(o?o.name:v.a)+' challenges you to a buddy battle! (💎 1 each)</b><button class="btn green" data-acc="'+v.id+'">Fight!</button><button class="btn ghost" data-dec="'+v.id+'">No thanks</button></div>'});
+ h+='<h2>How battles work</h2><div class="rules"><div><b>🎲 Roll 2 dice</b>The attacker rolls 2 dice: Attack × dice = power.</div><div><b>🛡️ Defend</b>The defender rolls 2 dice too: Defence × dice = shield.</div><div><b>💥 Hit!</b>The stronger the power against the shield, the bigger the hit.</div><div><b>🏆 Win</b>Take turns until one buddy has no ❤️ life left.</div><div><b>💎 Diamonds</b>Each battle costs 💎 1 from each player. Earn 💎 1 for every ♟ chess game you play!</div></div>';
  const others=players.filter(p=>CC.idOf(p.name)!==myId).sort((a,b)=>(online(b)-online(a))||(b.points||0)-(a.points||0));
  h+='<h2>Choose your opponent</h2><div class="opps">'+others.map(p=>{const st=statsOf(p),on=online(p),id=CC.idOf(p.name);
   return '<div class="op'+(on?' on':'')+'">'+P.avatar(p,{size:56})+'<div><div class="nm">'+(on?'<span class="dot" title="Online"></span>':'')+esc(p.name)+'</div><div class="small">⚔️ '+st.atk+' · 🛡️ '+st.def+' · ❤️ '+st.en+'</div></div>'+
-   '<div class="row">'+(on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 🪙50</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
+   '<div class="row">'+(on?'<button class="btn red" data-fight="'+esc(id)+'">🐾 Battle · 💎1</button>':'<button class="btn ghost" disabled title="Battles only with players who are online">😴 Offline</button>')+'<a class="btn ghost" href="play.html?vs='+encodeURIComponent(id)+'">♟ Chess</a></div></div>'}).join('')+'</div>'+
   '<p class="small">🟢 You can battle only players who are online right now. They get your challenge on whatever page they are on, and the battle starts when they tap Fight! ♟ Chess works with anyone.</p>';
  const tally={};results.forEach(r=>{tally[r.winner]=(tally[r.winner]||0)+1});
  const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -164,18 +164,19 @@ async function loadLobby(){
  try{players=await CC.listPlayers()}catch(e){}
  try{results=await CC.arena.recent()}catch(e){results=[]}
  try{bots=new Set(await CC.arena.bots())}catch(e){}
+ try{dia=me?await CC.arena.diamonds(me):null}catch(e){}
  try{invites=me?(await CC.arena.invites(me)).filter(v=>Date.now()-Date.parse(v.created)<170000):[]}catch(e){invites=[]}
  if(!B)renderLobby();
 }
 document.addEventListener('click',async e=>{
  if(e.target.closest('#sndBtn')){const m=SND.toggle();$('sndBtn').textContent=m?'🔇':'🔊';return}
  const t=e.target.closest('[data-fight],[data-acc],[data-dec],[data-act]');if(!t)return;
- if(t.dataset.fight){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};if(P.coins(mine.points||0,mine.pet_spent||0)<50){toast('A buddy battle costs 🪙 50. Solve puzzles or do lessons to earn coins!');return}
+ if(t.dataset.fight){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};if(dia!==null&&dia<1){toast('A buddy battle costs 💎 1. Play a chess game to earn a diamond!');return}
   t.disabled=true;const id=await CC.arena.start(t.dataset.fight,true,mine.points||0).catch(()=>null);
-  if(id===-2){toast('A buddy battle costs 🪙 50. You need more coins!');t.disabled=false;return}
+  if(id===-3||id===-2){toast('A buddy battle costs 💎 1. Play a chess game to earn a diamond!');t.disabled=false;return}
   if(!id){toast('This player is not online any more. Try someone else!');t.disabled=false;loadLobby();return}
   waitInvite(id,t.dataset.fight)}
- else if(t.dataset.acc){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};const r=await CC.arena.answer(+t.dataset.acc,true,mine.points||0).catch(()=>null);if(r==='ok')openBattle(+t.dataset.acc);else{toast(r==='coins'?'You need 🪙 50 to accept a battle.':'This invitation has expired.');loadLobby()}}
+ else if(t.dataset.acc){const mine=players.find(p=>CC.idOf(p.name)===myId)||{};const r=await CC.arena.answer(+t.dataset.acc,true,mine.points||0).catch(()=>null);if(r==='ok')openBattle(+t.dataset.acc);else{toast(r==='diamonds'?'You need 💎 1 to battle. Play a chess game to earn one!':'This invitation has expired.');loadLobby()}}
  else if(t.dataset.dec){await CC.arena.answer(+t.dataset.dec,false,0).catch(()=>0);loadLobby()}
  else if(t.dataset.act)act(t.dataset.act);
 });
@@ -237,7 +238,7 @@ async function act(a){
   if(!e&&!r){toast('Could not roll. Check your internet.');step();return}
   await playNew();step();return}
  if(a==='quit'){if(!confirmQuit())return;await CC.arena.cancel(B.id).catch(()=>0);const r=await CC.arena.get(B.id).catch(()=>null);if(r)B=r;step();return}
- if(a==='again'){const opp=B.a===myId?B.b:B.a,mine=players.find(p=>CC.idOf(p.name)===myId)||{};const id=await CC.arena.start(opp,true,mine.points||0).catch(()=>null);if(id===-2){toast('A battle costs 🪙 50. You need more coins!');return}if(!id){toast('Your opponent is not online any more.');return}waitInvite(id,opp);return}
+ if(a==='again'){const opp=B.a===myId?B.b:B.a,mine=players.find(p=>CC.idOf(p.name)===myId)||{};const id=await CC.arena.start(opp,true,mine.points||0).catch(()=>null);if(id===-3||id===-2){toast('A battle costs 💎 1. Play a chess game to earn one!');return}if(!id){toast('Your opponent is not online any more.');return}waitInvite(id,opp);return}
  if(a==='leave'){if(B&&B.status==='invite')CC.arena.cancel(B.id).catch(()=>0);close()}
 }
 let quitAsk=0;function confirmQuit(){if(Date.now()-quitAsk<4000)return true;quitAsk=Date.now();toast('Tap "Give up" again to give up (it counts as a loss).');return false}
@@ -270,7 +271,7 @@ function finish(){
  clearInterval(pollT);const win=B.winner,ws=side(win),ls_=ws==='A'?'B':'A';
  if(ws){$('f'+ls_).innerHTML=fighterSVG(nameOf(ls_),'ko');$('f'+ls_).classList.add('ko');$('f'+ws).classList.add('win')}
  const iWon=win===myId;SND.music(false);if(!finish.done||finish.done!==B.id){finish.done=B.id;setTimeout(()=>iWon?SND.win():SND.lose(),250)}
- msg(iWon?'🏆 YOU WIN! +🪙 '+(2*(B.stake||0))+' coins!':ws?'💪 '+esc(nameOf(ws).name)+' wins this time. Buy armour and try again!':'Battle over');
+ msg(iWon?'🏆 YOU WIN! '+esc(nameOf(ws).name)+' is the champion!':ws?'💪 '+esc(nameOf(ws).name)+' wins this time. Buy armour and try again!':'Battle over');
  acts('<button class="btn gold" data-act="again">⚔️ Rematch</button><button class="btn ghost" data-act="leave">Back to the arena</button>'+(iWon?'':'<a class="btn ghost" href="pet.html">🛍️ Make my buddy stronger</a>'));
  if(iWon)confetti();
 }
