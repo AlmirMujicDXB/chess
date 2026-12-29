@@ -607,6 +607,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 @keyframes earnrun{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .sHead .ico.icoPic{background:radial-gradient(circle at 50% 45%,#fff,var(--budS,#e8f2ec) 90%)!important;box-shadow:inset 0 0 0 2px var(--bud,#1f6b45);padding:2px;overflow:hidden}.sHead .ico.icoPic svg{width:100%;height:100%}
 .bAka{font-size:13px;font-weight:700;color:var(--mute);font-style:italic}
+.olBat{display:grid;gap:6px;background:linear-gradient(160deg,#fff,#f6f0ff);border:2px solid #e3d6fb;border-radius:16px;padding:10px 12px}
+.obT{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#7a4fc0;text-align:center}.obT i{font-style:normal;color:var(--mute);text-transform:none;letter-spacing:0}
+.obRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.obP{display:grid;justify-items:center;gap:2px;min-width:0}.obP b{font-size:14px;font-weight:900;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obP small{font-size:11px;font-weight:800;color:var(--mute)}.obP.win small{color:#1f6b45}
+.obP.win .pav{box-shadow:0 0 0 3px #ffd451,0 4px 10px rgba(227,167,47,.35)}
+.obC{height:18px;font-size:18px;line-height:1;margin-bottom:-4px}
+.obVs{font:900 15px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,#c0392b,#7a4fc0);border-radius:999px;padding:5px 9px;box-shadow:0 3px 0 #4a1f6b}
+.olBat.empty .obNone{text-align:center;font-weight:800;font-size:13px;color:#4b3a6b;padding:6px 0}
 </style>
 </head>
 <body>
@@ -730,18 +739,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291801"></script>
-<script src="puzzles-data.js?v=202612291801"></script><script src="puzzles-extra.js?v=202612291801"></script>
-<script src="famous-data.js?v=202612291801"></script>
-<script src="openings-data.js?v=202612291801"></script>
-<script src="pet.js?v=202612291801"></script>
-<script src="learn-data.js?v=202612291801"></script>
-<script src="tips-data.js?v=202612291801"></script>
-<script src="db.js?v=202612291801"></script>
-<script src="live.js?v=202612291801"></script>
-<script src="share.js?v=202612291801"></script>
-<script src="engine.js?v=202612291801"></script><script src="sf.js?v=202612291801"></script>
-<script src="bot.js?v=202612291801"></script>
+<script src="supabase-config.js?v=202612291804"></script>
+<script src="puzzles-data.js?v=202612291804"></script><script src="puzzles-extra.js?v=202612291804"></script>
+<script src="famous-data.js?v=202612291804"></script>
+<script src="openings-data.js?v=202612291804"></script>
+<script src="pet.js?v=202612291804"></script>
+<script src="learn-data.js?v=202612291804"></script>
+<script src="tips-data.js?v=202612291804"></script>
+<script src="db.js?v=202612291804"></script>
+<script src="live.js?v=202612291804"></script>
+<script src="share.js?v=202612291804"></script>
+<script src="engine.js?v=202612291804"></script><script src="sf.js?v=202612291804"></script>
+<script src="bot.js?v=202612291804"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -966,7 +975,14 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  let champ=null;if(arenaRec&&arenaRec.length){const t={};arenaRec.forEach(x=>{t[x.winner]=(t[x.winner]||0)+1});const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];if(top)champ={p:players.find(p=>CC.idOf(p.name)===top[0]),n:top[1]}}
  const star=(cls,lbl,p,val)=>'<span class="olStar '+cls+'"><small>'+lbl+'</small>'+(p?'<span class="osW">'+face(p,30)+'<b>'+esc(p.name)+'</b></span><em>'+val+'</em>':'<em>Be the first! 🌟</em>')+'</span>';
  h+='<span class="olStars">'+star('chess','👑 Top chess rating',best,best?'⚡ '+(best.rating||1000):'')+star('bat','🏆 Arena champion',champ&&champ.p,champ?plu(champ.n,'battle win'):'')+'</span>';
- {const L=arenaRec&&arenaRec.find(x=>x.winner),nm=id=>{const p=players.find(q=>CC.idOf(q.name)===id);return p?p.name:id};if(L){const lo=L.winner===L.a?L.b:L.a;h+='<span class="olLast">⚔️ Latest battle: <b>'+esc(nm(L.winner))+'</b> beat <b>'+esc(nm(lo))+'</b> 🎉</span>'}else h+='<span class="olLast">⚔️ No battles yet. Who will be the first champion? 🌟</span>'}
+ {const L=arenaRec&&arenaRec.find(x=>x.winner),pOf=id=>players.find(q=>CC.idOf(q.name)===id)||{name:id,pet_char:'pawn'};
+  const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  if(L){const w=pOf(L.winner),lo=pOf(L.winner===L.a?L.b:L.a);
+   h+='<span class="olBat"><span class="obT">⚔️ Latest battle'+(L.updated?' · <i>'+ago(L.updated)+'</i>':'')+'</span><span class="obRow">'+
+    '<span class="obP win"><span class="obC">👑</span>'+face(w,52)+'<b>'+esc(w.name)+'</b><small>Winner</small></span>'+
+    '<span class="obVs">VS</span>'+
+    '<span class="obP"><span class="obC"></span>'+face(lo,52)+'<b>'+esc(lo.name)+'</b><small>Good fight!</small></span></span></span>'}
+  else h+='<span class="olBat empty"><span class="obT">⚔️ Latest battle</span><span class="obNone">🏆 No battles yet. Who will be the first champion?</span></span>'}
  box.innerHTML=h}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick)renderPlaySlide()},5000);
 // ---- Tournament card: the next 2 tournaments as cards, later ones in one line ----
@@ -1173,7 +1189,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291801"></script>
-<script src="coin.js?v=202612291801"></script>
+<script src="arena-invite.js?v=202612291804"></script>
+<script src="coin.js?v=202612291804"></script>
 </body>
 </html>
