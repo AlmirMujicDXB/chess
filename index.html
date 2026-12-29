@@ -544,6 +544,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .gL span{grid-row:1/3;font-size:18px}.gL i{height:5px;border-radius:99px;background:#e7ece8;overflow:hidden}.gL em{display:block;height:100%;background:var(--gc)}.gL b{font-size:11px;font-weight:900;color:var(--gc)}
 .bBtns{grid-template-columns:1fr 1fr 1fr!important}.bBtns .arB.alt{background:linear-gradient(#ff6b5d,#e5484d)}
 .sta.buddy .bEarn{margin-top:auto}
+.enter{display:grid;gap:8px;margin-top:auto}
+.enT{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:16px;padding:12px;color:#fff;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .15s,box-shadow .15s}
+.enT:hover{transform:translateY(-2px)}
+.enT::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background-size:28px 28px}
+.enT.chess{background:linear-gradient(135deg,#1f6b45,#0f3d27);box-shadow:0 6px 0 #0b2c1c}
+.enT.chess::before{background-image:conic-gradient(#fff 0 25%,transparent 0 50%,#fff 0 75%,transparent 0)}
+.enT.bat{background:linear-gradient(135deg,#c0392b,#5a1f6b);box-shadow:0 6px 0 #3b1247}
+.enT.bat::before{background-image:repeating-linear-gradient(45deg,#fff 0 6px,transparent 6px 18px)}
+.eI{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.eTx{display:grid;line-height:1.2;gap:2px}.eTx b{font-size:18px;font-weight:900;white-space:nowrap}.eTx small{font-size:12px;font-weight:800;opacity:.92}
+.eGo{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#3b2400;font-weight:900;font-size:18px;box-shadow:0 3px 0 #b88a12}
+.sta.play .sBody{display:flex;flex-direction:column;flex:1}
 </style>
 </head>
 <body>
@@ -667,18 +679,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291622"></script>
-<script src="puzzles-data.js?v=202612291622"></script><script src="puzzles-extra.js?v=202612291622"></script>
-<script src="famous-data.js?v=202612291622"></script>
-<script src="openings-data.js?v=202612291622"></script>
-<script src="pet.js?v=202612291622"></script>
-<script src="learn-data.js?v=202612291622"></script>
-<script src="tips-data.js?v=202612291622"></script>
-<script src="db.js?v=202612291622"></script>
-<script src="live.js?v=202612291622"></script>
-<script src="share.js?v=202612291622"></script>
-<script src="engine.js?v=202612291622"></script><script src="sf.js?v=202612291622"></script>
-<script src="bot.js?v=202612291622"></script>
+<script src="supabase-config.js?v=202612291623"></script>
+<script src="puzzles-data.js?v=202612291623"></script><script src="puzzles-extra.js?v=202612291623"></script>
+<script src="famous-data.js?v=202612291623"></script>
+<script src="openings-data.js?v=202612291623"></script>
+<script src="pet.js?v=202612291623"></script>
+<script src="learn-data.js?v=202612291623"></script>
+<script src="tips-data.js?v=202612291623"></script>
+<script src="db.js?v=202612291623"></script>
+<script src="live.js?v=202612291623"></script>
+<script src="share.js?v=202612291623"></script>
+<script src="engine.js?v=202612291623"></script><script src="sf.js?v=202612291623"></script>
+<script src="bot.js?v=202612291623"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -767,7 +779,9 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
     grp('🎯 Practice',tile('train.html?tab=end','♜','Endgame drills',dr,9,'','#3d7be0')+tile('train.html?tab=ladder','🪜','Bot ladder',ld,10,'','#3d7be0')+tile('train.html?tab=vision','👁','Board vision',Math.min(t.coord,25),25,'Best '+t.coord,'#3d7be0')+tile('train.html?tab=fun','🎲','Fun games',0,0,'5 games','#3d7be0'));
    return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
-  {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'♟ Chess or 🐾 Buddy battle: who\'s online?',extra:'<span class="arLink" data-link="arena.html" role="link" tabindex="0">🏟️ Battle Arena · champions &amp; rules →</span>',prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
+  {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'♟ Chess or 🐾 Buddy battle: who\'s online?',extra:(()=>{const pl=players.find(p=>p.name===me)||{},S=window.CCPet?CCPet.stats(pl.pet_equip,CCPet.level(pl.points||0),pl.pet_train):{power:0},bw=arenaRec?arenaRec.filter(x=>x.winner===CC.idOf(me)).length:'…',bl=arenaRec?arenaRec.filter(x=>x.winner!==CC.idOf(me)&&(x.a===CC.idOf(me)||x.b===CC.idOf(me))).length:'…';
+   return '<span class="enter"><span class="enT chess" data-link="play.html" role="link" tabindex="0"><span class="eI">♟</span><span class="eTx"><b>Chess Arena</b><small>⚡ '+(pl.rating||1000)+' rating · 🏆 '+plu(pl.wins||0,'win')+'</small></span><span class="eGo" aria-label="Enter">➜</span></span>'+
+    '<span class="enT bat" data-link="arena.html" role="link" tabindex="0"><span class="eI">🐾</span><span class="eTx"><b>Battle Arena</b><small>🏆 '+plu(bw,'win')+' · '+plu(bl,'loss','losses')+' · 💥 '+S.power+'</small></span><span class="eGo" aria-label="Enter">➜</span></span></span>'})(),prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
   (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},own=pl.pet_items||[],tr=pl.pet_train||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast);if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,tr);
    const say={happy:'😄 Happy! You trained today.',ok:'🙂 Train today to make '+esc(nm||'your buddy')+' happy!',sleepy:'😴 Sleeping… solve a puzzle to wake '+esc(nm||'it')+' up!'}[md];
@@ -874,7 +888,7 @@ function renderOnline(){const box=$('onlList');if(!box)return;const now=Date.now
 function nav(items){const n=items.length;return (n>1?'<div class="onlNav"><button type="button" data-nav="-1" aria-label="Previous player">‹</button><span>'+items.map((x,i)=>'<i class="'+(i===onlIdx?'on':'')+(x.live?' live':'')+(x.g?' game':'')+'"></i>').join('')+'</span><button type="button" data-nav="1" aria-label="Next player">›</button></div>':'')}
 function gameSide(p){return '<span class="sd">'+av(p)+'<b>'+esc(p.name)+'</b><small>#'+rankOf(p)+' · ⭐ '+p.points+'</small></span>'}
 // Challenge a Friend card: who is online and who is playing, swaps every 3 seconds
-var arenaBots=new Set();if(window.CC&&CC.arena)CC.arena.bots().then(b=>{arenaBots=new Set(b);renderPlaySlide()}).catch(()=>{});
+var arenaBots=new Set(),arenaRec=null;function plu(n,one,many){return n+' '+(n===1?one:(many||one+'s'))}if(window.CC&&CC.arena)CC.arena.recent().then(r=>{arenaRec=r;if(typeof renderDash==='function')try{renderDash()}catch(e){}}).catch(()=>{arenaRec=[]});if(window.CC&&CC.arena)CC.arena.bots().then(b=>{arenaBots=new Set(b);renderPlaySlide()}).catch(()=>{});
 function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.now();const meBusy=me&&BUSY[CC.idOf(me)];
  const on=players.filter(p=>p.last_seen&&now-Date.parse(p.last_seen)<60000&&p.name!==me&&!inGame(p)&&!BUSY[CC.idOf(p.name)]);
  let h='';
@@ -1089,6 +1103,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291622"></script>
+<script src="arena-invite.js?v=202612291623"></script>
 </body>
 </html>
