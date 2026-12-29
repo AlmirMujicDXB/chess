@@ -105,9 +105,9 @@ dialog::backdrop{background:rgba(10,30,20,.55)}
  <button class="go" id="pickGo" type="button">Let's go!</button>
 </div></dialog>
 
-<script src="supabase-config.js?v=202612282053"></script>
-<script src="db.js?v=202612282053"></script>
-<script src="pet.js?v=202612282053"></script>
+<script src="supabase-config.js?v=202612291406"></script>
+<script src="db.js?v=202612291406"></script>
+<script src="pet.js?v=202612291406"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -149,7 +149,7 @@ function render(){
  h+='<div class="tabs">'+[['shop','🛍️ Shop'],['ward','👕 My wardrobe ('+S.items.length+')'],['char','🐾 Characters'],['flag','🏳️ Flag']].map(([k,t])=>'<button type="button" data-tab="'+k+'" class="'+(S.tab===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
  if(S.tab==='shop'){
   h+='<div class="cats">'+P.SLOTS.map(s=>'<button type="button" data-cat="'+s.id+'" class="'+(S.cat===s.id?'on':'')+'">'+s.ico+' '+s.name+'</button>').join('')+'</div><div class="grid">'+
-   P.ITEMS.filter(i=>i.slot===S.cat).map(it=>{const st=state(it);return '<button type="button" class="it'+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
+   P.ITEMS.filter(i=>i.slot===S.cat&&(!i.only||S.items.includes(i.id))).map(it=>{const st=state(it);return '<button type="button" class="it'+(st.own?' own':'')+(st.wear?' wear':'')+(st.lock?' lock':'')+'" data-try="'+it.id+'">'+(st.wear?'<span class="rib wear">Wearing</span>':st.buy?'<span class="rib new">Can buy!</span>':'')+
     buddy({equip:outfit({[it.slot]:it.id}),bg:it.slot==='bg',scene:SCN(it.slot)})+'<span class="nm">'+esc(it.name)+'</span><span class="pr">'+st.label+'</span></button>'}).join('')+'</div>';
  }else if(S.tab==='ward'){
   const own=P.ITEMS.filter(i=>S.items.includes(i.id));
@@ -163,7 +163,7 @@ function render(){
    '<div class="flTop">'+(S.flag?'<span class="flNow">'+P.flagImg(S.flag,'flI')+' <b>'+esc(P.flagName(S.flag))+'</b></span><button type="button" class="flOff" data-flag="-">Remove flag</button>':'<span class="flNow">No flag yet</span>')+'<input id="flQ" type="search" placeholder="🔎 Search country…" autocomplete="off"></div>'+
    '<h3 class="flH">Popular in our club</h3><div class="flags">'+P.FLAG_TOP.filter(P.flagOk).map(fb).join('')+'</div><h3 class="flH">All countries</h3><div class="flags" id="flAll">'+rest.map(fb).join('')+'</div>';
  }else{
-  h+='<p class="small" style="margin:0 0 10px">Switch characters any time, it\'s free! Your items, rides and homes go with you.</p><div class="chars">'+P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===S.char?' on':'')+'" data-char="'+c.id+'">'+P.svg({char:c.id,color:S.color,equip:{},mood:c.id===S.char?'happy':'ok'})+c.name+'</button>').join('')+'</div>';
+  h+='<p class="small" style="margin:0 0 10px">Switch characters any time, it\'s free! Your items, rides and homes go with you.</p><div class="chars">'+P.CHARS.filter(c=>!c.only||c.only===String(me||'').toLowerCase()).map(c=>'<button type="button" class="ch'+(c.id===S.char?' on':'')+'" data-char="'+c.id+'">'+P.svg({char:c.id,color:S.color,equip:{},mood:c.id===S.char?'happy':'ok'})+c.name+'</button>').join('')+'</div>';
   if(ch.g==='piece')h+='<h3 style="margin:18px 0 0">🎨 Colour for your '+esc(ch.name)+'</h3><div class="sw">'+P.COLORS.map(c=>'<button type="button" title="'+c.name+'" data-col="'+c.id+'" class="'+(c.id===S.color?'on':'')+'" style="background:'+c.c+'"></button>').join('')+'</div>';
  }
  $('app').innerHTML=h;
@@ -197,7 +197,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;const q=e.ta
 // first visit / rename: choose a character and a name
 let pc='pawn';
 function openPick(){pc=S.char;$('pickName').value=S.name||'';
- const draw=()=>{$('pickChars').innerHTML=P.CHARS.map(c=>'<button type="button" class="ch'+(c.id===pc?' on':'')+'" data-pc="'+c.id+'">'+P.svg({char:c.id,color:S.color,mood:c.id===pc?'happy':'ok'})+'<span style="font-size:12px">'+c.name+'</span></button>').join('')};
+ const draw=()=>{$('pickChars').innerHTML=P.CHARS.filter(c=>!c.only||c.only===String(me||'').toLowerCase()).map(c=>'<button type="button" class="ch'+(c.id===pc?' on':'')+'" data-pc="'+c.id+'">'+P.svg({char:c.id,color:S.color,mood:c.id===pc?'happy':'ok'})+'<span style="font-size:12px">'+c.name+'</span></button>').join('')};
  draw();$('pickChars').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){pc=b.dataset.pc;draw()}};$('pick').showModal()}
 $('pickGo').onclick=()=>{S.name=$('pickName').value.replace(/[^\p{L} '-]/gu,'').trim().slice(0,14)||'Buddy';S.char=pc;$('pick').close();render();save({char:S.char,name:S.name})};
 

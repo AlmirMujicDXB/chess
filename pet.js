@@ -49,7 +49,9 @@
     { id: 'alien', name: 'Alien', c: '#8be06b', b: '#d6f7c8', d: '#3f8a2a' },
     { id: 'ghost', name: 'Ghost', c: '#ffffff', b: '#ffffff', d: '#9aa6c0' },
     { id: 'donkey', name: 'Donkey', c: '#9a9aa8', b: '#ecebf1', d: '#55555f' },
-    { id: 'camel', name: 'Camel', c: '#d9a866', b: '#f5dfb8', d: '#8a5f26' }
+    { id: 'camel', name: 'Camel', c: '#d9a866', b: '#f5dfb8', d: '#8a5f26' },
+    // Coach Almir's own buddy: only the coach's account can use it (checked in the database too)
+    { id: 'coach', name: 'Coach Almir', c: '#d9a866', b: '#f5dfb8', d: '#8a5f26', only: 'almir' }
   ];
   const charOf = id => CHARS.find(c => c.id === id) || CHARS[0];
   // the main colour of a character (cards and frames use it)
@@ -187,12 +189,30 @@
         front = `<ellipse cx="93" cy="104" rx="2.6" ry="3.2" fill="#3a3a44"/><ellipse cx="107" cy="104" rx="2.6" ry="3.2" fill="#3a3a44"/>` +
           `<path d="M100 111 C94 108 86 108 80 112 C76 115 74 110 76 106 C74 114 84 118 92 114 C96 112 98 112 100 113 C102 112 104 112 108 114 C116 118 126 114 124 106 C126 110 124 115 120 112 C114 108 106 108 100 111 Z" fill="#2b2b33"/>`;
         face.my = 119; break;
+      case 'coach':
       case 'camel':
         back = `<path d="M108 140 C110 104 136 100 142 122 C148 98 176 104 170 142 Z" fill="${k.c}" ${o}/><path d="M118 112 C124 106 132 108 136 114 M150 108 C156 104 164 106 166 112" stroke="#c08a48" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M128 178 C146 180 150 168 150 156" stroke="${k.d}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
         head = `<ellipse cx="66" cy="74" rx="10" ry="7" transform="rotate(-30 66 74)" fill="${k.c}" ${o}/><ellipse cx="134" cy="74" rx="10" ry="7" transform="rotate(30 134 74)" fill="${k.c}" ${o}/>` + `<ellipse cx="100" cy="90" rx="34" ry="41" fill="${k.c}" ${o}/>` +
           `<path d="M86 54 C90 46 96 50 100 46 C104 50 110 46 114 54" stroke="${k.d}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="23" ry="17" fill="${k.b}" ${O(k.d, 2.5)}/>`;
         front = `<path d="M91 107 q3 3 6 0 M103 107 q3 3 6 0" stroke="${k.d}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M78 83 Q88 76 98 83 M102 83 Q112 76 122 83" stroke="${k.d}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-        face.my = 117; A.top = 50; break;
+        face.my = 117; A.top = 50;
+        if (k.id === 'coach') {
+          // red road-cycling helmet with vents and chin straps
+          head += `<path d="M68 76 L86 116 M132 76 L114 116" stroke="#26262e" stroke-width="2.6" stroke-linecap="round"/>` +
+            `<path d="M63 78 C60 46 80 34 100 34 C124 34 142 48 137 78 C126 70 112 67 100 67 C88 67 74 70 63 78 Z" fill="#e5302b" ${O('#7a1010', 3)}/>` +
+            `<path d="M70 58 C84 42 116 42 130 58" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+            `<path d="M82 50 L86 64 M97 44 L98 64 M111 45 L110 64 M123 51 L118 65" stroke="#7a1010" stroke-width="3.2" stroke-linecap="round"/>` +
+            `<path d="M63 78 C74 72 88 70 100 70 C112 70 126 72 137 78" stroke="#26262e" stroke-width="3" fill="none"/>`;
+          // big handlebar moustache and wraparound sports glasses
+          front += `<path d="M100 109 C92 102 80 102 71 108 C63 114 56 111 55 102 C50 116 63 126 79 121 C89 118 95 116 100 117 C105 116 111 118 121 121 C137 126 150 116 145 102 C144 111 137 114 129 108 C120 102 108 102 100 109 Z" fill="#3a2414" stroke="#22150b" stroke-width="2" stroke-linejoin="round"/>` +
+            `<path d="M84 108 C88 106 94 107 97 110 M103 110 C106 107 112 106 116 108" stroke="#7a5532" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+            `<path d="M70 86 C80 81 120 81 130 86" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
+            `<path d="M72 85 C86 81 114 81 128 85 C130 94 125 101 115 101 C108 101 104 97 102 93 C101 91 99 91 98 93 C96 97 92 101 85 101 C75 101 70 94 72 85 Z" fill="#4b5cff" stroke="#1d1d24" stroke-width="3" stroke-linejoin="round"/>` +
+            `<path d="M74 94 C78 99 84 100 88 99 M112 99 C118 100 124 98 127 93" stroke="#ff4fa3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` +
+            `<path d="M75 87 C80 85 86 85 92 86 M108 86 C114 85 120 85 125 87" stroke="#36d1ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
+            `<path d="M80 97 L86 87 M114 97 L120 87" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+        }
+        break;
       case 'ghost':
         body = `<path d="M62 92 C62 54 138 54 138 92 L138 186 L126 176 L114 190 L100 178 L86 190 L74 176 L62 186 Z" fill="#fff" ${o} opacity=".97"/><ellipse cx="58" cy="140" rx="9" ry="12" fill="#fff" ${o}/><ellipse cx="142" cy="140" rx="9" ry="12" fill="#fff" ${o}/>`;
         head = ''; A.ny = 128; A.hx = 142; A.hy = 140; A.lx = 58; A.ly = 140; break;
@@ -315,6 +335,10 @@
     { id: 'skate', slot: 'ride', name: 'Skateboard', price: 500, lvl: 1, f: () => `<rect x="6" y="200" width="66" height="7" rx="3.5" fill="#e0524a" stroke="#8d1d1d" stroke-width="2"/><circle cx="18" cy="210" r="4.5" fill="#2b2b35"/><circle cx="60" cy="210" r="4.5" fill="#2b2b35"/>` },
     { id: 'scooter', slot: 'ride', name: 'Scooter', price: 1000, lvl: 1, f: () => `<rect x="10" y="198" width="48" height="6" rx="3" fill="#3d7be0"/><path d="M56 200 L64 150" stroke="#2b2b35" stroke-width="4"/><path d="M56 150 L72 150" stroke="#2b2b35" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="207" r="7" fill="#2b2b35"/><circle cx="58" cy="207" r="7" fill="#2b2b35"/><circle cx="14" cy="207" r="2.5" fill="#ccc"/><circle cx="58" cy="207" r="2.5" fill="#ccc"/>` },
     { id: 'bike', slot: 'ride', name: 'Bicycle', price: 3000, lvl: 1, f: () => `<g fill="none" stroke="#2b2b35" stroke-width="3.5"><circle cx="18" cy="196" r="14"/><circle cx="66" cy="196" r="14"/></g><path d="M18 196 L36 170 L58 170 L66 196 M36 170 L44 196 L18 196 M44 196 L58 170 M58 170 L60 160 M54 160 L66 160 M32 166 L42 166" stroke="#16a89b" stroke-width="3.5" fill="none" stroke-linecap="round"/>` },
+    { id: 'roadbike', slot: 'ride', name: 'Road racing bike', price: 0, lvl: 1, only: 'almir', f: () => `<g fill="none" stroke="#1d1d24" stroke-width="3"><circle cx="17" cy="196" r="15"/><circle cx="69" cy="196" r="15"/></g><g fill="none" stroke="#3a3a46" stroke-width="5"><circle cx="17" cy="196" r="10"/><circle cx="69" cy="196" r="10"/></g><circle cx="17" cy="196" r="2.5" fill="#c9ced6"/><circle cx="69" cy="196" r="2.5" fill="#c9ced6"/>` +
+      `<circle cx="42" cy="196" r="6" fill="none" stroke="#9aa4ae" stroke-width="2.5"/><path d="M17 196 L42 196 L35 165 L61 163 L64 175 L42 196 M35 165 L17 196 M64 175 L69 196" stroke="#e5302b" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="M37 170 L58 169" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M35 165 L34 158 M27 157 C31 155 38 155 42 157" stroke="#1d1d24" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+      `<path d="M61 163 L68 160 C76 160 78 167 73 172 C71 175 67 174 67 171" stroke="#1d1d24" stroke-width="3" fill="none" stroke-linecap="round"/>` },
     { id: 'moto', slot: 'ride', name: 'Motorcycle', price: 7500, lvl: 1, f: () => `<circle cx="18" cy="196" r="15" fill="#2b2b35"/><circle cx="68" cy="196" r="15" fill="#2b2b35"/><circle cx="18" cy="196" r="6" fill="#9aa4ae"/><circle cx="68" cy="196" r="6" fill="#9aa4ae"/><path d="M18 196 L30 172 L62 170 L70 186 L52 192 Z" fill="#e0524a" stroke="#8d1d1d" stroke-width="2.5"/><rect x="28" y="164" width="24" height="7" rx="3" fill="#2b2b35"/><path d="M62 170 L70 152 M64 152 L76 152" stroke="#2b2b35" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="170" r="4" fill="#ffe14d"/>` },
     { id: 'car', slot: 'ride', name: 'Family car', price: 40000, lvl: 1, f: () => `<path d="M2 198 L4 180 C6 172 12 170 20 170 L28 156 C30 152 34 150 40 150 L60 150 C66 150 70 154 72 160 L78 172 C82 174 84 180 84 188 L84 198 Z" fill="#3d7be0" stroke="#1f4a8a" stroke-width="3"/><path d="M32 158 L40 154 L50 154 L50 170 L28 170 Z M54 154 L62 154 C64 154 66 156 68 160 L72 170 L54 170 Z" fill="#cfeaff"/><circle cx="20" cy="200" r="10" fill="#2b2b35"/><circle cx="66" cy="200" r="10" fill="#2b2b35"/><circle cx="20" cy="200" r="4" fill="#ccc"/><circle cx="66" cy="200" r="4" fill="#ccc"/><circle cx="82" cy="182" r="3" fill="#ffe14d"/>` },
     { id: 'sports', slot: 'ride', name: 'Sports car', price: 100000, lvl: 1, f: () => `<path d="M0 200 L2 186 L10 182 L34 168 L58 168 L86 184 L88 200 Z" fill="#ffd21f" stroke="#b88a12" stroke-width="3"/><path d="M38 172 L56 172 L72 182 L32 182 Z" fill="#1f2a37"/><path d="M0 178 L12 178 L12 184" stroke="#1f2a37" stroke-width="4" fill="none"/><circle cx="20" cy="202" r="9" fill="#2b2b35"/><circle cx="70" cy="202" r="9" fill="#2b2b35"/><circle cx="20" cy="202" r="3.5" fill="#e0524a"/><circle cx="70" cy="202" r="3.5" fill="#e0524a"/>` },
