@@ -622,10 +622,10 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .sta.buddy .bWallet{flex-wrap:nowrap;gap:6px;margin-top:2px}
 .sta.buddy .bWallet>span{font-size:15px;padding:3px 10px;white-space:nowrap}
 .sta.buddy .bMood{text-align:center;font-size:13px;padding:6px 10px}
-.bWal2{display:grid;grid-template-columns:1.35fr 1fr;gap:6px;width:100%;margin-top:4px}
-.bwT{display:grid;justify-items:center;gap:1px;border-radius:12px;padding:5px 6px 4px;min-width:0}
-.bwT b{font:900 16px Archivo,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:4px;line-height:1.1}
-.bwT small{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;opacity:.75}
+.bWal2{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:4px}
+.bwT{display:grid;justify-items:center;gap:1px;border-radius:12px;padding:5px 8px 4px;min-width:max-content;flex:1 1 auto}
+.bwT b{font:900 15px Archivo,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:4px;line-height:1.1}
+.bwT small{font-size:10.5px;font-weight:800;opacity:.8;white-space:nowrap}
 .bwT.coin{background:linear-gradient(180deg,#fff6d6,#ffe9a3);border:1.5px solid #f0c64a;color:#5a4200}
 .bwT.dia{background:linear-gradient(180deg,#eef5ff,#d9e8ff);border:1.5px solid #9cc0f2;color:#1d4a8f}
 .bwT.dia.zero{opacity:.6}
@@ -752,18 +752,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291809"></script>
-<script src="puzzles-data.js?v=202612291809"></script><script src="puzzles-extra.js?v=202612291809"></script>
-<script src="famous-data.js?v=202612291809"></script>
-<script src="openings-data.js?v=202612291809"></script>
-<script src="pet.js?v=202612291809"></script>
-<script src="learn-data.js?v=202612291809"></script>
-<script src="tips-data.js?v=202612291809"></script>
-<script src="db.js?v=202612291809"></script>
-<script src="live.js?v=202612291809"></script>
-<script src="share.js?v=202612291809"></script>
-<script src="engine.js?v=202612291809"></script><script src="sf.js?v=202612291809"></script>
-<script src="bot.js?v=202612291809"></script>
+<script src="supabase-config.js?v=202612291812"></script>
+<script src="puzzles-data.js?v=202612291812"></script><script src="puzzles-extra.js?v=202612291812"></script>
+<script src="famous-data.js?v=202612291812"></script>
+<script src="openings-data.js?v=202612291812"></script>
+<script src="pet.js?v=202612291812"></script>
+<script src="learn-data.js?v=202612291812"></script>
+<script src="tips-data.js?v=202612291812"></script>
+<script src="db.js?v=202612291812"></script>
+<script src="live.js?v=202612291812"></script>
+<script src="share.js?v=202612291812"></script>
+<script src="engine.js?v=202612291812"></script><script src="sf.js?v=202612291812"></script>
+<script src="bot.js?v=202612291812"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -1202,7 +1202,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  {const run=document.getElementById('earnRun'),setSpeed=()=>{const w=run.scrollWidth/2;if(w>0)run.style.animationDuration=Math.round(w/35)+'s'};setSpeed();window.addEventListener('load',setSpeed);window.addEventListener('resize',setSpeed)}
 }
 </script>
-<script src="arena-invite.js?v=202612291809"></script>
-<script src="coin.js?v=202612291809"></script>
+<script src="arena-invite.js?v=202612291812"></script>
+<script src="coin.js?v=202612291812"></script>
 </body>
 </html>
