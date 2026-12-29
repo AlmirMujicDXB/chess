@@ -9,6 +9,16 @@
     '.arInv b{flex:1 1 220px;font-size:17px}.arInv button{border:0;border-radius:999px;padding:10px 18px;font:900 16px Archivo,system-ui,sans-serif;cursor:pointer}' +
     '.arInv .y{background:#ffd451;color:#3b2400}.arInv .n{background:rgba(255,255,255,.2);color:#fff}@keyframes arIn{from{transform:translate(-50%,40px);opacity:0}}';
   document.head.appendChild(css);
+  // a short two-note "ding" so the child notices the challenge
+  function ding() {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const c = new A(), t = c.currentTime;
+      [[880, 0], [1320, 0.16]].forEach(([f, s]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + s); g.gain.exponentialRampToValueAtTime(0.25, t + s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + s + 0.35);
+        o.connect(g); g.connect(c.destination); o.start(t + s); o.stop(t + s + 0.4); });
+    } catch (e) {}
+  }
   async function check() {
     if (document.hidden) return;
     let list = [];
@@ -28,6 +38,7 @@
     };
     d.querySelector('.n').onclick = () => { d.remove(); CC.arena.answer(v.id, false, 0).catch(() => 0); };
     document.body.appendChild(d);
+    ding(); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
     setTimeout(() => d.remove(), 60000);
   }
   setTimeout(check, 2000); setInterval(check, 6000);
