@@ -557,24 +557,25 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 .eGo{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffd451;color:#3b2400;font-weight:900;font-size:18px;box-shadow:0 3px 0 #b88a12}
 .sta.play .sBody{display:flex;flex-direction:column;flex:1;gap:12px}.sta.play .enter{margin-top:0}
 .earnbar .guideBtn{background:var(--gold);color:#1b1300;border-radius:999px;padding:8px 14px;letter-spacing:.04em;text-decoration:none;font-size:13px;white-space:nowrap;box-shadow:0 3px 0 #a06b00}.earnbar .guideBtn:hover{filter:brightness(1.08)}
-.sta.play .plSlide{flex:1;align-content:space-evenly;display:grid;gap:10px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#f7faf7,#eef4ef);border:1px solid var(--line);justify-content:stretch;min-height:0}
-.olHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.olHead b{font-size:15px;font-weight:900}.olHead small{font-size:12px;font-weight:800;color:#b3261e;margin-left:auto}
+.sta.play .plSlide{flex:1;align-content:space-evenly;display:grid;gap:14px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#f7faf7,#eef4ef);border:1px solid var(--line);justify-content:stretch;min-height:0}
+.olHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.olHead b{font-size:15px;font-weight:900}.olHead small{font-size:12px;font-weight:800;color:#1f6b45;background:#e3f6ea;border-radius:999px;padding:2px 9px;margin-left:auto}
 .olDot{width:10px;height:10px;border-radius:50%;background:#2f9e63;box-shadow:0 0 0 4px rgba(47,158,99,.18);animation:olP 1.6s ease-in-out infinite}@keyframes olP{50%{box-shadow:0 0 0 7px rgba(47,158,99,.05)}}
 .olFaces{display:flex;align-items:center;justify-content:center;padding:2px 0}
-.olF{margin-left:-6px;transition:transform .15s}.olF:first-child{margin-left:0}.olF:hover{transform:translateY(-3px)}
+.olF{margin-left:-8px;transition:transform .15s}.olF:first-child{margin-left:0}.olF:hover{transform:translateY(-3px)}
 .olF .pav{box-shadow:0 0 0 3px #fff;border-radius:14px}
 .olMore{margin-left:6px;font-weight:900;font-size:13px;color:var(--mute);background:#fff;border-radius:999px;padding:4px 9px;border:1px solid var(--line)}
 .olEmpty{font-size:13px;color:var(--mute);text-align:center}
-.olLive{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;border:1px solid #f3c1c1}
-.olLive .lv{color:#e5484d;font-weight:900;font-size:11px;letter-spacing:.08em;animation:olBl 1.2s steps(2) infinite}@keyframes olBl{50%{opacity:.35}}
+.olLive{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;border:1px solid #cfe6d7}
+.olLive .lv{color:#2f9e63;font-weight:900;font-size:11px;letter-spacing:.08em;animation:olBl 1.2s steps(2) infinite}@keyframes olBl{50%{opacity:.35}}
 .olLive i{font-style:normal;color:var(--mute);font-weight:800}.olLive small{font-weight:800;color:var(--mute)}
 .olStars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.olStar{display:grid;gap:4px;background:#fff;border-radius:14px;padding:8px 10px;border:1px solid var(--line);min-width:0}
+.olStar{display:grid;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;border:1px solid var(--line);min-width:0}
 .olStar small{font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .osW{display:flex;align-items:center;gap:6px;min-width:0}.osW b{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.olStar em{font-style:normal;font-weight:900;font-size:13px}.olStar.chess em{color:#1f6b45}.olStar.bat em{color:#b3261e}
+.olStar em{font-style:normal;font-weight:900;font-size:13px}.olStar.chess em{color:#1f6b45}.olStar.bat em{color:#7a4fc0}
 .olStar .pav{flex:none}
 .bWallet{display:flex;gap:6px;flex-wrap:wrap}.bWallet .bCoin{justify-self:auto}.bDia{background:linear-gradient(135deg,#e3f2fd,#bfe0ff);border:2px solid #6aaef0;border-radius:999px;padding:3px 12px;font-weight:900;font-size:16px;color:#0d4a8a}.bDia.zero{background:#f2f4f3;border-color:#c9d2cc;color:#7a867f}
+.olLast{display:block;text-align:center;font-size:13px;font-weight:800;color:#3b4a40;background:#fff;border:1px dashed #cfe0d4;border-radius:12px;padding:7px 10px}.olLast b{color:#1f6b45}
 </style>
 </head>
 <body>
@@ -698,18 +699,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:15px}
 </main>
 <footer>Made for my chess students · Have fun and think before you move!<br><small>Chess pieces by Colin M.L. Burnett (GPLv2+)</small></footer>
 
-<script src="supabase-config.js?v=202612291632"></script>
-<script src="puzzles-data.js?v=202612291632"></script><script src="puzzles-extra.js?v=202612291632"></script>
-<script src="famous-data.js?v=202612291632"></script>
-<script src="openings-data.js?v=202612291632"></script>
-<script src="pet.js?v=202612291632"></script>
-<script src="learn-data.js?v=202612291632"></script>
-<script src="tips-data.js?v=202612291632"></script>
-<script src="db.js?v=202612291632"></script>
-<script src="live.js?v=202612291632"></script>
-<script src="share.js?v=202612291632"></script>
-<script src="engine.js?v=202612291632"></script><script src="sf.js?v=202612291632"></script>
-<script src="bot.js?v=202612291632"></script>
+<script src="supabase-config.js?v=202612291634"></script>
+<script src="puzzles-data.js?v=202612291634"></script><script src="puzzles-extra.js?v=202612291634"></script>
+<script src="famous-data.js?v=202612291634"></script>
+<script src="openings-data.js?v=202612291634"></script>
+<script src="pet.js?v=202612291634"></script>
+<script src="learn-data.js?v=202612291634"></script>
+<script src="tips-data.js?v=202612291634"></script>
+<script src="db.js?v=202612291634"></script>
+<script src="live.js?v=202612291634"></script>
+<script src="share.js?v=202612291634"></script>
+<script src="engine.js?v=202612291634"></script><script src="sf.js?v=202612291634"></script>
+<script src="bot.js?v=202612291634"></script>
 <script>
 {
 const PIECES=[{icon:'♞',color:'#d9822b'},{icon:'♜',color:'#2b6fd9'},{icon:'♝',color:'#8e44ad'},{icon:'♛',color:'#c0392b'},{icon:'♚',color:'#1f6b45'},{icon:'♟',color:'#5b3a21'},{icon:'♘',color:'#16a085'},{icon:'♖',color:'#d4ac0d'}];
@@ -799,7 +800,7 @@ function renderDash(){$('dash').hidden=!me;$('pick').hidden=!!me;if(!me)return;c
    return {box:true,ico:'♔',t:'Chess School',cls:'school',extra:'<span class="scGrid">'+h+'</span>',prog:done+'/'+all+' lessons · '+t.solved.length+' puzzles',pc:(done+t.solved.length)/(all+pzAll)*100}})(),
   // 2) Challenge a Friend: chess or a buddy battle with anyone online
   {href:'play.html',ico:'⚔',t:'Challenge a Friend',p:'Play ♟ chess or 🐾 buddy battles with your friends!',extra:(()=>{const pl=players.find(p=>p.name===me)||{},S=window.CCPet?CCPet.stats(pl.pet_equip,CCPet.level(pl.points||0),pl.pet_train):{power:0},bw=arenaRec?arenaRec.filter(x=>x.winner===CC.idOf(me)).length:'…',bl=arenaRec?arenaRec.filter(x=>x.winner!==CC.idOf(me)&&(x.a===CC.idOf(me)||x.b===CC.idOf(me))).length:'…';
-   return '<span class="enter"><span class="enT chess" data-link="play.html" role="link" tabindex="0"><span class="eI">♟</span><span class="eTx"><b>Chess Arena</b><small>⚡ '+(pl.rating||1000)+' · 🏆 '+plu(pl.wins||0,'win')+' · 💎 +1 a game</small></span><span class="eGo" aria-label="Enter">➜</span></span>'+
+   return '<span class="enter"><span class="enT chess" data-link="play.html" role="link" tabindex="0"><span class="eI">♟</span><span class="eTx"><b>Chess Arena</b><small>⚡ '+(pl.rating||1000)+' rating · 🏆 '+plu(pl.wins||0,'win')+'</small></span><span class="eGo" aria-label="Enter">➜</span></span>'+
     '<span class="enT bat" data-link="arena.html" role="link" tabindex="0"><span class="eI">🐾</span><span class="eTx"><b>Battle Arena</b><small>💎 '+(typeof myDia==='number'?myDia:'…')+' · 🏆 '+plu(bw,'win')+' · 💥 '+S.power+'</small></span><span class="eGo" aria-label="Enter">➜</span></span></span>'})(),prog:'Won '+((players.find(p=>p.name===me)||{}).wins||0)+' · this week '+Math.min((players.find(p=>p.name===me)||{}).weekGames||0,3)+'/3',pc:Math.min(((players.find(p=>p.name===me)||{}).weekGames||0)/3,1)*100,cls:'play'},
   // 3) Chess Buddy: upgrade it (shop + gym); earn coins by learning and playing
   (()=>{const B=window.CCPet,pl=players.find(p=>p.name===me)||{},pts=pl.points||0,lv=B.level(pts),nx=B.toNext(pts),ch=pl.pet_char||'pawn',nm=pl.pet_name||'',col=pl.pet_color||'green',eq=pl.pet_equip||{},own=pl.pet_items||[],tr=pl.pet_train||{},coins=B.coins(pts,pl.pet_spent||0),md=budLast===undefined?'ok':B.mood(budLast);if(budLast===undefined)loadBudMood();const bc=B.charColor(ch,col),S=B.stats(eq,lv,tr);
@@ -913,16 +914,17 @@ function renderPlaySlide(){const box=$('plSlide');if(!box)return;const now=Date.
  const real=on.filter(p=>!arenaBots.has(CC.idOf(p.name)));
  // who is online: a row of faces
  const face=(p,z)=>window.CCPet?CCPet.avatar(p,{size:z,noLv:true,noFlag:true}):av(p,'sm');
- const faces=on.slice(0,5).map(p=>'<span class="olF" title="'+esc(p.name)+'">'+face(p,44)+'</span>').join('')+(on.length>5?'<span class="olMore">+'+(on.length-5)+'</span>':'');
- let h='<span class="olHead"><span class="olDot"></span><b>'+(on.length?on.length+' online now':'Nobody online yet')+'</b>'+(real.length&&real.length<on.length?'<small>'+real.length+' ready for 🐾 battles</small>':'')+'</span>'+
-  (on.length?'<span class="olFaces">'+faces+'</span>':'<span class="olEmpty">Your friends will appear here when they come online.</span>');
+ const faces=on.slice(0,5).map(p=>'<span class="olF" title="'+esc(p.name)+'">'+face(p,54)+'</span>').join('')+(on.length>5?'<span class="olMore">+'+(on.length-5)+'</span>':'');
+ let h='<span class="olHead"><span class="olDot"></span><b>'+(on.length?on.length+' online now':'Nobody online yet')+'</b>'+(real.length&&real.length<on.length?'<small>🐾 '+real.length+' can battle</small>':'')+'</span>'+
+  (on.length?'<span class="olFaces">'+faces+'</span>':'<span class="olEmpty">😊 Your friends will pop up here when they come online.</span>');
  // a game being played right now
  if(liveGames.length){const g=liveGames[0];h+='<span class="olLive"><span class="lv">● LIVE</span><b>'+esc(g.w.name)+'</b><i>vs</i><b>'+esc(g.b.name)+'</b>'+(liveGames.length>1?'<small>+'+(liveGames.length-1)+'</small>':'')+'</span>'}
  // club stars
  const best=players.filter(p=>p.rated_games>0||p.rating!==1000).slice().sort((a,b)=>(b.rating||1000)-(a.rating||1000))[0];
  let champ=null;if(arenaRec&&arenaRec.length){const t={};arenaRec.forEach(x=>{t[x.winner]=(t[x.winner]||0)+1});const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];if(top)champ={p:players.find(p=>CC.idOf(p.name)===top[0]),n:top[1]}}
- const star=(cls,lbl,p,val)=>'<span class="olStar '+cls+'"><small>'+lbl+'</small>'+(p?'<span class="osW">'+face(p,30)+'<b>'+esc(p.name)+'</b></span><em>'+val+'</em>':'<em>No one yet: be the first!</em>')+'</span>';
- h+='<span class="olStars">'+star('chess','👑 Top chess rating',best,best?'⚡ '+rt(best):'')+star('bat','🏆 Arena champion',champ&&champ.p,champ?champ.n+' battle wins':'')+'</span>';
+ const star=(cls,lbl,p,val)=>'<span class="olStar '+cls+'"><small>'+lbl+'</small>'+(p?'<span class="osW">'+face(p,30)+'<b>'+esc(p.name)+'</b></span><em>'+val+'</em>':'<em>Be the first! 🌟</em>')+'</span>';
+ h+='<span class="olStars">'+star('chess','👑 Top chess rating',best,best?'⚡ '+rt(best):'')+star('bat','🏆 Arena champion',champ&&champ.p,champ?plu(champ.n,'battle win'):'')+'</span>';
+ {const L=arenaRec&&arenaRec.find(x=>x.winner),nm=id=>{const p=players.find(q=>CC.idOf(q.name)===id);return p?p.name:id};if(L){const lo=L.winner===L.a?L.b:L.a;h+='<span class="olLast">⚔️ Latest battle: <b>'+esc(nm(L.winner))+'</b> beat <b>'+esc(nm(lo))+'</b> 🎉</span>'}else h+='<span class="olLast">⚔️ No battles yet. Who will be the first champion? 🌟</span>'}
  box.innerHTML=h}
 setInterval(()=>{if(document.visibilityState==='visible'&&!plPick)renderPlaySlide()},5000);
 // ---- Tournament card: the next 2 tournaments as cards, later ones in one line ----
@@ -1128,6 +1130,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){slPaused=true;$('slPa
  document.getElementById('earnRun').innerHTML='<span style="display:flex">'+items+'</span><span style="display:flex" aria-hidden="true">'+items+'</span>'
 }
 </script>
-<script src="arena-invite.js?v=202612291632"></script>
+<script src="arena-invite.js?v=202612291634"></script>
 </body>
 </html>
