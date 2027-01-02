@@ -62,8 +62,9 @@ main{position:relative;flex:1;overflow:hidden}
 #zones button{border:0;padding:14px 18px;display:flex;font-weight:800;font-size:clamp(20px,3.4vw,34px);line-height:1;cursor:default;box-shadow:inset 0 0 0 10px #ffffff59;transition:background .6s,color .6s}
 #zones button:nth-child(even){justify-content:flex-end}#zones button:nth-child(n+3){align-items:flex-end}#zones button:nth-child(-n+2){align-items:flex-start}
 #zones button:focus-visible{outline-offset:-12px}
-.pick #zones button,.pick .f{cursor:pointer}
-.pick #zones button:hover{box-shadow:inset 0 0 0 12px var(--ink)}
+.pick #zones button:enabled,.pick .f{cursor:pointer}
+.pick #zones button:enabled:hover{box-shadow:inset 0 0 0 12px var(--ink)}
+#zones .empty{filter:saturate(.35) brightness(.8)}
 #zones .sunk{background:#26324f!important;color:#fff}
 .settle .f:not(.held){transition:transform .5s ease-out}
 #tell{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#fff;border:4px solid var(--ink);border-radius:18px;padding:6px 20px;font-size:clamp(22px,4vw,34px);font-weight:800;line-height:1.15;text-align:center;z-index:6;pointer-events:none}
@@ -175,7 +176,7 @@ function status(){
   $('tray').replaceChildren(...out.map(id=>{const f=fs.find(f=>f.id===id),i=new Image;i.src=f.src;i.alt=i.title=f.name;return i}));
   $('tray').scrollLeft=1e5;paint();morph();
 }
-function go(v){going=v;$('go').textContent=v?'Stop them':'Let them move';$('go').setAttribute('aria-pressed',v);stage.classList.toggle('run',v);if(v){last=0;requestAnimationFrame(tick)}}
+function go(v){if(v)stage.classList.remove('settle');going=v;$('go').textContent=v?'Stop them':'Let them move';$('go').setAttribute('aria-pressed',v);stage.classList.toggle('run',v);if(v){last=0;requestAnimationFrame(tick)}}
 function kick(f){const a=Math.random()*6.283;f.vx=Math.cos(a);f.vy=Math.sin(a)}
 function knock(f){
   if(f.out)return;
@@ -184,7 +185,7 @@ function knock(f){
 }
 function back(){
   const id=out.pop(),f=fs.find(f=>f.id===id);if(!f)return;
-  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(phase==='pick')settle(f);status();
+  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(phase==='pick'){settle(f);sides()}status();
 }
 const side=f=>(f.x>=.5?1:0)+(f.y>=.5?2:0);
 // push a flag that stands across a line fully into the side it is closest to
@@ -194,12 +195,29 @@ function settle(f){
   f.y=n>1?Math.max(f.y,(H/2+8)/Y):Math.min(f.y,(H/2-h-6)/Y);
   place(f);
 }
+// everyone ended on one side: scatter them so that at least two sides have flags
+function mix(a){
+  const first=Math.floor(Math.random()*4),done=[];
+  [...a].sort(()=>Math.random()-.5).forEach((f,i)=>{
+    const n=i===0?first:i===1?(first+1+Math.floor(Math.random()*3))%4:Math.floor(Math.random()*4);
+    for(let t=0;t<40;t++){
+      f.x=(n%2?.5:0)+Math.random()*.49;f.y=(n>1?.5:0)+Math.random()*.49;settle(f);
+      if(!done.some(q=>Math.abs(q.x-f.x)*(W-w)<w*1.3&&Math.abs(q.y-f.y)*(H-h)<h))break;
+    }
+    done.push(f);
+  });
+}
+// only sides with flags on them can be picked
+function sides(){
+  [...$('zones').children].forEach((b,i)=>{const any=fs.some(f=>!f.out&&side(f)===i);
+    b.disabled=phase!=='pick'||!any;b.classList.toggle('empty',phase==='pick'&&!any)});
+}
 function tell(t){const run=phase==='run';$('tell').textContent=run?t:'';$('tell').hidden=!run||!t;$('note').textContent=run?'':t;$('note').hidden=run||!t}
 function setPhase(p){
   phase=p;stage.classList.toggle('pick',p==='pick');
   $('zones').hidden=!p;$('where').hidden=!!p;$('cut').setAttribute('aria-pressed',!!p);
   $('go').disabled=p==='run'||p==='pick';
-  for(const b of $('zones').children)b.disabled=p!=='pick';
+  sides();
   morph();
 }
 function cutStart(){
@@ -210,29 +228,36 @@ function cutStart(){
     const left=Math.ceil((end-Date.now())/1000);
     if(left>0)return tell('Run! '+left);
     clearInterval(clock);go(false);setPhase('pick');
-    stage.classList.add('settle');fs.forEach(f=>{if(!f.out&&!f.held)settle(f)});
-    tell('Time is up! Click a side to knock it out');
+    stage.classList.add('settle');const a=fs.filter(f=>!f.out);
+    a.forEach(f=>{f.held=false;f.el.classList.remove('held');settle(f)});
+    const same=a.every(f=>side(f)===side(a[0]));
+    if(same)mix(a);
+    sides();
+    tell(same?'Everyone was on one colour, so they got mixed up! Click a side':'Time is up! Click a side to knock it out');
   };
   clearInterval(clock);beat();clock=setInterval(beat,200);
 }
-function cutEnd(){clearInterval(clock);go(false);tell('');stage.classList.remove('settle');setPhase('');status()}
+function cutEnd(){clearInterval(clock);go(false);tell('');setPhase('');stage.classList.add('settle');const a=fs.filter(f=>!f.out);if(a.length)arrange(a,0,0);status()}
 function choose(n){
   if(phase!=='pick')return;
   const hit=fs.filter(f=>!f.out&&side(f)===n),name=SIDES[n][0];
-  if(!hit.length)return tell('Nobody is on '+name+'. Pick another side');
+  if(!hit.length)return;
   $('zones').children[n].classList.add('sunk');setPhase('done');
   tell(name+' is out! '+hit.length+(hit.length===1?' flag':' flags')+' gone. Press Cuttlefish mode to go back');
   hit.forEach(knock);
 }
+// line flags up in rows; jx and jy add a little wobble
+function arrange(a,jx,jy){
+  const n=a.length,cols=Math.min(n,Math.max(n>11?4:1,Math.min(10,Math.round(Math.sqrt(n*W/H))))),rows=Math.ceil(n/cols);
+  const fit=(c,k,full,own)=>Math.min(1,Math.max(0,k>3?(c-.5/k)/(1-1/k):(c*full-own/2)/(full-own)));
+  const order=a.map((_,i)=>i).sort(()=>Math.random()-.5);
+  a.forEach((f,i)=>{const o=order[i],r=Math.floor(o/cols),k=r===rows-1?n-r*cols:cols;
+    f.x=fit((o%cols+.5+(cols-k)/2+(Math.random()-.5)*jx)/cols,cols,W,w);
+    f.y=fit((r+.5+(Math.random()-.5)*jy)/rows,rows,H,h);place(f)});
+}
 function deal(){
-  const cols=Math.max(4,Math.min(10,Math.round(Math.sqrt(30*W/H)))),rows=Math.ceil(30/cols);
-  const order=fs.map((_,i)=>i).sort(()=>Math.random()-.5);
-  fs.forEach((f,i)=>{const n=order[i],r=Math.floor(n/cols),k=r===rows-1?30-r*cols:cols;
-    f.x=Math.min(1,Math.max(0,(n%cols+.5+(cols-k)/2+(Math.random()-.5)*.14)/cols));
-    f.y=Math.min(1,Math.max(0,(r+.5+(Math.random()-.5)*.25)/rows));
-    // spread to the edges
-    f.x=(f.x-.5/cols)/(1-1/cols);f.y=(f.y-.5/rows)/(1-1/rows);
-    f.x=Math.min(1,Math.max(0,f.x));f.y=Math.min(1,Math.max(0,f.y));
+  arrange(fs,.14,.25);
+  fs.forEach(f=>{
     kick(f);clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');place(f)});
   out=[];status();
 }
@@ -257,7 +282,7 @@ fs=FLAGS.map(d=>{
   el.className='f';el.setAttribute('aria-label',d.name+(d.id==='ba'?', the extra country':'')+'. Click to knock out, arrow keys to move');
   el.innerHTML=`<span class="b">${legs}<img alt="" draggable="false" src="${d.src}">${face}${d.id==='ba'?star:''}</span><i>${d.name}</i>`;
   let sx,sy,ox,oy,moved=false;
-  el.onpointerdown=e=>{if(f.out||e.button)return;stage.classList.remove('settle');el.setPointerCapture(e.pointerId);f.held=true;moved=false;sx=e.clientX;sy=e.clientY;ox=f.x;oy=f.y;el.style.zIndex=++z;el.parentNode.style.zIndex=1};
+  el.onpointerdown=e=>{moved=false;if(f.out||e.button||phase==='pick')return;stage.classList.remove('settle');el.setPointerCapture(e.pointerId);f.held=true;moved=false;sx=e.clientX;sy=e.clientY;ox=f.x;oy=f.y;el.style.zIndex=++z;el.parentNode.style.zIndex=1};
   el.onpointermove=e=>{if(!f.held||f.out)return;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(!moved&&Math.hypot(dx,dy)<7)return;
     moved=true;el.classList.add('held');f.x=Math.min(1,Math.max(0,ox+dx/(W-w)));f.y=Math.min(1,Math.max(0,oy+dy/(H-h)));place(f)};
