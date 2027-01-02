@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Flag knockout</title>
-<meta name="claude:search" content="A playful elimination game with 30 smiling flags, 29 countries plus Bosnia as the extra one, on a map where every country still in is red. Drag flags, let them roam, click one to knock it out, or click the map to change it. Cuttlefish mode splits the map into red, yellow, green and blue sides with a countdown, then the player knocks out a whole side; in Squid mode an elimination token picks the side. A list of tiny maps names every country and continent. The last flag left wins. Also: country elimination game, flag battle, last flag standing.">
+<meta name="claude:search" content="A playful elimination game with 30 smiling flags, 29 countries plus Bosnia as the extra one, on a map where every country still in is red. Drag flags, let them roam, draw rope walls with a lasso, click one to knock it out, or click the map to change it. Cuttlefish mode splits the map into red, yellow, green and blue sides with a countdown, then the player knocks out a whole side; in Squid mode an elimination token picks the side. A list of tiny maps names every country and continent. The last flag left wins. Also: country elimination game, flag battle, last flag standing.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -22,14 +22,15 @@ nav{display:flex;flex-wrap:wrap;gap:8px}
 nav button{min-height:44px;padding:4px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
 nav button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 nav button:disabled{opacity:.4;cursor:default}
-@media(max-width:520px){header{gap:6px 12px;padding:8px 12px}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}nav button{padding:4px 9px;font-size:14px}}
+@media(max-width:520px){header{gap:6px 12px;padding:8px 12px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;width:100%}nav #again{grid-column:1/-1}nav button{padding:2px 5px;font-size:13px;line-height:1.1}}
+#lasso{background:#f0c48a}#lasso[aria-pressed=true]{background:#b9692a;color:#fff}
 #cut{background:#c9b6ff}#squid{background:#8ff0dc}#cut[aria-pressed=true],#squid[aria-pressed=true]{background:var(--hot)}
 #go{background:#ffd23f}#go[aria-pressed=true]{background:var(--hot);color:#14213d}
 </style>
 <header>
   <h1>Flag knockout</h1>
   <div id="count" aria-live="polite"></div>
-  <nav><button id="go" aria-pressed="false">Let them move</button><button id="show">Show countries</button><button id="cut" aria-pressed="false">Cuttlefish mode</button><button id="squid" aria-pressed="false">Squid mode</button><button id="undo">Bring one back</button><button id="again">Start over</button></nav>
+  <nav><button id="go" aria-pressed="false">Let them move</button><button id="show">Show countries</button><button id="cut" aria-pressed="false">Cuttlefish mode</button><button id="squid" aria-pressed="false">Squid mode</button><button id="lasso" aria-pressed="false">Lasso</button><button id="undo">Bring one back</button><button id="again">Start over</button></nav>
 </header>
 
 <style>
@@ -67,6 +68,15 @@ main{position:relative;flex:1;overflow:hidden}
 #zones .empty{filter:saturate(.35) brightness(.8)}
 #zones .sunk{background:#26324f!important;color:#fff}
 .settle .f:not(.held){transition:transform .5s ease-out}
+#ropes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ropes path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--ink);stroke-width:15}
+#ropes path:nth-child(3n+2){stroke:#e0a961;stroke-width:9}
+#ropes path:nth-child(3n){stroke:#9a5f26;stroke-width:9;stroke-dasharray:3 9;stroke-linecap:butt}
+#catch{position:absolute;inset:0;z-index:10;cursor:crosshair;touch-action:none}
+#bar{position:absolute;right:12px;bottom:10px;max-width:calc(100% - 24px);z-index:11;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;background:#fff;border:3px solid var(--ink);border-radius:16px;font-weight:700;font-size:15px;line-height:1.15;pointer-events:none}
+#clear{pointer-events:auto;flex:none;min-height:44px;padding:4px 14px;border:3px solid var(--ink);border-radius:12px;background:#f0c48a;font-weight:700;cursor:pointer}
+#clear:disabled{opacity:.4;cursor:default}
+#catch[hidden],#bar[hidden]{display:none}
 #tell{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#fff;border:4px solid var(--ink);border-radius:18px;padding:6px 20px;font-size:clamp(22px,4vw,34px);font-weight:800;line-height:1.15;text-align:center;z-index:6;pointer-events:none}
 #tell[hidden],#note[hidden]{display:none}
 #note{position:absolute;inset:0;display:grid;place-items:center;padding:0 12px;background:#ffd23f;color:var(--ink);font-size:clamp(15px,2.6vw,22px);font-weight:800;line-height:1.1;text-align:center}
@@ -77,7 +87,10 @@ main{position:relative;flex:1;overflow:hidden}
   <svg id="map" viewBox="0 0 1200 800" aria-hidden="true"><path class="shade" transform="translate(7 9)"/><path class="land"/><g id="play"></g></svg>
   <div id="where"><span id="name"></span><small>Click the map to change it</small></div>
   <div id="zones" hidden></div>
+  <svg id="ropes" aria-hidden="true"></svg>
   <div id="flags"></div>
+  <div id="catch" hidden></div>
+  <div id="bar" hidden><span>Drag to draw a rope. Tap a rope to remove it.</span><button id="clear">Clear ropes</button></div>
   <div id="tell" aria-hidden="true" hidden></div>
   <div id="win" role="status" hidden></div>
 </main>
@@ -169,7 +182,48 @@ function size(){
   w=Math.max(38,Math.min(96,Math.sqrt(W*H/30)*.6));h=w*.9+22;
   stage.style.setProperty('--w',w+'px');fs.forEach(place);
   if(phase==='pick'||phase==='wait')fs.forEach(settle);
+  drawRopes();
 }
+// Lasso: each rope is a list of points from 0 to 1 across the whole stage
+let ropes=[],lasso=false,segs=[];
+function drawRopes(){
+  const A=W+28,B=H+14;segs=[];
+  $('ropes').innerHTML=ropes.map(r=>{
+    const q=r.map(([x,y])=>[x*A,y*B]);
+    for(let i=1;i<q.length;i++)segs.push([...q[i-1],...q[i]]);
+    const d='M'+q.map(c=>c.map(v=>v.toFixed(1)).join(' ')).join('L');return `<path d="${d}"/>`.repeat(3)}).join('');
+  $('clear').disabled=!ropes.length;
+}
+const near=(x,y,[a,b,c,d])=>{const l=(c-a)**2+(d-b)**2,t=l?Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/l)):0;return [a+t*(c-a),b+t*(d-b)]};
+const turn=(a,b,c,d,e,f)=>(c-a)*(f-b)-(d-b)*(e-a);
+const cross=(x,y,u,v,[a,b,c,d])=>turn(x,y,u,v,a,b)*turn(x,y,u,v,c,d)<=0&&turn(a,b,c,d,x,y)*turn(a,b,c,d,u,v)<0;
+// move a flag by dx, dy pixels; ropes push it back and turn it round, and its middle can never get across one
+function move(f,dx,dy){
+  const X=W-w,Y=H-h,ox=f.x,oy=f.y,R=w*.46+5,cx=()=>14+f.x*X+w/2,cy=()=>8+f.y*Y+w*.42,px=cx(),py=cy();
+  f.x+=dx/X;f.y+=dy/Y;
+  for(const s of segs){
+    const x=cx(),y=cy(),[a,b]=near(x,y,s),d=Math.hypot(x-a,y-b);
+    if(d>=R||!d)continue;
+    // push towards the side the flag came from
+    let nx=(x-a)/d,ny=(y-b)/d;if(cross(px,py,x,y,s)){nx=-nx;ny=-ny}
+    const k=Math.min(R-d,w*.12),v=f.vx*nx+f.vy*ny;
+    f.x+=nx*k/X;f.y+=ny*k/Y;
+    if(v<0){f.vx-=2*v*nx;f.vy-=2*v*ny}
+  }
+  if(f.x<0||f.x>1){f.x=f.x<0?0:1;f.vx=f.x?-Math.abs(f.vx):Math.abs(f.vx)}
+  if(f.y<0||f.y>1){f.y=f.y<0?0:1;f.vy=f.y?-Math.abs(f.vy):Math.abs(f.vy)}
+  const x=cx(),y=cy();
+  if(segs.some(s=>cross(px,py,x,y,s))){f.x=ox;f.y=oy;kick(f)}
+}
+// walk a dragged flag towards a spot in small steps, so that ropes stop it
+function walk(f,x,y){
+  x=Math.min(1,Math.max(0,x));y=Math.min(1,Math.max(0,y));
+  const n=segs.length?Math.min(150,Math.ceil(Math.hypot((x-f.x)*(W-w),(y-f.y)*(H-h))/(w*.12))):0;
+  for(let i=n;i>0;i--)move(f,(x-f.x)*(W-w)/i,(y-f.y)*(H-h)/i);
+  if(!segs.length){f.x=x;f.y=y}
+  place(f);
+}
+function setLasso(v){lasso=v;$('lasso').setAttribute('aria-pressed',v);$('catch').hidden=$('bar').hidden=!v;$('where').style.visibility=v?'hidden':''}
 function status(){
   const live=fs.filter(f=>!f.out);
   $('count').textContent=live.length+(live.length===1?' flag left':' flags left');
@@ -287,9 +341,7 @@ function tick(t){
   if(!going)return;
   const dt=Math.min(.05,last?(t-last)/1000:0),s=w*(phase==='run'?2:.9)*dt,a=fs.filter(f=>!f.out&&!f.held),X=W-w,Y=H-h;last=t;
   for(const f of a){
-    f.x+=f.vx*s/X;f.y+=f.vy*s/Y;
-    if(f.x<0||f.x>1){f.x=f.x<0?0:1;f.vx=f.x?-Math.abs(f.vx):Math.abs(f.vx)}
-    if(f.y<0||f.y>1){f.y=f.y<0?0:1;f.vy=f.y?-Math.abs(f.vy):Math.abs(f.vy)}
+    move(f,f.vx*s,f.vy*s);
   }
   // flags that bump into each other swap directions
   for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
@@ -307,11 +359,11 @@ fs=FLAGS.map(d=>{
   el.onpointerdown=e=>{moved=false;if(f.out||e.button||phase==='pick'||phase==='wait')return;stage.classList.remove('settle');el.setPointerCapture(e.pointerId);f.held=true;moved=false;sx=e.clientX;sy=e.clientY;ox=f.x;oy=f.y;el.style.zIndex=++z;el.parentNode.style.zIndex=1};
   el.onpointermove=e=>{if(!f.held||f.out)return;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(!moved&&Math.hypot(dx,dy)<7)return;
-    moved=true;el.classList.add('held');f.x=Math.min(1,Math.max(0,ox+dx/(W-w)));f.y=Math.min(1,Math.max(0,oy+dy/(H-h)));place(f)};
+    moved=true;el.classList.add('held');walk(f,ox+dx/(W-w),oy+dy/(H-h))};
   el.onpointerup=el.onpointercancel=()=>{if(!f.held)return;f.held=false;el.classList.remove('held');if(phase==='pick')settle(f)};
   el.onclick=e=>{if(e.detail&&moved){moved=false;return}if(phase==='pick')choose(side(f));else if(phase==='give'){if(!f.out){give(f);run()}}else if(!phase||phase==='done')knock(f)};
   el.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||phase==='pick'||phase==='wait')return;e.preventDefault();
-    f.x=Math.min(1,Math.max(0,f.x+k[0]*.03));f.y=Math.min(1,Math.max(0,f.y+k[1]*.03));place(f)};
+    walk(f,f.x+k[0]*.03,f.y+k[1]*.03)};
   $('flags').append(el);return f});
 
 $('zones').innerHTML=SIDES.map(([n,c])=>`<button style="background:${c}" disabled>${n}</button>`).join('');
@@ -325,19 +377,38 @@ $('show').onclick=()=>{
 $('shut').onclick=()=>$('list').close();
 $('list').onclick=e=>{if(e.target===$('list'))$('list').close()};
 $('undo').onclick=back;
-$('again').onclick=()=>{cutEnd();deal()};
+$('again').onclick=()=>{cutEnd();ropes=[];drawRopes();deal()};
+$('lasso').onclick=()=>setLasso(!lasso);
+$('clear').onclick=()=>{ropes=[];drawRopes()};
+{
+  const c=$('catch');let r=null,sx,sy,lx,ly;
+  const at=e=>{const b=stage.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  const add=(x,y)=>{r.push([Math.min(1,Math.max(0,x/(W+28))),Math.min(1,Math.max(0,y/(H+14)))]);lx=x;ly=y};
+  c.onpointerdown=e=>{if(r||e.button)return;c.setPointerCapture(e.pointerId);[sx,sy]=at(e);r=[];add(sx,sy);ropes.push(r)};
+  c.onpointermove=e=>{if(!r)return;const [x,y]=at(e);if(Math.hypot(x-lx,y-ly)<9)return;add(x,y);drawRopes()};
+  c.onpointerup=c.onpointercancel=e=>{
+    if(!r)return;const drew=r.length>1;if(!drew)ropes=ropes.filter(q=>q!==r);r=null;
+    if(!drew&&e.type==='pointerup'){
+      // a tap takes away the rope under it, or else picks the side or flag that the mode is waiting for
+      const A=W+28,B=H+14,i=ropes.findLastIndex(q=>q.some((p,j)=>{if(!j)return false;const n=near(sx,sy,[q[j-1][0]*A,q[j-1][1]*B,p[0]*A,p[1]*B]);return Math.hypot(n[0]-sx,n[1]-sy)<20}));
+      if(i>=0)ropes.splice(i,1);
+      else if(phase==='pick'||phase==='give')document.elementsFromPoint(e.clientX,e.clientY).find(q=>q!==c)?.closest('button')?.click();
+    }
+    drawRopes();
+  };
+};
 // anything that is not a flag or a button changes the map
-document.addEventListener('click',e=>{if(e.target.closest('button,dialog')||phase)return;cur=(cur+1)%MAPS.length;draw(true)});
+document.addEventListener('click',e=>{if(e.target.closest('button,dialog,#catch,#bar')||phase)return;cur=(cur+1)%MAPS.length;draw(true)});
 
 const ro=new ResizeObserver(size);
 function start(s){
   size();deal();
-  if(s&&s.pos){cur=s.cur%MAPS.length||0;out=s.out.filter(id=>fs.some(f=>f.id===id));
+  if(s&&s.pos){ropes=s.ropes||[];cur=s.cur%MAPS.length||0;out=s.out.filter(id=>fs.some(f=>f.id===id));
     fs.forEach(f=>{const p=s.pos[f.id];if(p)[f.x,f.y]=p;if(out.includes(f.id)){f.out=true;f.el.hidden=true}});size();status()}
   draw();go(!!(s&&s.going));ro.observe(stage);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({cur,out,going:going&&!phase,pos:Object.fromEntries(fs.map(f=>[f.id,[f.x,f.y]]))}));
+hot?.snapshot?.(()=>({cur,out,ropes,going:going&&!phase,pos:Object.fromEntries(fs.map(f=>[f.id,[f.x,f.y]]))}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
