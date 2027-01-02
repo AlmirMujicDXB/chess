@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Flag knockout</title>
-<meta name="claude:search" content="A playful elimination game with 30 smiling flags, 29 countries plus Bosnia as the extra one, on a map where every country still in is red. Drag flags, let them roam, click one to make it sad and knock it out, or click the map to change it. Cuttlefish mode splits the map into red, yellow, green and blue sides with a countdown, then the player knocks out a whole side. A list of tiny maps names every country and continent. The last flag left wins. Also: country elimination game, flag battle, last flag standing.">
+<meta name="claude:search" content="A playful elimination game with 30 smiling flags, 29 countries plus Bosnia as the extra one, on a map where every country still in is red. Drag flags, let them roam, click one to knock it out, or click the map to change it. Cuttlefish mode splits the map into red, yellow, green and blue sides with a countdown, then the player knocks out a whole side; in Squid mode an elimination token picks the side. A list of tiny maps names every country and continent. The last flag left wins. Also: country elimination game, flag battle, last flag standing.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -22,14 +22,14 @@ nav{display:flex;flex-wrap:wrap;gap:8px}
 nav button{min-height:44px;padding:4px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
 nav button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 nav button:disabled{opacity:.4;cursor:default}
-@media(max-width:520px){header{gap:6px 12px;padding:8px 12px}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}nav #again{grid-column:1/-1}nav button{padding:4px 9px;font-size:14px}}
-#cut{background:#c9b6ff}#cut[aria-pressed=true]{background:var(--hot)}
+@media(max-width:520px){header{gap:6px 12px;padding:8px 12px}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}nav button{padding:4px 9px;font-size:14px}}
+#cut{background:#c9b6ff}#squid{background:#8ff0dc}#cut[aria-pressed=true],#squid[aria-pressed=true]{background:var(--hot)}
 #go{background:#ffd23f}#go[aria-pressed=true]{background:var(--hot);color:#14213d}
 </style>
 <header>
   <h1>Flag knockout</h1>
   <div id="count" aria-live="polite"></div>
-  <nav><button id="go" aria-pressed="false">Let them move</button><button id="show">Show countries</button><button id="cut" aria-pressed="false">Cuttlefish mode</button><button id="undo">Bring one back</button><button id="again">Start over</button></nav>
+  <nav><button id="go" aria-pressed="false">Let them move</button><button id="show">Show countries</button><button id="cut" aria-pressed="false">Cuttlefish mode</button><button id="squid" aria-pressed="false">Squid mode</button><button id="undo">Bring one back</button><button id="again">Start over</button></nav>
 </header>
 
 <style>
@@ -129,9 +129,13 @@ const face=`<svg viewBox="0 0 100 75">${eye(34)}${eye(66)}
 <g class="sad"><circle cx="35" cy="34" r="5" fill="#14213d"/><circle cx="65" cy="34" r="5" fill="#14213d"/><path d="M21 19L40 12M79 19L60 12" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>${mouth('M34 66Q36 49 50 49Q64 49 66 66Q50 58 34 66Z','#ff4d6d')}<path d="M27 42q-7 11 0 13q7-2 0-13Z" fill="#35b6ff" stroke="#14213d" stroke-width="2"/></g></svg>`;
 const star='<svg viewBox="0 0 100 75"><path d="M92-14l6 12 13 2-9.500 9 2 13-11.500-6-11.500 6 2-13-9.500-9 13-2Z" fill="#ffd23f" stroke="#14213d" stroke-width="3.500" stroke-linejoin="round"/></svg>';
 
-// Cuttlefish mode: '' off, 'run' while the clock ticks, 'pick' while the player chooses a side, 'done' after
+// Cuttlefish and Squid mode: '' off, 'run' while the clock ticks, 'pick' while the player chooses a side (Cuttlefish),
+// 'wait' while everyone sees where the token is (Squid), 'done' after
 const SIDES=[['Red','#ff5562'],['Yellow','#ffd23f'],['Green','#3ecf6a'],['Blue','#4ba6ff']];
-let phase='',clock=0;
+const NAMES={cut:'Cuttlefish mode',squid:'Squid mode'};
+let phase='',clock=0,mode='cut',token=null,pause=0;
+const badge=document.createElement('span');
+badge.innerHTML='<svg viewBox="0 0 100 75"><path d="M2 48Q18 70 50 76Q82 70 98 48" fill="none" stroke="#14213d" stroke-width="9"/><path d="M2 48Q18 70 50 76Q82 70 98 48" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="50" cy="77" r="13" fill="#e0001b" stroke="#14213d" stroke-width="4"/><path d="M45 72l10 10M55 72l-10 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
 let fs=[],out=[],cur=0,going=false,W=1,H=1,w=60,h=70,last=0,z=1;
 
 function draw(pop){
@@ -164,13 +168,13 @@ function size(){
   stage.classList.remove('settle');W=stage.clientWidth-28;H=stage.clientHeight-14;
   w=Math.max(38,Math.min(96,Math.sqrt(W*H/30)*.6));h=w*.9+22;
   stage.style.setProperty('--w',w+'px');fs.forEach(place);
-  if(phase==='pick')fs.forEach(settle);
+  if(phase==='pick'||phase==='wait')fs.forEach(settle);
 }
 function status(){
   const live=fs.filter(f=>!f.out);
   $('count').textContent=live.length+(live.length===1?' flag left':' flags left');
   $('undo').disabled=!out.length;
-  $('cut').disabled=!phase&&live.length<2;
+  for(const m in NAMES)$(m).disabled=phase?m!==mode:live.length<2;
   $('win').hidden=live.length>1;
   if(live.length<2)$('win').textContent=live.length?live[0].name+' wins!':'Everyone is out!';
   $('tray').replaceChildren(...out.map(id=>{const f=fs.find(f=>f.id===id),i=new Image;i.src=f.src;i.alt=i.title=f.name;return i}));
@@ -185,7 +189,7 @@ function knock(f){
 }
 function back(){
   const id=out.pop(),f=fs.find(f=>f.id===id);if(!f)return;
-  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(phase==='pick'){settle(f);sides()}status();
+  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(f===token)give(null);if(phase==='pick'||phase==='wait'){settle(f);sides()}status();
 }
 const side=f=>(f.x>=.5?1:0)+(f.y>=.5?2:0);
 // push a flag that stands across a line fully into the side it is closest to
@@ -215,35 +219,46 @@ function sides(){
 function tell(t){const run=phase==='run';$('tell').textContent=run?t:'';$('tell').hidden=!run||!t;$('note').textContent=run?'':t;$('note').hidden=run||!t}
 function setPhase(p){
   phase=p;stage.classList.toggle('pick',p==='pick');
-  $('zones').hidden=!p;$('where').hidden=!!p;$('cut').setAttribute('aria-pressed',!!p);
-  $('go').disabled=p==='run'||p==='pick';
+  $('zones').hidden=!p;$('where').hidden=!!p;for(const m in NAMES)$(m).setAttribute('aria-pressed',!!p&&m===mode);
+  $('go').disabled=p==='run'||p==='pick'||p==='wait';
   sides();
   morph();
 }
-function cutStart(){
+// strap the elimination token to a flag, or take it off with null
+function give(f){token=f;if(f)f.el.querySelector('.b').append(badge);else badge.remove()}
+function hint(){$('note').hidden=false;$('note').textContent=token?token.name+' has the elimination token!':'Click a flag to give it the elimination token'}
+function cutStart(m){
   const n=fs.filter(f=>!f.out).length;if(n<2)return;
+  mode=m;give(null);
   [...$('zones').children].forEach(b=>b.classList.remove('sunk'));
   stage.classList.remove('settle');setPhase('run');fs.forEach(kick);go(true);
   const end=Date.now()+n*1000,beat=()=>{
     const left=Math.ceil((end-Date.now())/1000);
-    if(left>0)return tell('Run! '+left);
-    clearInterval(clock);go(false);setPhase('pick');
+    if(left>0){tell('Run! '+left);if(mode==='squid')hint();return}
+    clearInterval(clock);go(false);setPhase(mode==='squid'?'wait':'pick');
     stage.classList.add('settle');const a=fs.filter(f=>!f.out);
     a.forEach(f=>{f.held=false;f.el.classList.remove('held');settle(f)});
     const same=a.every(f=>side(f)===side(a[0]));
     if(same)mix(a);
+    if(mode==='squid'){
+      const lucky=!token;if(lucky)give(a[Math.floor(Math.random()*a.length)]);
+      tell((same?'Everyone got mixed up! ':'')+(lucky?'Nobody had the token, so '+token.name+' got it':token.name+' has the token')+' on '+SIDES[side(token)][0]+'...');
+      pause=setTimeout(()=>finish(side(token)),2200);return;
+    }
     sides();
     tell(same?'Everyone was on one colour, so they got mixed up! Click a side':'Time is up! Click a side to knock it out');
   };
-  clearInterval(clock);beat();clock=setInterval(beat,200);
+  clearInterval(clock);status();beat();clock=setInterval(beat,200);
 }
-function cutEnd(){clearInterval(clock);go(false);tell('');setPhase('');stage.classList.add('settle');const a=fs.filter(f=>!f.out);if(a.length)arrange(a,0,0);status()}
+function cutEnd(){clearInterval(clock);clearTimeout(pause);give(null);go(false);tell('');setPhase('');stage.classList.add('settle');const a=fs.filter(f=>!f.out);if(a.length)arrange(a,0,0);status()}
 function choose(n){
-  if(phase!=='pick')return;
+  if(phase==='pick')finish(n);
+}
+function finish(n){
   const hit=fs.filter(f=>!f.out&&side(f)===n),name=SIDES[n][0];
   if(!hit.length)return;
   $('zones').children[n].classList.add('sunk');setPhase('done');
-  tell(name+' is out! '+hit.length+(hit.length===1?' flag':' flags')+' gone. Press Cuttlefish mode to go back');
+  tell(name+' is out! '+hit.length+(hit.length===1?' flag':' flags')+' gone. Press '+NAMES[mode]+' to go back');
   hit.forEach(knock);
 }
 // line flags up in rows; jx and jy add a little wobble
@@ -282,19 +297,19 @@ fs=FLAGS.map(d=>{
   el.className='f';el.setAttribute('aria-label',d.name+(d.id==='ba'?', the extra country':'')+'. Click to knock out, arrow keys to move');
   el.innerHTML=`<span class="b">${legs}<img alt="" draggable="false" src="${d.src}">${face}${d.id==='ba'?star:''}</span><i>${d.name}</i>`;
   let sx,sy,ox,oy,moved=false;
-  el.onpointerdown=e=>{moved=false;if(f.out||e.button||phase==='pick')return;stage.classList.remove('settle');el.setPointerCapture(e.pointerId);f.held=true;moved=false;sx=e.clientX;sy=e.clientY;ox=f.x;oy=f.y;el.style.zIndex=++z;el.parentNode.style.zIndex=1};
+  el.onpointerdown=e=>{moved=false;if(f.out||e.button||phase==='pick'||phase==='wait')return;stage.classList.remove('settle');el.setPointerCapture(e.pointerId);f.held=true;moved=false;sx=e.clientX;sy=e.clientY;ox=f.x;oy=f.y;el.style.zIndex=++z;el.parentNode.style.zIndex=1};
   el.onpointermove=e=>{if(!f.held||f.out)return;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(!moved&&Math.hypot(dx,dy)<7)return;
     moved=true;el.classList.add('held');f.x=Math.min(1,Math.max(0,ox+dx/(W-w)));f.y=Math.min(1,Math.max(0,oy+dy/(H-h)));place(f)};
   el.onpointerup=el.onpointercancel=()=>{if(!f.held)return;f.held=false;el.classList.remove('held');if(phase==='pick')settle(f)};
-  el.onclick=e=>{if(e.detail&&moved){moved=false;return}if(phase==='pick')choose(side(f));else if(phase!=='run')knock(f)};
-  el.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||phase==='pick')return;e.preventDefault();
+  el.onclick=e=>{if(e.detail&&moved){moved=false;return}if(phase==='pick')choose(side(f));else if(phase==='run'){if(mode==='squid'&&!f.out){give(f);hint()}}else if(phase!=='wait')knock(f)};
+  el.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||phase==='pick'||phase==='wait')return;e.preventDefault();
     f.x=Math.min(1,Math.max(0,f.x+k[0]*.03));f.y=Math.min(1,Math.max(0,f.y+k[1]*.03));place(f)};
   $('flags').append(el);return f});
 
 $('zones').innerHTML=SIDES.map(([n,c])=>`<button style="background:${c}" disabled>${n}</button>`).join('');
 [...$('zones').children].forEach((b,i)=>b.onclick=()=>choose(i));
-$('cut').onclick=()=>phase?cutEnd():cutStart();
+for(const m in NAMES)$(m).onclick=()=>phase?cutEnd():cutStart(m);
 $('go').onclick=()=>go(!going);
 $('show').onclick=()=>{
   $('all').innerHTML=[...fs].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<li class="${f.out?'gone':''}"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="${MINI[f.id][0]}"/><path class="me" d="${MINI[f.id][1]}"/></svg><p><img alt="" src="${f.src}">${f.name}</p><small>${LAND[f.id]}</small></li>`).join('');
