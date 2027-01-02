@@ -58,6 +58,10 @@ main{position:relative;flex:1;overflow:hidden}
 @keyframes bye{0%,45%{transform:none;opacity:1}15%{transform:rotate(-7deg)}30%{transform:rotate(7deg)}100%{transform:translateY(40px) scale(.2);opacity:0}}
 .run .f:not(.held):not(.out) .b{animation:walk .5s ease-in-out infinite alternate}
 @keyframes walk{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-3px)}}
+/* frightened flags tremble, terrified ones shake hard */
+.m2:not(.out) .b>*{animation:shake .16s linear infinite alternate}
+.m3:not(.out) .b>*{--j:2.5%;animation:shake .07s linear infinite alternate}
+@keyframes shake{from{transform:translateX(calc(var(--j,1%)*-1))}to{transform:translateX(var(--j,1%))}}
 #zones{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6px;background:var(--ink)}
 #zones[hidden]{display:none}
 #zones button{border:0;padding:14px 18px;display:flex;font-weight:800;font-size:clamp(20px,3.4vw,34px);line-height:1;cursor:default;box-shadow:inset 0 0 0 10px #ffffff59;transition:background .6s,color .6s}
@@ -136,6 +140,14 @@ const eye=x=>`<circle cx="${x}" cy="30" r="10" fill="#fff" stroke="#14213d" stro
 const mouth=(d,f)=>`<path d="${d}" fill="${f}" stroke="#14213d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
 const pupils=c=>`<circle cx="35" cy="31" r="5" fill="${c}"/><circle cx="65" cy="31" r="5" fill="${c}"/>`;
 const SMILE=pupils('#14213d')+mouth('M33 47Q50 54 67 47Q63 66 50 66Q37 66 33 47Z','#ff4d6d');
+// faces for Cuttlefish and Squid mode: 1 a little scared, 2 frightened, 3 terrified
+const brows='<path d="M20 18L39 11M80 18L61 11" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>';
+const sweat=(x,y)=>`<path d="M${x} ${y}q-8 12 0 14q8-2 0-14Z" fill="#35b6ff" stroke="#14213d" stroke-width="2"/>`;
+const wide=(r,q)=>[34,66].map(x=>`<circle cx="${x}" cy="30" r="${r}" fill="#fff" stroke="#14213d" stroke-width="3"/><circle cx="${x}" cy="30" r="${q}" fill="#14213d"/>`).join('');
+const SCARE=['',
+  pupils('#14213d')+brows+mouth('M39 54Q50 49 61 54Q61 61 50 60Q39 61 39 54Z','#ff4d6d'),
+  wide(11.5,3.6)+brows+mouth('M50 47Q61 47 61 57Q60 67 50 67Q40 67 39 57Q39 47 50 47Z','#8c1230')+sweat(87,20),
+  wide(14,2.4)+'<path d="M17 11L38 1M83 11L62 1" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>'+mouth('M50 46Q70 45 69 58Q67 72 50 72Q33 72 31 58Q30 45 50 46Z','#8c1230')+'<path d="M37 49Q50 46 63 49L61 54Q50 51 39 54Z" fill="#fff"/>'+sweat(90,16)+sweat(10,22)];
 // Oceania secret: Australia and Solomon Islands each turn into one of these while still in, whether or not the other is
 const EVIL=`<path d="M12 6Q2-8 12-22Q17-6 32 1ZM88 6Q98-8 88-22Q83-6 68 1Z" fill="#f5333f" stroke="#14213d" stroke-width="3.5" stroke-linejoin="round"/>${pupils('#e0001b')}<path d="M19 13L45 25M81 13L55 25" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M19 13L45 25M81 13L55 25" stroke="#14213d" stroke-width="7" stroke-linecap="round"/>${mouth('M22 43Q50 57 78 43Q74 70 50 70Q26 70 22 43Z','#fff')}<path d="M25 56Q50 66 75 56M36 49V67M50 51V69M64 49V67" fill="none" stroke="#14213d" stroke-width="2.5"/>`;
 const BOUG='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><path fill="#0a5fc4" d="M0 0h640v480H0z"/><circle cx="320" cy="240" r="170" fill="#0b8a43"/><circle cx="320" cy="240" r="146" fill="none" stroke="#fff" stroke-width="34" stroke-dasharray="22 16"/><circle cx="320" cy="240" r="126" fill="#111"/><path fill="#d8202f" d="M262 330Q236 200 284 142h72q48 58 22 188z"/><path stroke="#fff" stroke-width="12" d="M296 146v184M320 142v188M344 146v184"/></svg>`);
@@ -163,12 +175,29 @@ function draw(pop){
   $('name').textContent=m.name;
   if(pop){map.classList.remove('pop');map.getBoundingClientRect();map.classList.add('pop')}
 }
+function paintFace(f){f.el.querySelector('.happy').innerHTML=SCARE[f.mood||0]||f.look||SMILE}
+// how scared each flag is right now
+let began=0,lasts=1;
+function moods(){
+  const spot=token&&!token.out?side(token):-1,gone=(Date.now()-began)/lasts;
+  for(const f of fs){
+    let m=0;
+    if(!f.out&&phase&&phase!=='done'){
+      // Cuttlefish: a fright at the start, then calm, then nervous as time runs out. Each flag has its own nerve
+      if(mode==='cut'){const g=gone+f.nerve;m=phase==='pick'?1:g<.28?2:g<.68?0:1}
+      // Squid: always frightened, terrified while the token is on the same colour
+      if(mode==='squid')m=side(f)===spot?3:2;
+    }
+    if(m===(f.mood||0))continue;
+    f.mood=m;f.el.classList.toggle('m2',m===2);f.el.classList.toggle('m3',m===3);paintFace(f);
+  }
+}
 function morph(){
   const [au,sb]=['au','sb'].map(id=>fs.find(f=>f.id===id));
   for(const [f,name,look,src] of [[au,'Evil Australia',EVIL,au.src],[sb,'Bougainville',pupils('#14213d'),BOUG]]){
     const on=(!phase||mode==='potato')&&!arena&&MAPS[cur].name==='Oceania'&&!f.out;
     if(!!f.odd===on)continue;f.odd=on;
-    f.el.querySelector('.happy').innerHTML=on?look:SMILE;
+    f.look=on?look:'';paintFace(f);
     f.el.querySelector('img').src=on?src:f.src;
     f.el.querySelector('i').textContent=on?name:f.name;
     f.el.setAttribute('aria-label',(on?name:f.name)+'. Click to knock out, arrow keys to move');
@@ -249,7 +278,7 @@ function knock(f){
 }
 function back(){
   const id=out.pop(),f=fs.find(f=>f.id===id);if(!f)return;
-  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(f===token)give(null);if(zoned()){settle(f);sides()}status();if(phase&&mode==='potato')setup();
+  clearTimeout(f.t);f.out=false;f.el.hidden=false;f.el.classList.remove('out');if(f===token)give(null);if(zoned()){settle(f);sides()}status();moods();if(phase&&mode==='potato')setup();
 }
 const side=f=>(f.x>=.5?1:0)+(f.y>=.5?2:0);
 // push a flag that stands across a line fully into the side it is closest to
@@ -282,7 +311,7 @@ function setPhase(p){
   $('zones').hidden=!p||mode==='potato';$('where').hidden=!!p;for(const m in NAMES)$(m).setAttribute('aria-pressed',!!p&&m===mode);
   $('go').disabled=!!p&&p!=='done';
   sides();
-  morph();
+  morph();moods();
 }
 // strap the elimination token to a flag, or take it off with null
 function give(f){token=f;if(f)f.el.querySelector('.b').append(badge);else badge.remove()}
@@ -371,7 +400,9 @@ function run(){
   const n=fs.filter(f=>!f.out).length;
   [...$('zones').children].forEach(b=>b.classList.remove('sunk'));
   stage.classList.remove('settle');setPhase('run');fs.forEach(kick);go(true);
-  const end=Date.now()+n*1000,beat=()=>{
+  began=Date.now();lasts=n*1000;
+  const end=began+lasts,beat=()=>{
+    moods();
     const left=Math.ceil((end-Date.now())/1000);
     if(left>0){tell('Run! '+left);if(mode==='squid')hint();return}
     clearInterval(clock);go(false);setPhase(mode==='squid'?'wait':'pick');
@@ -381,7 +412,7 @@ function run(){
     if(same)mix(a);
     if(mode==='squid'){
       tell((same?'Everyone got mixed up! ':'')+token.name+' has the token'+' on '+SIDES[side(token)][0]+'...');
-      pause=setTimeout(()=>finish(side(token)),2200);return;
+      moods();pause=setTimeout(()=>finish(side(token)),2200);return;
     }
     sides();
     tell(same?'Everyone was on one colour, so they got mixed up! Click a side':'Time is up! Click a side to knock it out');
@@ -419,7 +450,12 @@ function tick(t){
   const dt=Math.min(.05,last?(t-last)/1000:0),s=w*(phase==='run'?2:.9)*dt,a=fs.filter(f=>!f.out&&!f.held),X=W-w,Y=H-h;last=t;
   if(phase==='run'&&mode==='potato')chase(performance.now(),dt);
   for(const f of a){
-    const q=f.badge?s*1.15:s;move(f,f.vx*q,f.vy*q);
+    // Squid mode: flags on the token's colour bolt away from it
+    if(f.mood===3&&phase==='run'&&token&&f!==token){
+      const [x,y]=middle(f),[u,v]=middle(token),d=Math.hypot(x-u,y-v)||1;
+      f.vx+=(x-u)/d*2.5*dt;f.vy+=(y-v)/d*2.5*dt;const l=Math.hypot(f.vx,f.vy)||1;f.vx/=l;f.vy/=l;
+    }
+    const q=f.badge?s*1.15:f.mood===3?s*1.3:s;move(f,f.vx*q,f.vy*q);
   }
   // flags that bump into each other swap directions
   for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
@@ -430,7 +466,7 @@ function tick(t){
 }
 
 fs=FLAGS.map(d=>{
-  const el=document.createElement('button'),f={...d,el,x:0,y:0};
+  const el=document.createElement('button'),f={...d,el,x:0,y:0,nerve:Math.random()*.14-.07};
   el.className='f';el.setAttribute('aria-label',d.name+(d.id==='ba'?', the extra country':'')+'. Click to knock out, arrow keys to move');
   el.innerHTML=`<span class="b">${legs}<img alt="" draggable="false" src="${d.src}">${face}${d.id==='ba'?star:''}</span><i>${d.name}</i>`;
   let sx,sy,ox,oy,moved=false;
