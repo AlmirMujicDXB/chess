@@ -129,7 +129,7 @@ const face=`<svg viewBox="0 0 100 75">${eye(34)}${eye(66)}
 <g class="sad"><circle cx="35" cy="34" r="5" fill="#14213d"/><circle cx="65" cy="34" r="5" fill="#14213d"/><path d="M21 19L40 12M79 19L60 12" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>${mouth('M34 66Q36 49 50 49Q64 49 66 66Q50 58 34 66Z','#ff4d6d')}<path d="M27 42q-7 11 0 13q7-2 0-13Z" fill="#35b6ff" stroke="#14213d" stroke-width="2"/></g></svg>`;
 const star='<svg viewBox="0 0 100 75"><path d="M92-14l6 12 13 2-9.500 9 2 13-11.500-6-11.500 6 2-13-9.500-9 13-2Z" fill="#ffd23f" stroke="#14213d" stroke-width="3.500" stroke-linejoin="round"/></svg>';
 
-// Cuttlefish and Squid mode: '' off, 'run' while the clock ticks, 'pick' while the player chooses a side (Cuttlefish),
+// Cuttlefish and Squid mode: '' off, 'give' until a flag gets the token (Squid), 'run' while the clock ticks, 'pick' while the player chooses a side (Cuttlefish),
 // 'wait' while everyone sees where the token is (Squid), 'done' after
 const SIDES=[['Red','#ff5562'],['Yellow','#ffd23f'],['Green','#3ecf6a'],['Blue','#4ba6ff']];
 const NAMES={cut:'Cuttlefish mode',squid:'Squid mode'};
@@ -220,16 +220,24 @@ function tell(t){const run=phase==='run';$('tell').textContent=run?t:'';$('tell'
 function setPhase(p){
   phase=p;stage.classList.toggle('pick',p==='pick');
   $('zones').hidden=!p;$('where').hidden=!!p;for(const m in NAMES)$(m).setAttribute('aria-pressed',!!p&&m===mode);
-  $('go').disabled=p==='run'||p==='pick'||p==='wait';
+  $('go').disabled=!!p&&p!=='done';
   sides();
   morph();
 }
 // strap the elimination token to a flag, or take it off with null
 function give(f){token=f;if(f)f.el.querySelector('.b').append(badge);else badge.remove()}
-function hint(){$('note').hidden=false;$('note').textContent=token?token.name+' has the elimination token!':'Click a flag to give it the elimination token'}
+function hint(){$('note').hidden=false;$('note').textContent=token.name+' has the elimination token!'}
 function cutStart(m){
   const n=fs.filter(f=>!f.out).length;if(n<2)return;
   mode=m;give(null);
+  if(m==='cut')return run();
+  // Squid mode: nobody moves and no clock until a flag has the token
+  go(false);setPhase('give');status();
+  [...$('zones').children].forEach(b=>b.classList.remove('sunk'));
+  tell('Click a flag to give it the elimination token');
+}
+function run(){
+  const n=fs.filter(f=>!f.out).length;
   [...$('zones').children].forEach(b=>b.classList.remove('sunk'));
   stage.classList.remove('settle');setPhase('run');fs.forEach(kick);go(true);
   const end=Date.now()+n*1000,beat=()=>{
@@ -241,8 +249,7 @@ function cutStart(m){
     const same=a.every(f=>side(f)===side(a[0]));
     if(same)mix(a);
     if(mode==='squid'){
-      const lucky=!token;if(lucky)give(a[Math.floor(Math.random()*a.length)]);
-      tell((same?'Everyone got mixed up! ':'')+(lucky?'Nobody had the token, so '+token.name+' got it':token.name+' has the token')+' on '+SIDES[side(token)][0]+'...');
+      tell((same?'Everyone got mixed up! ':'')+token.name+' has the token'+' on '+SIDES[side(token)][0]+'...');
       pause=setTimeout(()=>finish(side(token)),2200);return;
     }
     sides();
@@ -302,7 +309,7 @@ fs=FLAGS.map(d=>{
     if(!moved&&Math.hypot(dx,dy)<7)return;
     moved=true;el.classList.add('held');f.x=Math.min(1,Math.max(0,ox+dx/(W-w)));f.y=Math.min(1,Math.max(0,oy+dy/(H-h)));place(f)};
   el.onpointerup=el.onpointercancel=()=>{if(!f.held)return;f.held=false;el.classList.remove('held');if(phase==='pick')settle(f)};
-  el.onclick=e=>{if(e.detail&&moved){moved=false;return}if(phase==='pick')choose(side(f));else if(phase==='run'){if(mode==='squid'&&!f.out){give(f);hint()}}else if(phase!=='wait')knock(f)};
+  el.onclick=e=>{if(e.detail&&moved){moved=false;return}if(phase==='pick')choose(side(f));else if(phase==='give'){if(!f.out){give(f);run()}}else if(!phase||phase==='done')knock(f)};
   el.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||phase==='pick'||phase==='wait')return;e.preventDefault();
     f.x=Math.min(1,Math.max(0,f.x+k[0]*.03));f.y=Math.min(1,Math.max(0,f.y+k[1]*.03));place(f)};
   $('flags').append(el);return f});
